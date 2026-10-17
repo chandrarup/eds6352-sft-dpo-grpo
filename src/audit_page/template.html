@@ -1,0 +1,306 @@
+<title>Team 11 Reasoning Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap">
+<style>
+/* Layout: a grader's workbench. Queue on the left, one solution at a time on the right, rubric pinned under it. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2330; --muted: #5b6577; --line: #dde1e8;
+  --accent: #2f5d8a; --accent-soft: #e6eef7;
+  --s0: #b3412e; --s0-soft: #f8e7e3; --s1: #a8700a; --s1-soft: #fbf0d9; --s2: #2f7a4b; --s2-soft: #e2f2e8;
+  --f-display: "Literata", Georgia, serif; --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --panel: #1a2029; --ink: #e5e9f0; --muted: #9aa5b6; --line: #2b3340;
+  --accent: #7fa8d6; --accent-soft: #1f2d3e;
+  --s0: #e58b78; --s0-soft: #3a211c; --s1: #e2b45a; --s1-soft: #362b15; --s2: #78c995; --s2-soft: #1b3324; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1a2029; --ink: #e5e9f0; --muted: #9aa5b6; --line: #2b3340;
+  --accent: #7fa8d6; --accent-soft: #1f2d3e;
+  --s0: #e58b78; --s0-soft: #3a211c; --s1: #e2b45a; --s1-soft: #362b15; --s2: #78c995; --s2-soft: #1b3324; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 48px; display: grid; gap: 14px }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between }
+h1 { font: 600 1.45rem/1.2 var(--f-display); margin: 0; text-wrap: balance }
+.sub { color: var(--muted); font-size: .88rem; margin: 2px 0 0 }
+.who { display: flex; gap: 8px; align-items: center; font-size: .9rem }
+select, input[type=number], textarea { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px }
+textarea { width: 100%; min-height: 54px; resize: vertical }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line) }
+.tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; font: 500 .92rem var(--f-body); color: var(--muted); cursor: pointer }
+.tab[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent) }
+.count { font: 500 .78rem var(--f-mono); color: var(--muted); margin-left: 4px }
+.notice { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; font-size: .9rem }
+.grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr) } .queue { max-height: 220px } }
+.queue { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; max-height: 78vh; overflow: auto; position: sticky; top: env(safe-area-inset-top, 0px) }
+.queue button { display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: .86rem var(--f-mono); cursor: pointer; text-align: left }
+.queue button[aria-current=true] { background: var(--accent-soft) }
+.chip { font: 500 .72rem var(--f-body); padding: 1px 7px; border-radius: 99px; background: var(--line); color: var(--muted); white-space: nowrap }
+.chip.c0 { background: var(--s0-soft); color: var(--s0) } .chip.c1 { background: var(--s1-soft); color: var(--s1) } .chip.c2 { background: var(--s2-soft); color: var(--s2) }
+.item { display: grid; gap: 12px; min-width: 0 }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0 }
+.label { font: 600 .72rem var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px }
+.q { font: 500 1.02rem/1.6 var(--f-display) }
+.gold { font: 500 .9rem var(--f-mono) }
+details summary { cursor: pointer; color: var(--accent); font-size: .88rem }
+.ref { white-space: pre-wrap; font: .86rem/1.55 var(--f-mono); color: var(--muted); margin-top: 8px; overflow-x: auto }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
+ol.steps li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 6px; padding: 4px 6px; border-radius: 4px }
+ol.steps li.first { background: var(--s0-soft) }
+ol.steps .n { font: 500 .8rem var(--f-mono); color: var(--muted); padding-top: 3px; font-variant-numeric: tabular-nums }
+ol.steps .t { white-space: pre-wrap; overflow-x: auto; min-width: 0 }
+.raw .t { font: .86rem/1.5 var(--f-mono) }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.toggle { font-size: .85rem; color: var(--muted); display: flex; gap: 6px; align-items: center }
+.scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+@media (max-width: 560px) { .scores { grid-template-columns: minmax(0, 1fr) } }
+.score { text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 10px 12px; cursor: pointer; font: .86rem/1.4 var(--f-body) }
+.score b { display: block; font: 600 1.05rem var(--f-mono) }
+.score[aria-pressed=true].v0 { border-color: var(--s0); background: var(--s0-soft) }
+.score[aria-pressed=true].v1 { border-color: var(--s1); background: var(--s1-soft) }
+.score[aria-pressed=true].v2 { border-color: var(--s2); background: var(--s2-soft) }
+.row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center }
+.row label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted) }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.btn { background: var(--accent); color: var(--panel); border: 0; border-radius: 6px; padding: 8px 16px; font: 600 .9rem var(--f-body); cursor: pointer }
+.btn.ghost { background: none; color: var(--accent); border: 1px solid var(--line) }
+.btn:disabled { opacity: .5; cursor: default }
+.status { font-size: .85rem; color: var(--muted) }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+@media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr) } }
+.other { border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; font-size: .88rem }
+.stepcheck { display: grid; gap: 4px; font: .86rem var(--f-mono) }
+.stepcheck label { display: flex; gap: 8px; align-items: baseline }
+.empty { color: var(--muted); padding: 24px; text-align: center }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Reasoning audit</h1>
+      <p class="sub">EDS 6352 · Team 11 · model names are hidden; grade the reasoning, not the model.</p>
+    </div>
+    <div class="who">
+      <label for="grader">Grading as</label>
+      <select id="grader"><option value="">Choose your name</option></select>
+      <span id="progress" class="count"></span>
+    </div>
+  </header>
+  <div id="dbnote" class="notice" hidden></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="grid">
+    <div class="queue" id="queue" aria-label="Items"></div>
+    <main class="item" id="item"><div class="empty">Choose your name to load your items.</div></main>
+  </div>
+</div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"], ["$$", "$$"]] },
+  svg: { fontCache: "global" }, startup: { typeset: false } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const ITEMS = DATA.items, BY_ID = Object.fromEntries(ITEMS.map(it => [it.id, it]));
+const GRADERS = DATA.graders; // [{key, name}]
+const NAME = Object.fromEntries(GRADERS.map(g => [g.key, g.name]));
+const ERRORS = ["arithmetic error", "wrong operation or setup", "misread question", "skipped or unjustified step",
+  "invented fact", "answer not supported by the work", "other"];
+const SCORES = [
+  [0, "Invalid or missing reasoning"],
+  [1, "Partly correct, with arithmetic or logical errors"],
+  [2, "Fully valid and complete (valid alternative methods accepted)"]];
+
+let db = null, userId = null, me = "", tab = "grade", current = null, raw = false;
+let grades = {}, adjud = {}, calc = {};   // keyed by doc id
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v); }
+  for (const k of kids.flat()) if (k != null) e.append(k); return e; };
+const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
+
+// ---------------------------------------------------------------- which items each tab shows
+function myItems() {
+  if (!me) return [];
+  if (tab === "grade") return ITEMS.filter(it => it.kind === "audit" && it.graders.includes(me));
+  if (tab === "calib") return ITEMS.filter(it => it.kind === "calib" && it.graders.includes(me));
+  if (tab === "calc") return ITEMS.filter(it => it.kind === "calc");
+  if (tab === "adjudicate") return ITEMS.filter(it => it.kind === "audit" && it.adjudicator === me && disagreement(it));
+  return [];
+}
+const gid = (item, g) => `${item}~${g}`;
+const mine = it => grades[gid(it.id, me)];
+function disagreement(it) {
+  const a = grades[gid(it.id, it.graders[0])], b = grades[gid(it.id, it.graders[1])];
+  return a && b && a.score !== b.score;
+}
+function itemStatus(it) {
+  if (tab === "calc") return calc[it.id] ? ["done", ""] : ["to do", ""];
+  if (tab === "adjudicate") { const a = adjud[it.id]; return a ? [`final ${a.score}`, `c${a.score}`] : ["open", ""]; }
+  const g = mine(it); return g ? [`scored ${g.score}`, `c${g.score}`] : ["to do", ""];
+}
+
+// ---------------------------------------------------------------- rendering
+function renderTabs() {
+  const defs = [["grade", "My grading"], ["adjudicate", "Disagreements"], ["calib", "Judge calibration"], ["calc", "Calculation check"]];
+  const nav = $("#tabs"); nav.replaceChildren();
+  for (const [key, label] of defs) {
+    const saveTab = tab; tab = key; const list = myItems(); const open = list.filter(it => itemStatus(it)[0] === "to do" || itemStatus(it)[0] === "open").length; tab = saveTab;
+    nav.append(el("button", { class: "tab", role: "tab", "aria-selected": String(tab === key), onclick: () => { tab = key; current = null; store.set("audit-tab", key); render(); } },
+      label, el("span", { class: "count", text: me ? `${open}/${list.length}` : "" })));
+  }
+}
+function renderProgress() {
+  if (!me) { $("#progress").textContent = ""; return; }
+  const list = ITEMS.filter(it => it.kind === "audit" && it.graders.includes(me));
+  $("#progress").textContent = `${list.filter(mine).length} of ${list.length} graded`;
+}
+function renderQueue() {
+  const q = $("#queue"); q.replaceChildren();
+  const list = myItems();
+  if (!list.length) { q.append(el("div", { class: "empty", text: me ? "Nothing here yet." : "" })); return list; }
+  for (const it of list) {
+    const [txt, cls] = itemStatus(it);
+    q.append(el("button", { "aria-current": String(current === it.id), onclick: () => { current = it.id; render(); } },
+      it.id, el("span", { class: `chip ${cls}`, text: txt })));
+  }
+  return list;
+}
+function stepList(it, firstStep) {
+  const ol = el("ol", { class: raw ? "steps raw" : "steps" });
+  it.steps.forEach((s, i) => ol.append(el("li", { class: firstStep === i + 1 ? "first" : null },
+    el("span", { class: "n", text: `[${i + 1}]` }), el("span", { class: "t tex", text: s }))));
+  return ol;
+}
+function problemCards(it) {
+  return [
+    el("section", { class: "card" }, el("p", { class: "label", text: `Question · ${it.id}` }), el("div", { class: "q tex", text: it.q }),
+      el("p", { class: "gold", text: `Gold answer: ${it.gold}` }),
+      el("details", {}, el("summary", { text: "Reference solution" }), el("div", { class: "ref", text: it.ref }))),
+  ];
+}
+function gradeForm(it, existing, onSave, labelText = "Your grade") {
+  let score = existing?.score ?? null, first = existing?.firstStep ?? null, etype = existing?.errorType ?? "", note = existing?.note ?? "";
+  const scoreBtns = SCORES.map(([v, d]) => el("button", { class: `score v${v}`, "aria-pressed": String(score === v), type: "button",
+    onclick: () => { score = v; scoreBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === v))); syncErr(); } }, el("b", { text: String(v) }), d));
+  const firstSel = el("select", { id: `first-${it.id}` }, el("option", { value: "", text: "none" }),
+    it.steps.map((_, i) => el("option", { value: String(i + 1), text: `step ${i + 1}`, selected: first === i + 1 })));
+  const typeSel = el("select", { id: `etype-${it.id}` }, el("option", { value: "", text: "none" }), ERRORS.map(e => el("option", { value: e, text: e, selected: etype === e })));
+  const noteBox = el("textarea", { id: `note-${it.id}`, placeholder: "Optional note (what went wrong, or why it is valid)" }); noteBox.value = note;
+  const status = el("span", { class: "status", text: existing ? "Saved." : "" });
+  const save = el("button", { class: "btn", type: "button", onclick: async () => {
+    if (score === null) { status.textContent = "Pick a score first."; return; }
+    if (score < 2 && !firstSel.value) { status.textContent = "Scores 0 and 1 need the first faulty step."; return; }
+    save.disabled = true; status.textContent = "Saving…";
+    try {
+      await onSave({ score, firstStep: score < 2 ? Number(firstSel.value) : null, errorType: score < 2 ? (typeSel.value || "other") : null, note: noteBox.value.trim() });
+      status.textContent = "Saved."; nextItem();
+    } catch (e) { status.textContent = e?.code === "invalid_argument" ? "Your access level cannot save grades. Ask the owner for Contributor access." : `Could not save (${e?.code || "error"}). Try again.`; }
+    finally { save.disabled = false; }
+  } }, "Save and next");
+  function syncErr() { const on = score !== 2; firstSel.disabled = !on; typeSel.disabled = !on; }
+  syncErr();
+  return el("section", { class: "card" }, el("p", { class: "label", text: labelText }), el("div", { class: "scores" }, scoreBtns),
+    el("div", { class: "row", style: "margin-top:12px" },
+      el("label", { for: firstSel.id }, "First faulty step", firstSel), el("label", { for: typeSel.id }, "Error type", typeSel)),
+    el("div", { style: "margin-top:10px" }, noteBox),
+    el("div", { class: "actions", style: "margin-top:10px" }, save, status));
+}
+function responseCard(it, firstStep) {
+  const tog = el("label", { class: "toggle" }, el("input", { type: "checkbox", id: "rawtoggle", checked: raw, onchange: e => { raw = e.target.checked; render(); } }), "Show raw text");
+  return el("section", { class: "card" }, el("div", { class: "toolbar" }, el("p", { class: "label", text: "Model response" }), tog), stepList(it, firstStep));
+}
+function renderItem(list) {
+  const box = $("#item"); box.replaceChildren();
+  if (!me) { box.append(el("div", { class: "empty", text: "Choose your name to load your items." })); return; }
+  if (!list.length) { box.append(el("div", { class: "empty", text: tab === "adjudicate" ? "No disagreements are waiting for you." : "No items in this list." })); return; }
+  if (!current || !list.some(it => it.id === current)) current = (list.find(it => ["to do", "open"].includes(itemStatus(it)[0])) || list[0]).id;
+  const it = BY_ID[current];
+  box.append(...problemCards(it));
+  if (tab === "grade" || tab === "calib") {
+    const g = mine(it);
+    box.append(responseCard(it, g?.firstStep), gradeForm(it, g, v => writeGrade(it, v)));
+  } else if (tab === "adjudicate") {
+    const a = grades[gid(it.id, it.graders[0])], b = grades[gid(it.id, it.graders[1])];
+    const show = g => el("div", { class: "other" }, el("p", { class: "label", text: NAME[g.grader] }),
+      el("div", {}, el("span", { class: `chip c${g.score}`, text: `score ${g.score}` }), g.firstStep ? ` · first error at step ${g.firstStep} · ${g.errorType}` : ""),
+      g.note ? el("p", { text: g.note }) : null);
+    box.append(responseCard(it, null), el("section", { class: "card" }, el("p", { class: "label", text: "The two grades" }), el("div", { class: "pair" }, show(a), show(b))),
+      gradeForm(it, adjud[it.id], v => writeAdjudication(it, v), "Final grade"));
+  } else if (tab === "calc") {
+    box.append(responseCard(it, null), calcForm(it));
+  }
+  typeset(box);
+}
+function calcForm(it) {
+  const existing = calc[it.id];
+  const wrong = new Set(existing?.notCalculations || []);
+  const boxes = it.extracted.map((s, i) => el("label", {}, el("input", { type: "checkbox", id: `x-${it.id}-${i}`, checked: wrong.has(i) }),
+    `${s.expr} = ${s.result}  (${s.correct ? "script: correct" : "script: WRONG"})`));
+  const missed = el("input", { type: "number", min: "0", id: `missed-${it.id}`, value: existing?.missed ?? "" , style: "width:6em" });
+  const status = el("span", { class: "status", text: existing ? "Saved." : "" });
+  const save = el("button", { class: "btn", type: "button", onclick: async () => {
+    if (missed.value === "") { status.textContent = "Enter how many calculations the script missed (0 if none)."; return; }
+    save.disabled = true;
+    try { await db.doc(`calcchecks/${it.id}`).set({ item: it.id, missed: Number(missed.value),
+      notCalculations: boxes.map((b, i) => b.querySelector("input").checked ? i : -1).filter(i => i >= 0), by: userId, grader: me, at: Date.now() });
+      status.textContent = "Saved."; nextItem(); }
+    catch (e) { status.textContent = `Could not save (${e?.code || "error"}).`; } finally { save.disabled = false; }
+  } }, "Save and next");
+  return el("section", { class: "card" },
+    el("p", { class: "label", text: "Calculations the script extracted" }),
+    el("p", { class: "status", text: "Tick any line that is not a calculation written in the response. Then count every explicitly written calculation in the response that is missing from this list." }),
+    el("div", { class: "stepcheck" }, boxes.length ? boxes : el("span", { text: "The script found no calculations." })),
+    el("div", { class: "row", style: "margin-top:12px" }, el("label", { for: missed.id }, "Calculations the script missed", missed)),
+    el("div", { class: "actions", style: "margin-top:10px" }, save, status));
+}
+function nextItem() {
+  const list = myItems(); const i = list.findIndex(it => it.id === current);
+  const next = list.slice(i + 1).find(it => ["to do", "open"].includes(itemStatus(it)[0]));
+  if (next) current = next.id; render();
+}
+function render() { renderTabs(); renderProgress(); const list = renderQueue(); renderItem(list); }
+function typeset(node) {
+  if (raw) return;
+  const go = () => window.MathJax?.typesetPromise?.([node]).catch(() => {});
+  if (window.MathJax?.typesetPromise) go(); else setTimeout(() => window.MathJax?.typesetPromise && go(), 800);
+}
+
+// ---------------------------------------------------------------- storage
+async function writeGrade(it, v) {
+  if (!db) throw { code: "unavailable" };
+  await db.doc(`grades/${gid(it.id, me)}`).set({ item: it.id, grader: me, kind: it.kind, ...v, by: userId, at: Date.now() });
+}
+async function writeAdjudication(it, v) {
+  if (!db) throw { code: "unavailable" };
+  await db.doc(`adjudications/${it.id}`).set({ item: it.id, grader: me, ...v, by: userId, at: Date.now() });
+}
+function subscribe(coll, target) {
+  db.collection(coll).onSnapshot(snap => {
+    for (const k of Object.keys(target)) delete target[k];
+    for (const d of snap.docs) if (d.exists) target[d.id] = d.data();
+    render();
+  }, e => { $("#dbnote").hidden = false; $("#dbnote").textContent = `Live updates stopped (${e.code}). Reload the page.`; });
+}
+
+// ---------------------------------------------------------------- boot
+for (const g of GRADERS) $("#grader").append(el("option", { value: g.key, text: g.name }));
+me = store.get("audit-grader") || ""; tab = store.get("audit-tab") || "grade";
+$("#grader").value = me;
+$("#grader").addEventListener("change", e => { me = e.target.value; store.set("audit-grader", me); current = null; render(); });
+render();
+(async () => {
+  const claude = window.claude;
+  db = claude ? await claude.use("db") : null;
+  const user = claude ? await claude.use("user") : null;
+  userId = user ? await user.id() : null;
+  if (!db) { $("#dbnote").hidden = false; $("#dbnote").textContent = "Grades cannot be saved in this view. Open the page signed in to claude.ai with Contributor access."; return; }
+  if (user && (await user.can("data.write")) === false) { $("#dbnote").hidden = false; $("#dbnote").textContent = "You can read this page but not save grades. Ask the owner for Contributor access."; }
+  subscribe("grades", grades); subscribe("adjudications", adjud); subscribe("calcchecks", calc);
+})();
+</script>

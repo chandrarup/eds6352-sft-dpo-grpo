@@ -1,0 +1,19 @@
+# environment, caches, weights
+.venv/
+.hf_cache/
+models/
+__pycache__/
+*.pyc
+.claude/
+
+# data and large outputs (regenerate with scripts/download.py and src/run_study.py)
+data/
+checkpoints/
+logs/
+results/
+study/
+
+# Office lock files
+~$*
+
+*.log
