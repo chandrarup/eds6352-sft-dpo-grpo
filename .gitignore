@@ -11,7 +11,13 @@ data/
 checkpoints/
 logs/
 results/
-study/
+
+# study outputs are tracked (summaries, predictions, judge results, logs, report), except:
+study/ckpt/
+# the audit keys map blinded items to systems; kept off the shared repo while grading is open.
+# Rebuild with: python -m src.build_audit (fixed seed 2026)
+study/audit/key.json
+study/audit_test/key.json
 
 # Office lock files
 ~$*

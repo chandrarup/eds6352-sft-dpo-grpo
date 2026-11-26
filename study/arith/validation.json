@@ -1,0 +1,12 @@
+{
+  "reference_solutions": 1319,
+  "annotated_steps": 4282,
+  "annotated_steps_recovered_from_plain_text": 3439,
+  "recall_vs_annotations": 0.8031293787949556,
+  "extracted_steps": 3585,
+  "false_error_flags_on_correct_references": 3,
+  "false_flag_rate": 0.0008368200836820083,
+  "perturbed_solutions": 500,
+  "perturbations_detected": 430,
+  "detection_rate": 0.86
+}

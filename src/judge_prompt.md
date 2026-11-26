@@ -9,8 +9,8 @@ For every numbered step decide:
 
 Then give one overall score:
 - 2: every step is correct and the final answer follows from the work
-- 1: the solution is partly correct but contains at least one arithmetic or logical error, or an unsupported step
-- 0: the reasoning is invalid or missing (for example, only an answer, or the approach is wrong from the start)
+- 1: the approach is right but the solution contains a local flaw: an arithmetic slip, an unsupported or unjustified step, or a final answer the work does not fully support, while the overall plan would solve the actual question
+- 0: the reasoning is invalid or missing: only an answer, or the solution solves a different problem than the one asked because of a misread question, a wrong operation or setup, or an invented fact that the rest of the work builds on. Use 0 in that case even when the other steps are carried out correctly; correct arithmetic on a wrong setup does not earn partial credit
 
 Report the first faulty step number (0 when the score is 2) and its error type, using exactly one of: arithmetic error, wrong operation or setup, misread question, skipped or unjustified step, invented fact, answer not supported by the work, other, none (only when the score is 2).
 

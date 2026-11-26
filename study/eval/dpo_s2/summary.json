@@ -1,0 +1,24 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\dpo_s2\\final",
+  "gsm8k": {
+    "accuracy": 0.689158453373768,
+    "format_rate": 0.07202426080363912,
+    "mean_tokens": 286.6868840030326,
+    "mean_words": 172.88400303260045,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.7933333333333333,
+    "format_rate": 0.05,
+    "mean_tokens": 175.21333333333334,
+    "mean_words": 114.43,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8413063477460901,
+    "format_rate": 0.06071757129714812,
+    "mean_tokens": 170.79990800367986,
+    "mean_words": 110.1099356025759,
+    "n": 2174
+  }
+}

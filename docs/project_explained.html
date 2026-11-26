@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team 11 Project Plan</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d2230; --muted: #5c6475; --line: #e2e3e0;
+  --accent: #2d5c8a; --accent-soft: #e7eef6;
+  --done: #2e7a4c; --done-soft: #e3f2e9; --todo: #a66a08; --todo-soft: #fbf0da; --warn: #b2412f; --warn-soft: #f9e6e2;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #13161c; --panel: #1b1f27; --ink: #e6e8ee; --muted: #9ba3b2; --line: #2c313b;
+  --accent: #82aad6; --accent-soft: #1f2b3a;
+  --done: #7cc79a; --done-soft: #1b3125; --todo: #e3b45c; --todo-soft: #352a15; --warn: #e88c7a; --warn-soft: #3a211c; } }
+:root[data-theme="dark"] {
+  --bg: #13161c; --panel: #1b1f27; --ink: #e6e8ee; --muted: #9ba3b2; --line: #2c313b;
+  --accent: #82aad6; --accent-soft: #1f2b3a;
+  --done: #7cc79a; --done-soft: #1b3125; --todo: #e3b45c; --todo-soft: #352a15; --warn: #e88c7a; --warn-soft: #3a211c; }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font: 650 1.9rem/1.2 Georgia, "Times New Roman", serif; margin: 0 0 8px; text-wrap: balance }
+h2 { font: 650 1.3rem/1.3 Georgia, "Times New Roman", serif; margin: 44px 0 10px; text-wrap: balance }
+h3 { font-size: 1rem; margin: 18px 0 4px }
+p { margin: 0 0 12px }
+.lede { font-size: 1.1rem; color: var(--muted) }
+.num { display: inline-block; width: 1.8em; height: 1.8em; line-height: 1.8em; text-align: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .85rem; margin-right: 8px; vertical-align: 2px }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0 }
+.big { font-size: 1.15rem; font-weight: 600 }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 }
+.grid .card { margin: 0 }
+.tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 8px; border-radius: 99px; margin-bottom: 6px }
+.tag.done { background: var(--done-soft); color: var(--done) }
+.tag.todo { background: var(--todo-soft); color: var(--todo) }
+.tag.warn { background: var(--warn-soft); color: var(--warn) }
+.callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0 }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft) }
+.table-wrap { overflow-x: auto; margin: 12px 0 }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; background: var(--panel); }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums }
+tr.pick td { background: var(--done-soft) }
+ul.check { list-style: none; padding: 0; margin: 0 }
+ul.check li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1.6em 1fr; gap: 8px }
+ul.check li:last-child { border-bottom: 0 }
+.mark { font-weight: 700 }
+.mark.done { color: var(--done) } .mark.todo { color: var(--todo) }
+.who { color: var(--muted); font-size: .88rem }
+.bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 2px }
+.bar span { display: block; height: 100%; background: var(--accent) }
+small, .muted { color: var(--muted) }
+footer { margin-top: 48px; color: var(--muted); font-size: .85rem }
+</style>
+</head>
+<body>
+<main>
+
+<h1>What our project is, and what's left to do</h1>
+<p class="lede">EDS 6352 · Team 11 · Chandra, Ashrith, Sai. Plain-language version, status as of Nov 26, 2026.</p>
+
+<h2>The project in one sentence</h2>
+<div class="card big">We take a small AI that solves math word problems, teach it three different ways, and check whether it actually got better at <em>reasoning</em> or just got better at landing on the right number.</div>
+
+<h2>The basic pieces</h2>
+<p><b>The student.</b> Qwen2.5-1.5B-Instruct is a small, free AI model. We test it as-is first. That untouched version is the <b>baseline</b>, the "before" photo every method is compared against.</p>
+<p><b>The homework.</b> Grade-school math word problems from three public collections, each with a known correct answer:</p>
+<div class="table-wrap"><table>
+<tr><th>Test set</th><th class="r">Questions</th><th>Used for</th></tr>
+<tr><td>GSM8K</td><td class="r">1,319</td><td>Main test. Its training half (7,473 problems with worked solutions) is what we teach from.</td></tr>
+<tr><td>SVAMP</td><td class="r">300</td><td>Never trained on. Checks whether the skill carries over.</td></tr>
+<tr><td>ASDiv</td><td class="r">2,174</td><td>Never trained on. Same purpose.</td></tr>
+<tr><td><b>Total per model</b></td><td class="r"><b>3,793</b></td><td></td></tr>
+</table></div>
+
+<p><b>The three teaching methods</b>, one per team member:</p>
+<div class="grid">
+  <div class="card"><span class="tag done">Sai · SFT</span><h3>Copy the teacher</h3><p>The model studies worked solutions written by people and learns to imitate them, step by step.</p><p class="muted">It sees good reasoning directly.</p></div>
+  <div class="card"><span class="tag done">Ashrith · DPO</span><h3>"This one, not that one"</h3><p>The model writes several answers. We show it pairs: one with the right final number, one with a wrong number, and say "prefer the first."</p><p class="muted">Only the final number is checked.</p></div>
+  <div class="card"><span class="tag done">Chandra · GRPO</span><h3>Try 8 times, get rewarded</h3><p>The model attempts each problem 8 times and gets a point for every attempt whose final number is right.</p><p class="muted">Only the final number is checked.</p></div>
+</div>
+
+<h2>Why the professor pushed back</h2>
+<div class="callout warn">
+<p><b>The worry:</b> DPO and GRPO only ever check the final answer. That's like a teacher who only looks at the answer box and never reads the work. A student in that class can learn to guess, take shortcuts, or reach the right number through wrong steps, and still get full marks.</p>
+<p style="margin:0">So measuring "% of final answers correct" can't tell us whether the methods taught <em>reasoning</em>. We have to read the work.</p>
+</div>
+<p>The professor asked for four things, and our approved proposal promises all four:</p>
+<ol>
+  <li><b>Humans read the work.</b> Grade 50–100 correct answers per method, with more than one person grading the same answers, and report how often you agree.</li>
+  <li><b>A calculator script.</b> Automatically pull out every calculation the model wrote, like "48 / 2 = 24", and check that each one is right.</li>
+  <li><b>An AI grader, checked against humans.</b> Use a stronger AI to grade reasoning on the full test sets. It only counts if it agrees with our hand grades.</li>
+  <li><b>Include the baseline.</b> Run the untouched model through everything too, or there's no "before" to compare with.</li>
+</ol>
+
+<h2>How the four checks fit together</h2>
+<p>Each check covers a weakness in the others:</p>
+<div class="table-wrap"><table>
+<tr><th>Check</th><th>What it's good at</th><th>Its weakness</th></tr>
+<tr><td>Final-answer accuracy</td><td>Fast, objective, covers every question</td><td>Blind to how the answer was reached</td></tr>
+<tr><td>Calculator script</td><td>Objective, checks every written calculation</td><td>Can't tell if the <em>right calculation</em> was chosen. "5 + 3 = 8" is correct arithmetic even when you were supposed to multiply.</td></tr>
+<tr><td>Human grading (400 answers)</td><td>The most trustworthy judge of logic</td><td>Slow, so it only covers a small sample</td></tr>
+<tr><td>AI grader</td><td>Reads logic like a person, at scale</td><td>Only believable if it matches the humans</td></tr>
+</table></div>
+<div class="callout"><b>The key idea:</b> the 400 human grades are the answer key <em>for the AI grader</em>. If the AI agrees with us on those 400, we can trust it on the thousands of answers we didn't read by hand. That's the whole reason the human grading exists.</div>
+
+<h2>Do we really need the AI to grade 38,000 answers?</h2>
+<p><b>No.</b> Here's where that number came from and what's actually needed.</p>
+<p>Each training method was run 3 times with different random starting points ("seeds"), to show the results aren't a fluke. That gives 10 models: 1 baseline + 3 methods × 3 runs. Then 10 models × 3,793 questions = <b>37,930</b>. Our proposal said "every system and seed," which is where the 38K came from.</p>
+<p>What the professor actually asked for is reasoning quality <em>per method</em> on the full test sets. One run per method is enough for that, the same run we already picked for human grading. The other two seeds were for the accuracy numbers, which are already finished.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Option</th><th class="r">Answers</th><th class="r">Claude Haiku</th><th class="r">Meta Muse Ember</th><th class="r">Meta Muse Wonder</th></tr>
+<tr><td>Everything: 10 models × 3 test sets</td><td class="r">37,930</td><td class="r">~$10</td><td class="r">~$20–40</td><td class="r">~$1,800</td></tr>
+<tr class="pick"><td><b>Recommended:</b> 4 models (baseline + 1 run of each method) × 3 test sets</td><td class="r">15,172</td><td class="r">~$4</td><td class="r">~$8–16</td><td class="r">~$700</td></tr>
+<tr><td>Minimum: 4 models × GSM8K only</td><td class="r">5,276</td><td class="r">~$1.50</td><td class="r">~$3–6</td><td class="r">~$250</td></tr>
+<tr><td>Validation only: the 400 hand-graded answers</td><td class="r">400</td><td class="r">~$0.20</td><td class="r">~$0.40</td><td class="r">~$18</td></tr>
+</table></div>
+<p>It's also not anyone's time. The AI grader is a script that runs unattended for a few hours. The real costs are <b>money</b>, which depends on which model we use, and <b>trust</b>, which comes from the 400-answer check.</p>
+<p><b>Recommendation:</b> grade the 400 with whichever model we pick, to prove it agrees with us. Then run the recommended 15,172 with a cheap model: Claude Haiku as the proposal names, or Muse Ember if we stay with Meta. Muse Wonder is too expensive for the full run. In the report, write one line saying we graded one seed per method.</p>
+
+<h2>What we've learned so far</h2>
+<div class="grid">
+  <div class="card"><span class="tag warn">Accuracy</span><p><b>SFT got worse:</b> 55.9% on GSM8K vs the baseline's 68.5%.</p><p><b>DPO and GRPO barely moved:</b> 69.3% each. That small gain isn't statistically significant.</p></div>
+  <div class="card"><span class="tag done">Reasoning</span><p>When a model gets the right answer, the reasoning is almost always valid: <b>only 1 of 103</b> correct answers we've hand-graded had flawed work.</p><p class="muted">So the "lucky guess" worry hasn't shown up so far.</p></div>
+  <div class="card"><span class="tag done">Arithmetic</span><p>About 96–99% of written calculations are correct for every model. SFT makes the most slips: 7.7% of its GSM8K answers contain one.</p></div>
+  <div class="card"><span class="tag done">Cost</span><p>Training time on one GPU: SFT 3 minutes, DPO 35 minutes, GRPO 3 hours 13 minutes.</p></div>
+</div>
+<p>The story taking shape: rewarding only the final answer <em>didn't</em> teach this model to cheat, but it also didn't make it much smarter. Copying worked solutions (SFT) made it shorter-winded and less accurate. These are honest, reportable results. A method not helping is still a finding.</p>
+
+<h2>Checklist</h2>
+<div class="card">
+<ul class="check">
+  <li><span class="mark done">✓</span><div><b>Train all models</b> (baseline + 3 methods × 3 runs) and test them on all three test sets.</div></li>
+  <li><span class="mark done">✓</span><div><b>Accuracy tables and statistics.</b> Answer accuracy, significance tests, training time, memory.</div></li>
+  <li><span class="mark done">✓</span><div><b>Calculator script</b> built and run on every model. Tested on the textbook solutions and on 500 deliberately broken ones (catches 86%).</div></li>
+  <li><span class="mark done">✓</span><div><b>Calculator coverage check.</b> 40 answers marked by hand: the script finds about 70% of the calculations a person finds.</div></li>
+  <li><span class="mark done">✓</span><div><b>Calibration grades</b> for the AI grader: 40 of 40 done.</div></li>
+  <li><span class="mark done">✓</span><div><b>AI grader tuned.</b> Muse Wonder agrees with our calibration grades 90% of the time (weighted kappa 0.89). <b>Freeze the instructions now; don't edit them again.</b></div></li>
+  <li><span class="mark todo">○</span><div><b>Finish the human grading.</b> 139 of 400 answers have both grades; about 480 grades are left.
+    <div class="bar"><span style="width:35%"></span></div><span class="who">Everyone. Sai has the most to catch up on (87 of 267). SFT items are furthest behind (28 of 100).</span></div></li>
+  <li><span class="mark todo">○</span><div><b>Settle disagreements.</b> When two graders differ, the third decides. 5 done; A164 and A167 are waiting.</div></li>
+  <li><span class="mark todo">○</span><div><b>Choose the AI grader model</b> (Claude Haiku as proposed, or Meta) and run it on the 400 hand-graded answers. <span class="who">Agreement must reach weighted kappa ≥ 0.6.</span></div></li>
+  <li><span class="mark todo">○</span><div><b>Run the AI grader on the full test sets.</b> Recommended: 4 models × 3,793 questions, with a cheap model.</div></li>
+  <li><span class="mark todo">○</span><div><b>Write the report.</b> Accuracy tables, reasoning-quality rates per method with error ranges, how much the graders agreed, how well the AI grader matched us, and the calculator results. State openly: one seed per method for reasoning grading, and which AI grader we used (and why, if it isn't the Claude model the proposal names).</div></li>
+</ul>
+</div>
+
+<h2>Words you'll see in the report</h2>
+<div class="table-wrap"><table>
+<tr><td><b>Seed</b></td><td>A random starting point for training. Three seeds means we trained three times to check the result holds.</td></tr>
+<tr><td><b>Baseline</b></td><td>The untouched model. Our "before" picture.</td></tr>
+<tr><td><b>Kappa (κ)</b></td><td>A 0-to-1 agreement score that discounts agreement you'd get by chance. Above 0.6 is "substantial." Our human graders are at 0.91.</td></tr>
+<tr><td><b>Calibration</b></td><td>40 hand-graded answers used to tune the AI grader's instructions, kept separate from the 400 used to test it.</td></tr>
+<tr><td><b>McNemar test</b></td><td>Checks whether one model fixed more questions than it broke, beyond what chance would explain.</td></tr>
+</table></div>
+
+<footer>Numbers come from study/report/results.md and the shared grading page, as of Nov 26, 2026. Costs are estimates from the pilot and calibration runs.</footer>
+</main>
+</body>
+</html>

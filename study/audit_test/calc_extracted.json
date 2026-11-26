@@ -1,0 +1,149 @@
+{
+ "K001": [
+  {
+   "expr": "((3)/(4)) + ((3)/(4)) + ((3)/(4))",
+   "result": "((9)/(4))",
+   "correct": true
+  },
+  {
+   "expr": "((27)/(((3)/(4))))",
+   "result": "27 * ((4)/(3))",
+   "correct": true
+  },
+  {
+   "expr": "27 * ((4)/(3))",
+   "result": "27 / 3 * 4",
+   "correct": true
+  },
+  {
+   "expr": "27 / 3 * 4",
+   "result": "9 * 4",
+   "correct": true
+  },
+  {
+   "expr": "9 * 4",
+   "result": "36",
+   "correct": true
+  }
+ ],
+ "K002": [
+  {
+   "expr": "10 * 750",
+   "result": "7500",
+   "correct": true
+  },
+  {
+   "expr": "((750)/(5))",
+   "result": "150",
+   "correct": true
+  },
+  {
+   "expr": "10 * 150",
+   "result": "1500",
+   "correct": true
+  },
+  {
+   "expr": "10 * 3",
+   "result": "30",
+   "correct": true
+  },
+  {
+   "expr": "30 * 60",
+   "result": "1800",
+   "correct": true
+  },
+  {
+   "expr": "7500 + 1500 + 1800",
+   "result": "10800",
+   "correct": true
+  }
+ ],
+ "K003": [
+  {
+   "expr": "120 + 20",
+   "result": "140",
+   "correct": true
+  },
+  {
+   "expr": "2 * 50",
+   "result": "100",
+   "correct": true
+  },
+  {
+   "expr": "140 - 50 + 100",
+   "result": "190",
+   "correct": true
+  },
+  {
+   "expr": "190 - 80",
+   "result": "110",
+   "correct": true
+  }
+ ],
+ "K004": [],
+ "K005": [
+  {
+   "expr": "1000 * 3",
+   "result": "3000",
+   "correct": true
+  },
+  {
+   "expr": "3000 * 31",
+   "result": "93000",
+   "correct": true
+  }
+ ],
+ "K006": [],
+ "K007": [
+  {
+   "expr": "28 - 6",
+   "result": "22",
+   "correct": true
+  },
+  {
+   "expr": "28 - 22",
+   "result": "6",
+   "correct": true
+  }
+ ],
+ "K008": [
+  {
+   "expr": "3 * 5",
+   "result": "15",
+   "correct": true
+  },
+  {
+   "expr": "15 + 2",
+   "result": "17",
+   "correct": true
+  }
+ ],
+ "K009": [],
+ "K010": [
+  {
+   "expr": "2 * 20",
+   "result": "40",
+   "correct": true
+  },
+  {
+   "expr": "6 * 2",
+   "result": "12",
+   "correct": true
+  },
+  {
+   "expr": "3 * 3",
+   "result": "9",
+   "correct": true
+  },
+  {
+   "expr": "12 + 9",
+   "result": "21",
+   "correct": true
+  },
+  {
+   "expr": "40 - 21",
+   "result": "19",
+   "correct": true
+  }
+ ]
+}

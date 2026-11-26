@@ -1,0 +1,31 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\models\\Qwen2.5-1.5B-Instruct",
+  "gsm8k": {
+    "accuracy": 0.6846095526914329,
+    "format_rate": 0.052312357846853674,
+    "mean_tokens": 282.5087187263078,
+    "mean_words": 171.08794541319182,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.8066666666666666,
+    "format_rate": 0.02,
+    "mean_tokens": 168.09666666666666,
+    "mean_words": 110.42333333333333,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8413063477460901,
+    "format_rate": 0.034958601655933765,
+    "mean_tokens": 165.89098436062557,
+    "mean_words": 107.18307267709292,
+    "n": 2174
+  },
+  "gsm8k_val": {
+    "accuracy": 0.8008021390374331,
+    "format_rate": 0.034759358288770054,
+    "mean_tokens": 268.2085561497326,
+    "mean_words": 161.63636363636363,
+    "n": 748
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\grpo_s3\\final",
+  "gsm8k": {
+    "accuracy": 0.6929492039423806,
+    "format_rate": 0.03866565579984837,
+    "mean_tokens": 292.25398028809707,
+    "mean_words": 175.882486732373,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.8,
+    "format_rate": 0.04666666666666667,
+    "mean_tokens": 181.05333333333334,
+    "mean_words": 118.03,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8491260349586016,
+    "format_rate": 0.04461821527138914,
+    "mean_tokens": 178.6430542778289,
+    "mean_words": 114.21435142594297,
+    "n": 2174
+  }
+}

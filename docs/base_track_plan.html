@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base Model Run Plan</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d2230; --muted: #5c6475; --line: #e2e3e0;
+  --accent: #2d5c8a; --accent-soft: #e7eef6;
+  --ok: #2e7a4c; --ok-soft: #e3f2e9; --amber: #a66a08; --amber-soft: #fbf0da; --red: #b2412f; --red-soft: #f9e6e2;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #13161c; --panel: #1b1f27; --ink: #e6e8ee; --muted: #9ba3b2; --line: #2c313b;
+  --accent: #82aad6; --accent-soft: #1f2b3a;
+  --ok: #7cc79a; --ok-soft: #1b3125; --amber: #e3b45c; --amber-soft: #352a15; --red: #e88c7a; --red-soft: #3a211c; } }
+:root[data-theme="dark"] {
+  --bg: #13161c; --panel: #1b1f27; --ink: #e6e8ee; --muted: #9ba3b2; --line: #2c313b;
+  --accent: #82aad6; --accent-soft: #1f2b3a;
+  --ok: #7cc79a; --ok-soft: #1b3125; --amber: #e3b45c; --amber-soft: #352a15; --red: #e88c7a; --red-soft: #3a211c; }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font: 650 1.85rem/1.2 Georgia, "Times New Roman", serif; margin: 0 0 6px; text-wrap: balance }
+h2 { font: 650 1.3rem/1.3 Georgia, "Times New Roman", serif; margin: 40px 0 10px; text-wrap: balance; padding-top: 8px; border-top: 1px solid var(--line) }
+h3 { font-size: 1rem; margin: 18px 0 6px }
+p { margin: 0 0 12px }
+.lede { color: var(--muted); font-size: 1.05rem }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 12px 0 }
+.callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0 }
+.callout.amber { border-color: var(--amber); background: var(--amber-soft) }
+.callout.red { border-color: var(--red); background: var(--red-soft) }
+.table-wrap { overflow-x: auto; margin: 12px 0 }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--panel) }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.pill { display: inline-block; font-size: .74rem; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap }
+.same { background: var(--ok-soft); color: var(--ok) } .chg { background: var(--amber-soft); color: var(--amber) } .new { background: var(--accent-soft); color: var(--accent) }
+code { font: .88em ui-monospace, Consolas, monospace; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px }
+ol li, ul li { margin-bottom: 6px }
+.muted { color: var(--muted) }
+footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Plan for the base-model runs</h1>
+<p class="lede">EDS 6352 · Team 11 · Comparing SFT, DPO, and GRPO for Mathematical Reasoning · Draft for approval, Nov 26, 2026. All times and costs are estimates until the smoke test measures them.</p>
+
+<div class="callout">
+<b>In one paragraph:</b> Our first runs started from Qwen2.5-1.5B-<i>Instruct</i>, which Qwen had already trained with SFT, DPO and GRPO, so there was little left to gain (+0.8 points). We now add a second starting point: <b>Qwen2.5-1.5B base</b>, the same model <i>before</i> any post-training. It scores 55.1% on GSM8K with our plain prompt, and a published study (SimpleRL-Zoo) took this same model from 55.7% to 74.4% with GRPO. We keep the approved methods, data and evaluations, run the training on a cloud H100 with fast generation, and add three control runs so every claim is backed by an experiment, not a guess.
+</div>
+
+<h2>1. The two parts of the study</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>Part A (finished): Instruct start</th><th>Part B (new, main result): base start</th></tr>
+<tr><td><b>Starting model</b></td><td>Qwen2.5-1.5B-Instruct (already had SFT, DPO and GRPO from Qwen)</td><td>Qwen2.5-1.5B (pre-trained only, no post-training)</td></tr>
+<tr><td><b>Prompt</b></td><td>Chat format</td><td>Plain "Question: … Answer: Let's think step by step." The base model gets 10% with the chat format and 55.1% with plain text, because it never learned the chat markers.</td></tr>
+<tr><td><b>Role in the report</b></td><td>"What happens when the model has already had these methods"</td><td>"What these methods do to a model that hasn't"</td></tr>
+<tr><td><b>Status</b></td><td>Trained and evaluated (3 seeds). 139 of 400 audit items fully graded.</td><td>To run after approval</td></tr>
+</table></div>
+
+<h2>2. What each method trains on</h2>
+<p>All training data comes from the same fixed GSM8K split as the proposal: 6,725 training questions (90%) and 748 validation questions (10%). Test sets are never used for training or tuning.</p>
+<div class="table-wrap"><table>
+<tr><th>System</th><th>Training data</th><th>How it learns</th><th>Settings, and how they're chosen</th></tr>
+<tr><td><b>Baseline</b></td><td>None</td><td>Untouched base model</td><td>n/a</td></tr>
+<tr><td><b>SFT</b> (Sai)</td><td>6,725 GSM8K reference solutions (calculator markers removed, ending "#### answer" and an end-of-text token)</td><td>Imitates the human-written solutions</td><td>Learning rate {5e-6, 1e-5, 2e-5} × epochs {1, 2, 3}. Best pick on the 748 validation questions. This grid suits a base model; the Instruct grid was lower.</td></tr>
+<tr><td><b>DPO</b> (Ashrith)</td><td>8 answers per training question sampled from the <i>base</i> model (temperature 1.0). Pairs: one right and one wrong final number from the same question.</td><td>Learns to prefer its own correct answers</td><td>Beta 0.1, 2 epochs. Learning rate {5e-7, 1e-6, 3e-6}, best pick on the 748 validation questions (run locally, free). DPO gets its own tuning like SFT, so a weak DPO result can't be blamed on untuned settings. We report how many questions produce a pair.</td></tr>
+<tr><td><b>GRPO</b> (Chandra)</td><td>Same 6,725 questions, 8 answers each, generated during training</td><td>Reward 1 if the final number is right, 0 if not</td><td>Closer to SimpleRL-Zoo: KL penalty 0.0001 (was 0.04), 64 questions per update (was 16), answers up to 1,024 tokens (was 512), 2 epochs (~210 updates), temperature 1.0, learning rate 1e-6.</td></tr>
+<tr><td><b>Control 1:</b> GRPO with random reward</td><td>Same as GRPO</td><td>Reward is a coin flip, unrelated to correctness</td><td>Same as GRPO, 1 seed. Shows whether gains come from learning what's correct. Recommended by <i>Spurious Rewards</i> for Qwen models.</td></tr>
+<tr><td><b>Control 2:</b> Instruct + GRPO with the new settings</td><td>Same as GRPO</td><td>Same as GRPO, but starting from Instruct</td><td>1 seed, <b>chat prompt</b> (the Instruct model's native format, as in Part A). Compared with the Instruct baseline and Part A's GRPO seed 1, both re-evaluated on the same cloud setup. That separates "the starting model mattered" from "our new settings mattered". Without it, a big base-model jump can't be explained.</td></tr>
+</table></div>
+<p class="muted">Seeds: SFT, DPO and GRPO from base each run with 3 seeds, as in the proposal. The two controls run once each.</p>
+<p class="muted">All answer reading uses one shared rule (<code>src/common.py</code>): the answer is cut where the solution ends, then the final number is read. The same rule is applied in GRPO rewards, DPO pair labels and evaluation, so training and testing score answers identically.</p>
+
+<h2>3. How every system is tested</h2>
+<p>Every system in Part B is evaluated identically: same prompt, greedy decoding with repetition penalty 1.1 (set explicitly; Part A inherited it from the Instruct model's config), same 1,024-token cap, same answer reader, and the <b>same software stack</b>. <b>All final evaluations run on one provider (Modal), with one pinned vLLM version</b>, including the base baseline, so no numbers from different machines are mixed.</p>
+<p>For Control 2, three Instruct-side systems are also evaluated there with the chat prompt: the Instruct baseline, Part A's GRPO seed 1, and Control 2.</p>
+<div class="table-wrap"><table>
+<tr><th>Evaluation</th><th>What it measures</th><th>Covers</th><th>Change from Part A</th></tr>
+<tr><td><b>1. Final answers</b></td><td>Exact-match solve rate (lenient: last number; strict: must be in "#### n" form), answer length, training time, GPU memory. Mean ± SD over 3 seeds. Paired McNemar tests against the baseline, Holm-corrected.</td><td>GSM8K 1,319 · SVAMP 300 · ASDiv 2,174, all systems and seeds</td><td>Adds strict solve rate and the share of answers that hit the token cap</td></tr>
+<tr><td><b>2. Human reasoning audit</b></td><td>Blind 0/1/2 grades by two teammates, with the third settling disagreements. Rate of right answers with flawed reasoning, with 95% CIs.</td><td>Per system: <b>50 correct + 25 incorrect (300 items)</b> by default, which meets the professor's floor of 50 correct per method. Stretch goal: 75 + 25 as in the proposal. Seed 1 chosen in advance.</td><td>New sample from Part B systems. Same page and same rubric.</td></tr>
+<tr><td><b>3. Arithmetic checker</b></td><td>Every written calculation recomputed</td><td>All outputs, all systems</td><td>None</td></tr>
+<tr><td><b>4. LLM judge</b></td><td>Same 0/1/2 rubric, frozen prompt. Validated against the 400 settled human grades, then run at scale.</td><td>4 systems (seed 1) × 3,793 questions ≈ 15,000 answers</td><td>Prompt already tuned on 40 calibration items, and now frozen. The model we validate must be the model we scale with.</td></tr>
+<tr><td><b>5. Memorization probe</b> <span class="pill new">new</span></td><td>Give the model the first half of a question and check whether it completes the rest word for word. Compare GSM8K train vs test.</td><td>~500 questions from each split</td><td>Turns "it probably saw GSM8K" into evidence. Runs locally, free.</td></tr>
+</table></div>
+
+<h2>4. What the professor cares about, and how we meet it</h2>
+<p class="muted">From your class notes: "BERT Model Accuracy Review" (Nov 18) and "Avoid Overprecision in Model Metrics" (Nov 23).</p>
+<div class="table-wrap"><table>
+<tr><th>What he said</th><th>What we do</th></tr>
+<tr><td>"Do not speak of accuracy." Use micro and macro precision, recall and F1.</td><td>For final answers we report <b>exact-match solve rate</b>, the standard GSM8K measure. Each answer is a single right/wrong outcome, so there are no classes for F1 to average over; we explain this in one line. Where there <i>are</i> classes (the 0/1/2 reasoning grades, judge vs humans), we report <b>per-class and macro precision, recall and F1</b>, plus weighted kappa. We avoid the word "accuracy" on slides.</td></tr>
+<tr><td>Never more than one decimal; second decimals aren't statistically significant.</td><td>One decimal everywhere. With 1,319 GSM8K questions a 95% CI is about ±2.7 points, so differences under ~3 points are only claimed with McNemar tests.</td></tr>
+<tr><td>State the insight, don't read numbers.</td><td>Each slide leads with one sentence, e.g. "GRPO improved the base model's solve rate by X points; random rewards did not."</td></tr>
+<tr><td>Keep the approved project title.</td><td>Title stays "Comparing SFT, DPO, and GRPO for Mathematical Reasoning".</td></tr>
+<tr><td>Prove it experimentally, don't guess (e.g. "if you had more data, prove it").</td><td>Every explanation gets its own experiment: memorization probe (prior exposure), Part A vs Part B (prior post-training), Control 1 (Qwen-specific reward artifacts), Control 2 (our settings vs the starting model).</td></tr>
+<tr><td>If the result misses expectations, explain why.</td><td>Expected outcomes and fallback explanations are written down in advance (section 6).</td></tr>
+<tr><td>Token cap: justify it, and use the model's capacity.</td><td>1,024 tokens. 99.3% of base answers already finish under 512, so 1,024 only gives GRPO room for longer reasoning. We report how often the cap is hit.</td></tr>
+<tr><td>Same training data across team members is preferred.</td><td>All three methods use the same GSM8K split.</td></tr>
+<tr><td>Eye contact, no reading from the screen.</td><td>Rehearse; keep slides minimal.</td></tr>
+</table></div>
+
+<h2>5. Is this in line with the proposal and the references?</h2>
+<div class="table-wrap"><table>
+<tr><th>Item</th><th>Status</th><th>Note</th></tr>
+<tr><td>Three methods with TRL; reward 1/0 on final number; DPO pairs by final number; SFT on reference solutions</td><td><span class="pill same">same</span></td><td></td></tr>
+<tr><td>GSM8K training split and validation split; SVAMP and ASDiv never trained on</td><td><span class="pill same">same</span></td><td></td></tr>
+<tr><td>3 seeds per method, McNemar tests, all four evaluations, 400-item blind audit, LLM judge checked against humans</td><td><span class="pill same">same</span></td><td></td></tr>
+<tr><td>Shared controls across compared systems (questions, prompt, decoding, parser, evaluation)</td><td><span class="pill same">same</span></td><td>Shared within each part</td></tr>
+<tr><td>Starting model: base added as the main track; Instruct results kept</td><td><span class="pill chg">change</span></td><td>Needs the professor's OK. Baseline is still named explicitly (his comment 5).</td></tr>
+<tr><td>Plain prompt for the base model</td><td><span class="pill chg">change</span></td><td>Required: chat format gives 10% vs 55.1%</td></tr>
+<tr><td>GRPO settings (KL, batch size, length, epochs) and the 1,024 cap</td><td><span class="pill chg">change</span></td><td>Moved toward SimpleRL-Zoo</td></tr>
+<tr><td>Compute: cloud H100 with vLLM for GRPO and evaluation</td><td><span class="pill chg">change</span></td><td>Proposal named the local GPU</td></tr>
+<tr><td>Two control runs and the memorization probe</td><td><span class="pill new">added</span></td><td></td></tr>
+<tr><td>Judge model</td><td><span class="pill chg">decide</span></td><td>Proposal: Claude Haiku 5.5 (needs a working Anthropic key). Otherwise one Meta model, validated and used at scale.</td></tr>
+</table></div>
+<p><b>Compared with SimpleRL-Zoo:</b> same model, same kind of reward, same temperature, a similarly low KL penalty, and a plain prompt. Their training data was hard MATH problems with up to 8,192-token answers and 1,024 questions per update, roughly 15× more generation than our plan. So their +18.7 on GSM8K is a ceiling-style reference, not something we promise to match.</p>
+
+<h2>6. What we expect, and what we'll say if it doesn't happen</h2>
+<p>Written down before running, so the results can't be explained after the fact.</p>
+<div class="table-wrap"><table>
+<tr><th>Prediction</th><th>Why</th><th>If it doesn't happen</th></tr>
+<tr><td>All three methods beat the base model on GSM8K</td><td>The base model has 13 points of headroom relative to what Qwen's own post-training reached</td><td>Check the cap-hit rate and parse failures first, then whether training actually moved the model (KL, reward curve)</td></tr>
+<tr><td>SFT dominates the <i>strict</i> (format) score</td><td>It's the only method that sees "#### n" in its targets</td><td>n/a; reported so formatting gains aren't mistaken for reasoning gains</td></tr>
+<tr><td>GRPO clearly beats the random-reward control</td><td>Gains should come from the correctness reward</td><td>If the control gains about as much: the Qwen effect from <i>Spurious Rewards</i>. GRPO mostly unlocks existing skill. This is reported as a finding.</td></tr>
+<tr><td>GRPO from base gains much more than GRPO from Instruct (Control 2)</td><td>Instruct already had GRPO from Qwen</td><td>If Control 2 also jumps, our first-run settings were the main problem, and the starting model matters less</td></tr>
+<tr><td>Order SFT &lt; DPO &lt; GRPO is a <b>hypothesis, not a guarantee</b></td><td>SimpleRL-Zoo found SFT before RL limits exploration; RL helps more on base models</td><td>Explain with the reasoning audit and arithmetic checker: e.g. SFT may raise the score through formatting while reasoning quality doesn't change</td></tr>
+<tr><td>GRPO gain smaller than SimpleRL-Zoo's +18.7</td><td>We run about 15× less generation, on GSM8K instead of MATH</td><td>n/a; stated up front</td></tr>
+</table></div>
+
+<h2>7. Where things run, how long, and the cost</h2>
+<p>Only GRPO and the final evaluations need the cloud, because they need fast generation (vLLM, Linux only). SFT training, DPO sampling and DPO training run locally at no cost, as they did in Part A.</p>
+<div class="table-wrap"><table>
+<tr><th>Job</th><th>Where</th><th class="r">Est. time</th></tr>
+<tr><td>Code changes (base-model switch for training scripts, vLLM option, controls)</td><td>Local</td><td class="r">~3 h of work</td></tr>
+<tr><td>SFT sweep (9 settings) and 3 seeds</td><td>Local GPU</td><td class="r">~2 h</td></tr>
+<tr><td>DPO sampling from the base model, learning-rate check (3 values) and 3 seeds</td><td>Local GPU</td><td class="r">~5.5 h</td></tr>
+<tr><td>Memorization probe</td><td>Local GPU</td><td class="r">~0.5 h</td></tr>
+<tr><td>Upload ~7 local SFT/DPO checkpoints (~3 GB each, ~21 GB) to Modal storage</td><td>Network</td><td class="r">~0.5–1 h</td></tr>
+<tr><td><b>Smoke test</b> (pass/fail checks below)</td><td>Modal H100</td><td class="r">~1 h</td></tr>
+<tr><td>GRPO from base, 3 seeds</td><td>RunPod H100</td><td class="r">~6 h</td></tr>
+<tr><td>Control 1 (random reward)</td><td>RunPod H100</td><td class="r">~2 h</td></tr>
+<tr><td>Control 2 (Instruct, new settings)</td><td>Modal H100</td><td class="r">~2 h</td></tr>
+<tr><td>All final evaluations on one stack (base track and the 3 Instruct-side systems)</td><td>Modal H100</td><td class="r">~2 h</td></tr>
+</table></div>
+<p>Each provider's work is budgeted against its own credit. Training may run on either provider; <b>evaluation only on Modal</b>. Both use the same pinned container and vLLM version.</p>
+<div class="table-wrap"><table>
+<tr><th>Provider</th><th class="r">Rate (H100)</th><th class="r">Hours</th><th class="r">Est. cost</th><th class="r">Credit</th></tr>
+<tr><td>RunPod Community: 3 GRPO seeds and Control 1</td><td class="r">~$2.0/h</td><td class="r">~8</td><td class="r">~$16–20</td><td class="r">$25</td></tr>
+<tr><td>Modal: smoke test, Control 2, all evaluations</td><td class="r">~$4.0/h</td><td class="r">~5</td><td class="r">~$20–25</td><td class="r">$55</td></tr>
+<tr><td><b>Total</b></td><td></td><td class="r"><b>~13</b></td><td class="r"><b>~$36–45</b></td><td class="r">$80</td></tr>
+</table></div>
+<p>LLM judge, separately: about $4 with Claude Haiku via Batches, or about $8 with Meta Muse Ember, for ~15,000 answers plus the 400 validation items.</p>
+<div class="callout amber"><b>Stop rule:</b> if the smoke test projects more than ~$70 of cloud time, we cut GRPO from 2 epochs to 1. We do <i>not</i> cut seeds, since the proposal promises 3.</div>
+
+<h3>Smoke test: pass/fail checks before the full run (~$2–4)</h3>
+<ol>
+<li>Cloud vLLM evaluation of the base model on the same 400 GSM8K questions lands within ~2 points of the local 57.5%.</li>
+<li>15–20 GRPO steps: the reward isn't stuck at 0 or 1 and is moving; under 5% of answers hit the cap; answers end properly.</li>
+<li>A few SFT steps: outputs end with "#### n" and stop.</li>
+<li>Read 5 DPO pairs by hand: the chosen answer is right, the rejected one is wrong, and both are cut cleanly.</li>
+<li>Measure real throughput and update the cost estimate above.</li>
+</ol>
+
+<h2>8. Timeline</h2>
+<p class="muted">Assumes the final report is due around <b>Dec 7</b>. In the Nov 23 class the professor told a team "you have like 2 weeks." Please confirm. <b>Human grading, not GPU time, is what limits the schedule.</b></p>
+<div class="table-wrap"><table>
+<tr><th>Dates</th><th>Work</th></tr>
+<tr><td>Nov 26–27</td><td>Approve plan, email professor, code changes, start local SFT and DPO jobs, smoke test</td></tr>
+<tr><td>Nov 27–29</td><td>Cloud GRPO runs and controls; local SFT and DPO seeds; all evaluations</td></tr>
+<tr><td>Nov 29</td><td>Build the Part B audit page (same rubric); start judge validation run</td></tr>
+<tr><td>Nov 30 – Dec 3</td><td>Human grading: 300 items × 2 graders = 600 grades, about 200 each, which is <b>~50 grades per person per day for 4 days</b>; then settle disagreements. For comparison, the team has done ~317 Part A grades since mid-October. <b>This is the biggest risk in the schedule.</b></td></tr>
+<tr><td>Dec 3–4</td><td>Judge vs humans comparison; judge on full test sets</td></tr>
+<tr><td>Dec 4–7</td><td>Analysis, report, slides, rehearsal</td></tr>
+</table></div>
+<div class="callout"><b>Grading recommendation:</b> stop grading new Part A items now. Report the 139 finished double-graded Part A items as a smaller secondary sample, and put everyone's grading time into Part B at 50 correct + 25 incorrect per system. Go up to 75 + 25 only if the team is clearly ahead of ~50 grades per person per day.</div>
+
+<h2>9. Decisions needed before we start</h2>
+<ol>
+<li><b>Deadline:</b> is the final report due around Dec 7?</li>
+<li><b>Providers:</b> GRPO training on RunPod and smoke test, Control 2 and all evaluations on Modal?</li>
+<li><b>Grading:</b> freeze Part A at 139 items and do a 300-item Part B audit? Can each of the three of you do ~50 grades per day for Nov 30 – Dec 3?</li>
+<li><b>Judge:</b> Claude Haiku as in the proposal (you'd need to fix the API key), or one Meta model validated and used throughout?</li>
+<li><b>Controls:</b> include both control runs (~$12–14 of the budget)?</li>
+</ol>
+
+<h3>For the heads-up email to the professor</h3>
+<ul>
+<li>Added Qwen2.5-1.5B (base) as the main starting model, because the Instruct model had already been through SFT, DPO and GRPO. The Instruct results are kept.</li>
+<li>Plain-text prompt for the base model, which doesn't know the chat format.</li>
+<li>GRPO settings moved toward a published reference (SimpleRL-Zoo); answers capped at 1,024 tokens.</li>
+<li>Cloud H100 for GRPO and evaluation.</li>
+<li>Two control runs and a memorization check added.</li>
+<li>Judge model and audit size, if either changes.</li>
+</ul>
+
+<footer>Sources: approved proposal (proposal/EDS_6352_Project_Proposal_Final_v2.pdf); study results in study/; class notes Nov 18 and Nov 23 (Wispr Flow); SimpleRL-Zoo (arXiv 2503.18892); Understanding R1-Zero-Like Training (arXiv 2503.20783); Spurious Rewards (arXiv 2506.10947); Qwen2.5 Technical Report (arXiv 2412.15115).</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,647 @@
+{
+ "K001": [
+  {
+   "expr": "2 * 26",
+   "result": "52",
+   "correct": true
+  },
+  {
+   "expr": "2 * 12",
+   "result": "24",
+   "correct": true
+  },
+  {
+   "expr": "52 + 24",
+   "result": "76",
+   "correct": true
+  },
+  {
+   "expr": "2 * 14",
+   "result": "28",
+   "correct": true
+  },
+  {
+   "expr": "2 * 10",
+   "result": "20",
+   "correct": true
+  },
+  {
+   "expr": "28 + 20",
+   "result": "48",
+   "correct": true
+  },
+  {
+   "expr": "76 - 48",
+   "result": "28",
+   "correct": true
+  }
+ ],
+ "K002": [
+  {
+   "expr": "2 * 5000",
+   "result": "10000",
+   "correct": true
+  },
+  {
+   "expr": "5000 + 10000",
+   "result": "15000",
+   "correct": true
+  },
+  {
+   "expr": "15000 * 12",
+   "result": "180000",
+   "correct": true
+  },
+  {
+   "expr": "150000 + 180000",
+   "result": "330000",
+   "correct": true
+  }
+ ],
+ "K003": [
+  {
+   "expr": "2 * 4",
+   "result": "8",
+   "correct": true
+  },
+  {
+   "expr": "((16)/(4))",
+   "result": "4",
+   "correct": true
+  },
+  {
+   "expr": "((4)/(2))",
+   "result": "2",
+   "correct": true
+  }
+ ],
+ "K004": [],
+ "K005": [
+  {
+   "expr": "30 - 3",
+   "result": "27",
+   "correct": true
+  },
+  {
+   "expr": "27 + 5",
+   "result": "32",
+   "correct": true
+  }
+ ],
+ "K006": [
+  {
+   "expr": "((2 + 8)/(2))",
+   "result": "((10)/(2))",
+   "correct": true
+  },
+  {
+   "expr": "((10)/(2))",
+   "result": "5",
+   "correct": true
+  },
+  {
+   "expr": "4 * 2",
+   "result": "8",
+   "correct": true
+  },
+  {
+   "expr": "3 * 5",
+   "result": "15",
+   "correct": true
+  },
+  {
+   "expr": "8 + 15",
+   "result": "23",
+   "correct": true
+  }
+ ],
+ "K007": [
+  {
+   "expr": "5 * 3",
+   "result": "15",
+   "correct": true
+  },
+  {
+   "expr": "15 * 4",
+   "result": "60",
+   "correct": true
+  },
+  {
+   "expr": "60 * 2",
+   "result": "120.",
+   "correct": true
+  }
+ ],
+ "K008": [
+  {
+   "expr": "((3)/(5)) * 50",
+   "result": "30",
+   "correct": true
+  },
+  {
+   "expr": "30 * 4",
+   "result": "120",
+   "correct": true
+  },
+  {
+   "expr": "120 * 12",
+   "result": "1440",
+   "correct": true
+  },
+  {
+   "expr": "50 + 1440",
+   "result": "1490",
+   "correct": true
+  }
+ ],
+ "K009": [
+  {
+   "expr": "((2)/(5)) * 60",
+   "result": "((2 * 60)/(5))",
+   "correct": true
+  },
+  {
+   "expr": "((2 * 60)/(5))",
+   "result": "((120)/(5))",
+   "correct": true
+  },
+  {
+   "expr": "((120)/(5))",
+   "result": "24",
+   "correct": true
+  },
+  {
+   "expr": "24 * 10",
+   "result": "240",
+   "correct": true
+  }
+ ],
+ "K010": [],
+ "K011": [
+  {
+   "expr": "20 + 10",
+   "result": "30",
+   "correct": true
+  },
+  {
+   "expr": "7 * 3",
+   "result": "21",
+   "correct": true
+  },
+  {
+   "expr": "30 * 21",
+   "result": "630",
+   "correct": true
+  },
+  {
+   "expr": "50 + 630",
+   "result": "680",
+   "correct": true
+  },
+  {
+   "expr": "20 + 630",
+   "result": "650",
+   "correct": true
+  },
+  {
+   "expr": "680 + 650",
+   "result": "1330",
+   "correct": true
+  }
+ ],
+ "K012": [
+  {
+   "expr": "468 - 450",
+   "result": "18",
+   "correct": true
+  },
+  {
+   "expr": "520 + (520 * 4%)",
+   "result": "520 + (520 * 0.04)",
+   "correct": true
+  },
+  {
+   "expr": "520 + 20.8",
+   "result": "540.8",
+   "correct": true
+  }
+ ],
+ "K013": [
+  {
+   "expr": "90 - 40",
+   "result": "50",
+   "correct": true
+  },
+  {
+   "expr": "90 + 50",
+   "result": "140",
+   "correct": true
+  }
+ ],
+ "K014": [
+  {
+   "expr": "21 - 7",
+   "result": "14",
+   "correct": true
+  },
+  {
+   "expr": "14 + 56",
+   "result": "70",
+   "correct": true
+  }
+ ],
+ "K015": [
+  {
+   "expr": "28 - 6",
+   "result": "22",
+   "correct": true
+  },
+  {
+   "expr": "28 - 22",
+   "result": "6",
+   "correct": true
+  }
+ ],
+ "K016": [
+  {
+   "expr": "6 / 2",
+   "result": "3",
+   "correct": true
+  }
+ ],
+ "K017": [],
+ "K018": [
+  {
+   "expr": "3+1",
+   "result": "4",
+   "correct": true
+  },
+  {
+   "expr": "8*4",
+   "result": "32",
+   "correct": true
+  },
+  {
+   "expr": "32+6*3",
+   "result": "50",
+   "correct": true
+  }
+ ],
+ "K019": [
+  {
+   "expr": "2 * 20",
+   "result": "40",
+   "correct": true
+  }
+ ],
+ "K020": [
+  {
+   "expr": "5 + 6",
+   "result": "11",
+   "correct": true
+  },
+  {
+   "expr": "((165)/(11))",
+   "result": "15",
+   "correct": true
+  },
+  {
+   "expr": "5 * 15",
+   "result": "75",
+   "correct": true
+  },
+  {
+   "expr": "6 * 15",
+   "result": "90",
+   "correct": true
+  },
+  {
+   "expr": "90 - 75",
+   "result": "15",
+   "correct": true
+  }
+ ],
+ "K021": [
+  {
+   "expr": "6 + 5",
+   "result": "11",
+   "correct": true
+  },
+  {
+   "expr": "6 + 11",
+   "result": "17",
+   "correct": true
+  },
+  {
+   "expr": "2 * 17",
+   "result": "34",
+   "correct": true
+  }
+ ],
+ "K022": [
+  {
+   "expr": "6 + 11 + 2",
+   "result": "19.",
+   "correct": true
+  },
+  {
+   "expr": "2 + 16",
+   "result": "18.",
+   "correct": true
+  },
+  {
+   "expr": "19 - 18",
+   "result": "1",
+   "correct": true
+  }
+ ],
+ "K023": [
+  {
+   "expr": "0.25 * 4",
+   "result": "1",
+   "correct": true
+  },
+  {
+   "expr": "4 + 1",
+   "result": "5",
+   "correct": true
+  },
+  {
+   "expr": "4 + 5",
+   "result": "9",
+   "correct": true
+  }
+ ],
+ "K024": [
+  {
+   "expr": "3 * 15",
+   "result": "45",
+   "correct": true
+  },
+  {
+   "expr": "45 - 5",
+   "result": "40",
+   "correct": true
+  },
+  {
+   "expr": "4 * 45",
+   "result": "180",
+   "correct": true
+  },
+  {
+   "expr": "20 * 15",
+   "result": "300",
+   "correct": true
+  },
+  {
+   "expr": "10 * 40",
+   "result": "400",
+   "correct": true
+  },
+  {
+   "expr": "180 + 300 + 400",
+   "result": "880",
+   "correct": true
+  }
+ ],
+ "K025": [
+  {
+   "expr": "2 * 20",
+   "result": "40",
+   "correct": true
+  },
+  {
+   "expr": "6 * 2",
+   "result": "12",
+   "correct": true
+  },
+  {
+   "expr": "3 * 3",
+   "result": "9",
+   "correct": true
+  },
+  {
+   "expr": "12 + 9",
+   "result": "21",
+   "correct": true
+  },
+  {
+   "expr": "40 - 21",
+   "result": "19",
+   "correct": true
+  }
+ ],
+ "K026": [
+  {
+   "expr": "100 + (2 * 200)",
+   "result": "500",
+   "correct": true
+  },
+  {
+   "expr": "500 + 200",
+   "result": "700",
+   "correct": true
+  }
+ ],
+ "K027": [
+  {
+   "expr": "120 + 20",
+   "result": "140",
+   "correct": true
+  },
+  {
+   "expr": "2 * 50",
+   "result": "100",
+   "correct": true
+  },
+  {
+   "expr": "140 - 50 + 100",
+   "result": "190",
+   "correct": true
+  },
+  {
+   "expr": "190 - 80",
+   "result": "110",
+   "correct": true
+  }
+ ],
+ "K028": [
+  {
+   "expr": "0.5 * 4",
+   "result": "2.",
+   "correct": true
+  },
+  {
+   "expr": "2 - 1",
+   "result": "1.",
+   "correct": true
+  }
+ ],
+ "K029": [
+  {
+   "expr": "((3)/(4)) + ((3)/(4)) + ((3)/(4))",
+   "result": "((9)/(4))",
+   "correct": true
+  },
+  {
+   "expr": "((27)/(((3)/(4))))",
+   "result": "27 * ((4)/(3))",
+   "correct": true
+  },
+  {
+   "expr": "27 * ((4)/(3))",
+   "result": "27 / 3 * 4",
+   "correct": true
+  },
+  {
+   "expr": "27 / 3 * 4",
+   "result": "9 * 4",
+   "correct": true
+  },
+  {
+   "expr": "9 * 4",
+   "result": "36",
+   "correct": true
+  }
+ ],
+ "K030": [
+  {
+   "expr": "90 * 2",
+   "result": "180",
+   "correct": true
+  },
+  {
+   "expr": "200.00 * (1 - 0.10)",
+   "result": "200.00 * 0.90",
+   "correct": true
+  },
+  {
+   "expr": "200.00 * 0.90",
+   "result": "180.00",
+   "correct": true
+  }
+ ],
+ "K031": [
+  {
+   "expr": "((1)/(4)) * 400",
+   "result": "100",
+   "correct": true
+  },
+  {
+   "expr": "((3)/(4)) * 100",
+   "result": "75",
+   "correct": true
+  },
+  {
+   "expr": "400 + 100 + 75",
+   "result": "575",
+   "correct": true
+  }
+ ],
+ "K032": [
+  {
+   "expr": "100 + 100 + 100 + 80",
+   "result": "380",
+   "correct": true
+  },
+  {
+   "expr": "((380)/(4))",
+   "result": "95",
+   "correct": true
+  }
+ ],
+ "K033": [
+  {
+   "expr": "3 * 5",
+   "result": "15",
+   "correct": true
+  },
+  {
+   "expr": "15 + 2",
+   "result": "17",
+   "correct": true
+  }
+ ],
+ "K034": [
+  {
+   "expr": "0.60 * 150",
+   "result": "90",
+   "correct": true
+  },
+  {
+   "expr": "150 - 90",
+   "result": "60",
+   "correct": true
+  },
+  {
+   "expr": "60 * 6",
+   "result": "360",
+   "correct": true
+  }
+ ],
+ "K035": [
+  {
+   "expr": "((252)/(12))",
+   "result": "21",
+   "correct": true
+  },
+  {
+   "expr": "42 * 7",
+   "result": "294",
+   "correct": true
+  }
+ ],
+ "K036": [],
+ "K037": [
+  {
+   "expr": "18.00 - 3.00",
+   "result": "15.00",
+   "correct": true
+  }
+ ],
+ "K038": [],
+ "K039": [
+  {
+   "expr": "1000 * 3",
+   "result": "3000",
+   "correct": true
+  },
+  {
+   "expr": "3000 * 31",
+   "result": "93000",
+   "correct": true
+  }
+ ],
+ "K040": [
+  {
+   "expr": "10 * 750",
+   "result": "7500",
+   "correct": true
+  },
+  {
+   "expr": "((750)/(5))",
+   "result": "150",
+   "correct": true
+  },
+  {
+   "expr": "10 * 150",
+   "result": "1500",
+   "correct": true
+  },
+  {
+   "expr": "10 * 3",
+   "result": "30",
+   "correct": true
+  },
+  {
+   "expr": "30 * 60",
+   "result": "1800",
+   "correct": true
+  },
+  {
+   "expr": "7500 + 1500 + 1800",
+   "result": "10800",
+   "correct": true
+  }
+ ]
+}

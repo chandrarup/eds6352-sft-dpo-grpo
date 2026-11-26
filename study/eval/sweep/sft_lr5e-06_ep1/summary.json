@@ -1,0 +1,10 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\sft_sweep\\sft_lr5e-06_ep1\\final",
+  "gsm8k_val": {
+    "accuracy": 0.6537433155080213,
+    "format_rate": 0.9893048128342246,
+    "mean_tokens": 83.65775401069519,
+    "mean_words": 46.63235294117647,
+    "n": 748
+  }
+}

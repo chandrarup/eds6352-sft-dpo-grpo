@@ -21,6 +21,33 @@ def make_prompt(question: str) -> list[dict]:
     ]
 
 
+# ---------------------------------------------------------------- base-model track (plain text, no chat template)
+BASE_PT_MODEL = str(ROOT / "models" / "Qwen2.5-1.5B")
+PLAIN_TEMPLATE = (
+    "Question: {q}\nSolve the problem step by step. At the end, write the final numeric answer "
+    "on its own line in the form '#### <number>'.\nAnswer: Let's think step by step.\n"
+)
+STOP_STRINGS = ["\nQuestion:", "\n\n\n", "<|endoftext|>", "<|im_end|>", "<|im_start|>"]
+_FINAL_LINE = re.compile(r"####|final answer|the answer is|answer:", re.I)
+
+
+def make_plain_prompt(question: str) -> str:
+    return PLAIN_TEMPLATE.format(q=question.strip())
+
+
+def truncate_completion(text: str) -> str:
+    """Cut a plain-template completion where the solution ends: at the first stop string, then after the
+    first line that states the final answer (base models often keep generating unrelated text)."""
+    for s in STOP_STRINGS:
+        text = text.split(s)[0]
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        m = _FINAL_LINE.search(line)  # the number must follow the keyword ("Step 5: Write the final answer" is not one)
+        if m and re.search(_NUM, line[m.end():]):
+            return "\n".join(lines[: i + 1])
+    return text
+
+
 def _to_number(s: str):
     s = s.replace(",", "").replace("$", "").strip().rstrip(".")
     try:

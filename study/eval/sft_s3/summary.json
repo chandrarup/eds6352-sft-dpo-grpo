@@ -1,0 +1,24 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\sft_s3\\final",
+  "gsm8k": {
+    "accuracy": 0.5693707354056103,
+    "format_rate": 0.8097043214556482,
+    "mean_tokens": 140.9325246398787,
+    "mean_words": 85.7710386656558,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.73,
+    "format_rate": 0.6133333333333333,
+    "mean_tokens": 89.4,
+    "mean_words": 60.49333333333333,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8150873965041399,
+    "format_rate": 0.6462741490340387,
+    "mean_tokens": 113.23229070837166,
+    "mean_words": 73.81554737810488,
+    "n": 2174
+  }
+}

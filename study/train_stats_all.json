@@ -1,0 +1,230 @@
+﻿{
+    "sft_s3/train_stats.json":  {
+                                    "train_seconds":  164.8986794948578,
+                                    "peak_gpu_allocated_gb":  13.63568639755249,
+                                    "peak_gpu_reserved_gb":  14.8515625,
+                                    "global_steps":  106,
+                                    "train_loss":  0.48725860523727704,
+                                    "method":  "sft",
+                                    "seed":  3,
+                                    "lr":  2E-06,
+                                    "epochs":  1.0
+                                },
+    "sft_sweep/sft_lr2e-06_ep3/train_stats.json":  {
+                                                       "train_seconds":  498.2350368499756,
+                                                       "peak_gpu_allocated_gb":  13.634401798248291,
+                                                       "peak_gpu_reserved_gb":  14.595703125,
+                                                       "global_steps":  318,
+                                                       "train_loss":  0.466901291841231,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  2E-06,
+                                                       "epochs":  3.0
+                                                   },
+    "sft_sweep/sft_lr1e-05_ep2/train_stats.json":  {
+                                                       "train_seconds":  331.10430908203125,
+                                                       "peak_gpu_allocated_gb":  13.634401798248291,
+                                                       "peak_gpu_reserved_gb":  14.595703125,
+                                                       "global_steps":  212,
+                                                       "train_loss":  0.4347469862901939,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  1E-05,
+                                                       "epochs":  2.0
+                                                   },
+    "grpo_s2/train_stats.json":  {
+                                     "train_seconds":  11549.783925056458,
+                                     "peak_gpu_allocated_gb":  29.425650596618652,
+                                     "peak_gpu_reserved_gb":  35.1484375,
+                                     "global_steps":  420,
+                                     "train_loss":  -0.0006164262148862083,
+                                     "method":  "grpo",
+                                     "seed":  2,
+                                     "lr":  1E-06,
+                                     "group_stats":  {
+                                                         "all_correct":  1857,
+                                                         "all_wrong":  314,
+                                                         "mixed":  4549
+                                                     }
+                                 },
+    "sft_sweep/sft_lr1e-05_ep3/train_stats.json":  {
+                                                       "train_seconds":  498.61128878593445,
+                                                       "peak_gpu_allocated_gb":  13.634401798248291,
+                                                       "peak_gpu_reserved_gb":  14.595703125,
+                                                       "global_steps":  318,
+                                                       "train_loss":  0.4238926644595164,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  1E-05,
+                                                       "epochs":  3.0
+                                                   },
+    "sft_sweep/sft_lr5e-06_ep2/train_stats.json":  {
+                                                       "train_seconds":  330.846070766449,
+                                                       "peak_gpu_allocated_gb":  13.634401798248291,
+                                                       "peak_gpu_reserved_gb":  14.595703125,
+                                                       "global_steps":  212,
+                                                       "train_loss":  0.4515420434609899,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  5E-06,
+                                                       "epochs":  2.0
+                                                   },
+    "sft_sweep/sft_lr2e-06_ep1/train_stats.json":  {
+                                                       "train_seconds":  165.7482454776764,
+                                                       "peak_gpu_allocated_gb":  13.63254690170288,
+                                                       "peak_gpu_reserved_gb":  14.46875,
+                                                       "global_steps":  106,
+                                                       "train_loss":  0.4895916299999885,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  2E-06,
+                                                       "epochs":  1.0
+                                                   },
+    "grpo_s3/train_stats.json":  {
+                                     "train_seconds":  11504.724730014801,
+                                     "peak_gpu_allocated_gb":  29.423182010650635,
+                                     "peak_gpu_reserved_gb":  39.125,
+                                     "global_steps":  420,
+                                     "train_loss":  -0.00242220342846676,
+                                     "method":  "grpo",
+                                     "seed":  3,
+                                     "lr":  1E-06,
+                                     "group_stats":  {
+                                                         "all_correct":  1940,
+                                                         "all_wrong":  310,
+                                                         "mixed":  4470
+                                                     }
+                                 },
+    "grpo_s2/group_stats.json":  {
+                                     "all_correct":  1857,
+                                     "all_wrong":  314,
+                                     "mixed":  4549
+                                 },
+    "sft_sweep/sft_lr5e-06_ep1/train_stats.json":  {
+                                                       "train_seconds":  167.10947036743164,
+                                                       "peak_gpu_allocated_gb":  13.63254690170288,
+                                                       "peak_gpu_reserved_gb":  14.46875,
+                                                       "global_steps":  106,
+                                                       "train_loss":  0.4630088063905824,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  5E-06,
+                                                       "epochs":  1.0
+                                                   },
+    "sft_s1/train_stats.json":  {
+                                    "train_seconds":  165.7482454776764,
+                                    "peak_gpu_allocated_gb":  13.63254690170288,
+                                    "peak_gpu_reserved_gb":  14.46875,
+                                    "global_steps":  106,
+                                    "train_loss":  0.4895916299999885,
+                                    "method":  "sft",
+                                    "seed":  1,
+                                    "lr":  2E-06,
+                                    "epochs":  1.0
+                                },
+    "grpo_s1/train_stats.json":  {
+                                     "train_seconds":  11712.444713830948,
+                                     "peak_gpu_allocated_gb":  29.434844493865967,
+                                     "peak_gpu_reserved_gb":  35.33203125,
+                                     "global_steps":  420,
+                                     "train_loss":  -0.0011941792931230296,
+                                     "method":  "grpo",
+                                     "seed":  1,
+                                     "lr":  1E-06,
+                                     "group_stats":  {
+                                                         "all_correct":  1943,
+                                                         "all_wrong":  271,
+                                                         "mixed":  4506
+                                                     }
+                                 },
+    "grpo_s1/group_stats.json":  {
+                                     "all_correct":  1943,
+                                     "all_wrong":  271,
+                                     "mixed":  4506
+                                 },
+    "dpo_s1/train_stats.json":  {
+                                    "train_seconds":  2111.3470120429993,
+                                    "peak_gpu_allocated_gb":  24.997172832489014,
+                                    "peak_gpu_reserved_gb":  113.927734375,
+                                    "global_steps":  258,
+                                    "train_loss":  0.6685068847597108,
+                                    "method":  "dpo",
+                                    "seed":  1,
+                                    "lr":  1E-06,
+                                    "beta":  0.1,
+                                    "pairs":  8218
+                                },
+    "sft_s2/train_stats.json":  {
+                                    "train_seconds":  166.4710214138031,
+                                    "peak_gpu_allocated_gb":  13.632474422454834,
+                                    "peak_gpu_reserved_gb":  14.759765625,
+                                    "global_steps":  106,
+                                    "train_loss":  0.48786639267543574,
+                                    "method":  "sft",
+                                    "seed":  2,
+                                    "lr":  2E-06,
+                                    "epochs":  1.0
+                                },
+    "sft_sweep/sft_lr5e-06_ep3/train_stats.json":  {
+                                                       "train_seconds":  495.46251344680786,
+                                                       "peak_gpu_allocated_gb":  13.634401798248291,
+                                                       "peak_gpu_reserved_gb":  14.595703125,
+                                                       "global_steps":  318,
+                                                       "train_loss":  0.4451942481334854,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  5E-06,
+                                                       "epochs":  3.0
+                                                   },
+    "dpo_s3/train_stats.json":  {
+                                    "train_seconds":  2096.1091120243073,
+                                    "peak_gpu_allocated_gb":  25.002777576446533,
+                                    "peak_gpu_reserved_gb":  64.720703125,
+                                    "global_steps":  258,
+                                    "train_loss":  0.6688922652902529,
+                                    "method":  "dpo",
+                                    "seed":  3,
+                                    "lr":  1E-06,
+                                    "beta":  0.1,
+                                    "pairs":  8218
+                                },
+    "sft_sweep/sft_lr2e-06_ep2/train_stats.json":  {
+                                                       "train_seconds":  330.7735667228699,
+                                                       "peak_gpu_allocated_gb":  13.634401798248291,
+                                                       "peak_gpu_reserved_gb":  14.595703125,
+                                                       "global_steps":  212,
+                                                       "train_loss":  0.4738670953039853,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  2E-06,
+                                                       "epochs":  2.0
+                                                   },
+    "sft_sweep/sft_lr1e-05_ep1/train_stats.json":  {
+                                                       "train_seconds":  167.03169178962708,
+                                                       "peak_gpu_allocated_gb":  13.63254690170288,
+                                                       "peak_gpu_reserved_gb":  14.46875,
+                                                       "global_steps":  106,
+                                                       "train_loss":  0.45103311988542666,
+                                                       "method":  "sft",
+                                                       "seed":  1,
+                                                       "lr":  1E-05,
+                                                       "epochs":  1.0
+                                                   },
+    "dpo_s2/train_stats.json":  {
+                                    "train_seconds":  2088.9324581623077,
+                                    "peak_gpu_allocated_gb":  25.004770278930664,
+                                    "peak_gpu_reserved_gb":  74.619140625,
+                                    "global_steps":  258,
+                                    "train_loss":  0.6686175756676253,
+                                    "method":  "dpo",
+                                    "seed":  2,
+                                    "lr":  1E-06,
+                                    "beta":  0.1,
+                                    "pairs":  8218
+                                },
+    "grpo_s3/group_stats.json":  {
+                                     "all_correct":  1940,
+                                     "all_wrong":  310,
+                                     "mixed":  4470
+                                 }
+}

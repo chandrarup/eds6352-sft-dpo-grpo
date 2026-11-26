@@ -1,0 +1,64 @@
+{
+  "runs": [
+    {
+      "tag": "sft_lr2e-06_ep1",
+      "lr": 2e-06,
+      "epochs": 1,
+      "val_accuracy": 0.6951871657754011
+    },
+    {
+      "tag": "sft_lr2e-06_ep2",
+      "lr": 2e-06,
+      "epochs": 2,
+      "val_accuracy": 0.6778074866310161
+    },
+    {
+      "tag": "sft_lr2e-06_ep3",
+      "lr": 2e-06,
+      "epochs": 3,
+      "val_accuracy": 0.6697860962566845
+    },
+    {
+      "tag": "sft_lr5e-06_ep1",
+      "lr": 5e-06,
+      "epochs": 1,
+      "val_accuracy": 0.6537433155080213
+    },
+    {
+      "tag": "sft_lr5e-06_ep2",
+      "lr": 5e-06,
+      "epochs": 2,
+      "val_accuracy": 0.6417112299465241
+    },
+    {
+      "tag": "sft_lr5e-06_ep3",
+      "lr": 5e-06,
+      "epochs": 3,
+      "val_accuracy": 0.6644385026737968
+    },
+    {
+      "tag": "sft_lr1e-05_ep1",
+      "lr": 1e-05,
+      "epochs": 1,
+      "val_accuracy": 0.6617647058823529
+    },
+    {
+      "tag": "sft_lr1e-05_ep2",
+      "lr": 1e-05,
+      "epochs": 2,
+      "val_accuracy": 0.6577540106951871
+    },
+    {
+      "tag": "sft_lr1e-05_ep3",
+      "lr": 1e-05,
+      "epochs": 3,
+      "val_accuracy": 0.68048128342246
+    }
+  ],
+  "best": {
+    "tag": "sft_lr2e-06_ep1",
+    "lr": 2e-06,
+    "epochs": 1,
+    "val_accuracy": 0.6951871657754011
+  }
+}
