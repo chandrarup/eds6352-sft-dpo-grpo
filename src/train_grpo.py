@@ -6,8 +6,10 @@ python -m src.train_grpo --track base --use_vllm --reward random --output study/
 python -m src.train_grpo --track instruct --settings b --use_vllm --output study/ckpt/c2_grpo  # Control 2
 
 --track    : instruct = chat prompt, Qwen2.5-1.5B-Instruct; base = plain prompt, Qwen2.5-1.5B
---settings : a = Part A (KL 0.04, 16 questions per update, 512 tokens, 1 epoch)
-             b = Part B (KL 0.0001, 64 questions per update, 1,024 tokens, 2 epochs); default for --track base
+--settings : a  = Part A (KL 0.04, 16 questions per update, 512 tokens, 1 epoch)
+             b  = Part B (KL 0.0001, 32 questions per update, 1,024 tokens, 1 epoch); default for --track base
+             b2 = Part B, larger (KL 0.0001, 64 questions per update, 1,024 tokens, 2 epochs)
+--stress   : smoke test only: force every answer to the token cap to expose out-of-memory errors early
 --reward   : correct = 1/0 on the final number; random = coin flip (correctness is still logged, weight 0)
 
 The base model rarely emits an end-of-text token, so base-track sampling needs stop strings. TRL can only
@@ -24,12 +26,16 @@ from src.common import (BASE_MODEL, BASE_PT_MODEL, ROOT, STOP_STRINGS, load_gsm8
                         score_completion)
 from src.train_utils import train_and_record
 
+# One name per full configuration, so every Part B run (3 seeds and both controls) gets identical settings
+# from a single flag. Both Part B options take 210 updates; the smoke test's measured cost picks one.
 SETTINGS = {"a": dict(beta=0.04, prompts_per_update=16, max_completion_length=512, epochs=1),
-            "b": dict(beta=1e-4, prompts_per_update=64, max_completion_length=1024, epochs=2)}
+            "b": dict(beta=1e-4, prompts_per_update=32, max_completion_length=1024, epochs=1),
+            "b2": dict(beta=1e-4, prompts_per_update=64, max_completion_length=1024, epochs=2)}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--track", default="instruct", choices=["instruct", "base"])
-parser.add_argument("--settings", default=None, choices=["a", "b"])
+parser.add_argument("--settings", default=None, choices=list(SETTINGS))
+parser.add_argument("--stress", action="store_true")
 parser.add_argument("--model", default=None, help="override the starting model path / hub id")
 parser.add_argument("--reward", default="correct", choices=["correct", "random"])
 parser.add_argument("--epochs", type=float, default=None)
@@ -106,7 +112,9 @@ vllm_kwargs = {}
 if args.use_vllm:
     vllm_kwargs = dict(use_vllm=True, vllm_mode="colocate", vllm_gpu_memory_utilization=args.vllm_mem,
                        vllm_max_model_length=max_len + 1024)
-    if plain:
+    if args.stress:
+        vllm_kwargs["generation_kwargs"] = {"min_tokens": max_len}
+    elif plain:
         vllm_kwargs["generation_kwargs"] = {"stop": STOP_STRINGS}
 
 config = GRPOConfig(
@@ -140,6 +148,23 @@ config = GRPOConfig(
     **vllm_kwargs,
 )
 trainer = GRPOTrainer(model=model_path, reward_funcs=reward_funcs, args=config, train_dataset=train)
+
+if args.use_vllm:
+    # TRL pads token ids and sampling log-probabilities separately, so a length mismatch (possible if a stop
+    # string trimmed one list and not the other) would corrupt the loss silently. Stop instead.
+    _generate = trainer.vllm_generation.generate
+
+    def checked_generate(*a, **kw):
+        out = _generate(*a, **kw)
+        ids, logps = out[1], out[2]
+        if logps is not None:
+            bad = sum(len(i) != len(l) for i, l in zip(ids, logps))
+            if bad:
+                raise RuntimeError(f"{bad} of {len(ids)} completions have token and log-probability lists of "
+                                   "different lengths")
+        return out
+
+    trainer.vllm_generation.generate = checked_generate
 train_and_record(trainer, args.output, {
     "method": "grpo", "track": args.track, "model": model_path, "reward": args.reward, "seed": args.seed,
     "lr": args.lr, "beta": beta, "prompts_per_update": prompts_per_update, "max_completion_length": max_len,

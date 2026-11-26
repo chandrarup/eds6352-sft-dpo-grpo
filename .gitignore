@@ -16,6 +16,7 @@ results/
 study/ckpt/
 # the audit keys map blinded items to systems; kept off the shared repo while grading is open.
 # Rebuild with: python -m src.build_audit (fixed seed 2026)
+study/eval/b_*/*_predictions.jsonl
 study/audit/key.json
 study/audit_test/key.json
 
