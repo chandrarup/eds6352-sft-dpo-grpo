@@ -47,10 +47,21 @@ footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
 <main>
 
 <h1>Plan for the base-model runs</h1>
-<p class="lede">EDS 6352 · Team 11 · Comparing SFT, DPO, and GRPO for Mathematical Reasoning · Draft for approval, Nov 26, 2026. All times and costs are estimates until the smoke test measures them.</p>
+<p class="lede">EDS 6352 · Team 11 · Comparing SFT, DPO, and GRPO for Mathematical Reasoning · Reviewed and dry-run locally, Nov 26, 2026. Cloud times and costs are estimates until the smoke test measures them.</p>
 
 <div class="callout">
 <b>In one paragraph:</b> Our first runs started from Qwen2.5-1.5B-<i>Instruct</i>, which Qwen had already trained with SFT, DPO and GRPO, so there was little left to gain (+0.8 points). We now add a second starting point: <b>Qwen2.5-1.5B base</b>, the same model <i>before</i> any post-training. It scores 55.1% on GSM8K with our plain prompt, and a published study (SimpleRL-Zoo) took this same model from 55.7% to 74.4% with GRPO. We keep the approved methods, data and evaluations, run the training on a cloud H100 with fast generation, and add three control runs so every claim is backed by an experiment, not a guess.
+</div>
+
+<div class="callout amber">
+<b>Changed after the pre-run review (Nov 26).</b> The plan was checked against the installed training code, and all three training scripts were dry-run on the local GPU. Five things changed:
+<ol>
+<li><b>All final evaluations run locally</b>, not in the cloud. The local evaluator takes about 10 minutes per model and is the one that produced every number so far. This removes a second software stack and about $8–10 of cloud time.</li>
+<li><b>The GRPO time estimate was too low.</b> Part A measured 28 seconds per update for 128 answers. The fast cloud generator speeds up answer generation only, not the training pass, so a 2-pass run is closer to 3–4 hours than 2. The batch size is now picked from the measured smoke-test speed (see section 7).</li>
+<li><b>GRPO seed 1 runs alone first.</b> Seeds 2–3 and the controls start only after seed 1 shows a gain on the validation questions.</li>
+<li><b>DPO sampling takes about 4 hours locally</b>, not 1. The old batch size ran out of GPU memory at 1,024 tokens. Fixed and re-tested.</li>
+<li><b>Decoding is now set in code</b> (repetition penalty 1.1), not read from each checkpoint's config file. A cloud-trained checkpoint would otherwise have been scored differently from the baseline.</li>
+</ol>
 </div>
 
 <h2>1. The two parts of the study</h2>
@@ -69,7 +80,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
 <tr><td><b>Baseline</b></td><td>None</td><td>Untouched base model</td><td>n/a</td></tr>
 <tr><td><b>SFT</b> (Sai)</td><td>6,725 GSM8K reference solutions (calculator markers removed, ending "#### answer" and an end-of-text token)</td><td>Imitates the human-written solutions</td><td>Learning rate {5e-6, 1e-5, 2e-5} × epochs {1, 2, 3}. Best pick on the 748 validation questions. This grid suits a base model; the Instruct grid was lower.</td></tr>
 <tr><td><b>DPO</b> (Ashrith)</td><td>8 answers per training question sampled from the <i>base</i> model (temperature 1.0). Pairs: one right and one wrong final number from the same question.</td><td>Learns to prefer its own correct answers</td><td>Beta 0.1, 2 epochs. Learning rate {5e-7, 1e-6, 3e-6}, best pick on the 748 validation questions (run locally, free). DPO gets its own tuning like SFT, so a weak DPO result can't be blamed on untuned settings. We report how many questions produce a pair.</td></tr>
-<tr><td><b>GRPO</b> (Chandra)</td><td>Same 6,725 questions, 8 answers each, generated during training</td><td>Reward 1 if the final number is right, 0 if not</td><td>Closer to SimpleRL-Zoo: KL penalty 0.0001 (was 0.04), 64 questions per update (was 16), answers up to 1,024 tokens (was 512), 2 epochs (~210 updates), temperature 1.0, learning rate 1e-6.</td></tr>
+<tr><td><b>GRPO</b> (Chandra)</td><td>Same 6,725 questions, 8 answers each, generated during training</td><td>Reward 1 if the final number is right, 0 if not</td><td>Closer to SimpleRL-Zoo: KL penalty 0.0001 (was 0.04), answers up to 1,024 tokens (was 512), temperature 1.0, learning rate 1e-6, <b>210 updates</b>. Batch size is one of two pre-set options, picked by the measured smoke-test cost and then used for every GRPO run: <b>64 questions per update over 2 passes</b> if all cloud work stays under ~$55, otherwise <b>32 questions per update over 1 pass</b> (was 16).</td></tr>
 <tr><td><b>Control 1:</b> GRPO with random reward</td><td>Same as GRPO</td><td>Reward is a coin flip, unrelated to correctness</td><td>Same as GRPO, 1 seed. Shows whether gains come from learning what's correct. Recommended by <i>Spurious Rewards</i> for Qwen models.</td></tr>
 <tr><td><b>Control 2:</b> Instruct + GRPO with the new settings</td><td>Same as GRPO</td><td>Same as GRPO, but starting from Instruct</td><td>1 seed, <b>chat prompt</b> (the Instruct model's native format, as in Part A). Compared with the Instruct baseline and Part A's GRPO seed 1, both re-evaluated on the same cloud setup. That separates "the starting model mattered" from "our new settings mattered". Without it, a big base-model jump can't be explained.</td></tr>
 </table></div>
@@ -77,8 +88,8 @@ footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
 <p class="muted">All answer reading uses one shared rule (<code>src/common.py</code>): the answer is cut where the solution ends, then the final number is read. The same rule is applied in GRPO rewards, DPO pair labels and evaluation, so training and testing score answers identically.</p>
 
 <h2>3. How every system is tested</h2>
-<p>Every system in Part B is evaluated identically: same prompt, greedy decoding with repetition penalty 1.1 (set explicitly; Part A inherited it from the Instruct model's config), same 1,024-token cap, same answer reader, and the <b>same software stack</b>. <b>All final evaluations run on one provider (Modal), with one pinned vLLM version</b>, including the base baseline, so no numbers from different machines are mixed.</p>
-<p>For Control 2, three Instruct-side systems are also evaluated there with the chat prompt: the Instruct baseline, Part A's GRPO seed 1, and Control 2.</p>
+<p>Every system in Part B is evaluated identically: same prompt, greedy decoding with repetition penalty 1.1 (set in code; Part A inherited it from the Instruct model's config), same 1,024-token cap, same answer reader, and the <b>same software</b>. <b>All final evaluations run on the local GPU with the evaluator used so far</b>, including the base baseline, so no numbers from different machines are mixed. Cloud-trained checkpoints are downloaded for this (about 3 GB each).</p>
+<p>For Control 2, three Instruct-side systems are evaluated the same way with the chat prompt and the 1,024 cap: the Instruct baseline, Part A's GRPO seed 1, and Control 2.</p>
 <div class="table-wrap"><table>
 <tr><th>Evaluation</th><th>What it measures</th><th>Covers</th><th>Change from Part A</th></tr>
 <tr><td><b>1. Final answers</b></td><td>Exact-match solve rate (lenient: last number; strict: must be in "#### n" form), answer length, training time, GPU memory. Mean ± SD over 3 seeds. Paired McNemar tests against the baseline, Holm-corrected.</td><td>GSM8K 1,319 · SVAMP 300 · ASDiv 2,174, all systems and seeds</td><td>Adds strict solve rate and the share of answers that hit the token cap</td></tr>
@@ -113,7 +124,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
 <tr><td>Starting model: base added as the main track; Instruct results kept</td><td><span class="pill chg">change</span></td><td>Needs the professor's OK. Baseline is still named explicitly (his comment 5).</td></tr>
 <tr><td>Plain prompt for the base model</td><td><span class="pill chg">change</span></td><td>Required: chat format gives 10% vs 55.1%</td></tr>
 <tr><td>GRPO settings (KL, batch size, length, epochs) and the 1,024 cap</td><td><span class="pill chg">change</span></td><td>Moved toward SimpleRL-Zoo</td></tr>
-<tr><td>Compute: cloud H100 with vLLM for GRPO and evaluation</td><td><span class="pill chg">change</span></td><td>Proposal named the local GPU</td></tr>
+<tr><td>Compute: cloud H100 with vLLM for GRPO training only</td><td><span class="pill chg">change</span></td><td>Proposal named the local GPU. SFT, DPO and every evaluation still run there.</td></tr>
 <tr><td>Two control runs and the memorization probe</td><td><span class="pill new">added</span></td><td></td></tr>
 <tr><td>Judge model</td><td><span class="pill chg">decide</span></td><td>Proposal: Claude Haiku 5.5 (needs a working Anthropic key). Otherwise one Meta model, validated and used at scale.</td></tr>
 </table></div>
@@ -132,37 +143,54 @@ footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
 </table></div>
 
 <h2>7. Where things run, how long, and the cost</h2>
-<p>Only GRPO and the final evaluations need the cloud, because they need fast generation (vLLM, Linux only). SFT training, DPO sampling and DPO training run locally at no cost, as they did in Part A.</p>
+<p>Only GRPO training needs the cloud, because it needs fast answer generation (vLLM, Linux only). SFT, DPO and every evaluation run locally at no cost.</p>
 <div class="table-wrap"><table>
 <tr><th>Job</th><th>Where</th><th class="r">Est. time</th></tr>
-<tr><td>Code changes (base-model switch for training scripts, vLLM option, controls)</td><td>Local</td><td class="r">~3 h of work</td></tr>
+<tr><td>Code changes and local dry runs of all three trainers</td><td>Local</td><td class="r">done</td></tr>
 <tr><td>SFT sweep (9 settings) and 3 seeds</td><td>Local GPU</td><td class="r">~2 h</td></tr>
-<tr><td>DPO sampling from the base model, learning-rate check (3 values) and 3 seeds</td><td>Local GPU</td><td class="r">~5.5 h</td></tr>
+<tr><td>DPO sampling from the base model (measured: 70 s per 32 questions)</td><td>Local GPU</td><td class="r">~4 h</td></tr>
+<tr><td>DPO learning-rate check (3 values) and 3 seeds</td><td>Local GPU</td><td class="r">~3.5 h</td></tr>
 <tr><td>Memorization probe</td><td>Local GPU</td><td class="r">~0.5 h</td></tr>
-<tr><td>Upload ~7 local SFT/DPO checkpoints (~3 GB each, ~21 GB) to Modal storage</td><td>Network</td><td class="r">~0.5–1 h</td></tr>
-<tr><td><b>Smoke test</b> (pass/fail checks below)</td><td>Modal H100</td><td class="r">~1 h</td></tr>
-<tr><td>GRPO from base, 3 seeds</td><td>RunPod H100</td><td class="r">~6 h</td></tr>
-<tr><td>Control 1 (random reward)</td><td>RunPod H100</td><td class="r">~2 h</td></tr>
-<tr><td>Control 2 (Instruct, new settings)</td><td>Modal H100</td><td class="r">~2 h</td></tr>
-<tr><td>All final evaluations on one stack (base track and the 3 Instruct-side systems)</td><td>Modal H100</td><td class="r">~2 h</td></tr>
+<tr><td>All final evaluations, ~16 models at ~10–13 min each</td><td>Local GPU</td><td class="r">~3 h</td></tr>
+<tr><td><b>Smoke test</b> (pass/fail checks below)</td><td>Cloud H100</td><td class="r">~1 h</td></tr>
+<tr><td>GRPO from base, seed 1, then the validation check</td><td>Cloud H100</td><td class="r">1.7–3.5 h</td></tr>
+<tr><td>GRPO from base, seeds 2 and 3</td><td>Cloud H100</td><td class="r">3.4–7 h</td></tr>
+<tr><td>Control 1 (random reward) and Control 2 (Instruct, new settings)</td><td>Cloud H100</td><td class="r">3.4–7 h</td></tr>
+<tr><td>Download 5 GRPO checkpoints (~3 GB each)</td><td>Network</td><td class="r">~0.5 h</td></tr>
 </table></div>
-<p>Each provider's work is budgeted against its own credit. Training may run on either provider; <b>evaluation only on Modal</b>. Both use the same pinned container and vLLM version.</p>
+
+<h3>Cloud cost, by batch-size option</h3>
+<p>These figures are scaled from Part A's measured speed and are estimates. The smoke test replaces them with measured seconds per update before any full run starts.</p>
 <div class="table-wrap"><table>
-<tr><th>Provider</th><th class="r">Rate (H100)</th><th class="r">Hours</th><th class="r">Est. cost</th><th class="r">Credit</th></tr>
-<tr><td>RunPod Community: 3 GRPO seeds and Control 1</td><td class="r">~$2.0/h</td><td class="r">~8</td><td class="r">~$16–20</td><td class="r">$25</td></tr>
-<tr><td>Modal: smoke test, Control 2, all evaluations</td><td class="r">~$4.0/h</td><td class="r">~5</td><td class="r">~$20–25</td><td class="r">$55</td></tr>
-<tr><td><b>Total</b></td><td></td><td class="r"><b>~13</b></td><td class="r"><b>~$36–45</b></td><td class="r">$80</td></tr>
+<tr><th>Option (same 210 updates)</th><th class="r">Per run</th><th class="r">5 runs + smoke test</th><th class="r">Est. cost</th><th class="r">Credit</th></tr>
+<tr><td>64 questions per update, 2 passes</td><td class="r">~3–4 h</td><td class="r">~16–21 h</td><td class="r">~$50–75</td><td class="r">$80</td></tr>
+<tr><td><b>32 questions per update, 1 pass</b> (likely pick)</td><td class="r">~1.5–2 h</td><td class="r">~9–11 h</td><td class="r">~$27–40</td><td class="r">$80</td></tr>
 </table></div>
+<p>The smaller option still uses twice Part A's batch, matches Part A's single pass over the training questions, and leaves room for one repeat run. Cost range assumes $2.0–2.9/h on RunPod and ~$4/h on Modal.</p>
 <p>LLM judge, separately: about $4 with Claude Haiku via Batches, or about $8 with Meta Muse Ember, for ~15,000 answers plus the 400 validation items.</p>
-<div class="callout amber"><b>Stop rule:</b> if the smoke test projects more than ~$70 of cloud time, we cut GRPO from 2 epochs to 1. We do <i>not</i> cut seeds, since the proposal promises 3.</div>
+<div class="callout amber"><b>Rules set before running:</b>
+<ul>
+<li><b>Batch size:</b> use 64 questions × 2 passes only if the measured speed puts all cloud work under ~$55. Otherwise use 32 questions × 1 pass. Seeds are never cut, since the proposal promises 3.</li>
+<li><b>Seed 1 gate:</b> seed 1 runs alone. Its final checkpoint is scored on the 748 validation questions against the base model's 67.8%. If the gain is 3 points or more, seeds 2–3 and both controls run with the same settings.</li>
+<li><b>If the gain is under 3 points:</b> one more seed-1 run at learning rate 3e-6, and the better of the two on validation is used for all GRPO runs. This gives GRPO the same validation-based tuning that SFT and DPO get.</li>
+</ul></div>
+
+<h3>Already checked locally, at no cost</h3>
+<ul>
+<li><b>SFT:</b> 25 training steps from the base model. All 100 test answers ended with "#### n" and stopped (84 tokens on average, none hit the cap).</li>
+<li><b>DPO:</b> 109 pairs sampled from the base model. Every chosen answer was right, every rejected one wrong, none contained leftover text, and the prompt lined up exactly with the training tokens. Three training steps ran.</li>
+<li><b>GRPO:</b> the base run, the random-reward control and the Instruct control each ran training steps with the new settings. The random-reward run logs the true solve rate alongside the coin-flip reward.</li>
+<li><b>Not testable locally:</b> the cloud answer generator (vLLM) with stop strings. That's what the smoke test is for.</li>
+</ul>
 
 <h3>Smoke test: pass/fail checks before the full run (~$2–4)</h3>
 <ol>
-<li>Cloud vLLM evaluation of the base model on the same 400 GSM8K questions lands within ~2 points of the local 57.5%.</li>
-<li>15–20 GRPO steps: the reward isn't stuck at 0 or 1 and is moving; under 5% of answers hit the cap; answers end properly.</li>
-<li>A few SFT steps: outputs end with "#### n" and stop.</li>
-<li>Read 5 DPO pairs by hand: the chosen answer is right, the rejected one is wrong, and both are cut cleanly.</li>
-<li>Measure real throughput and update the cost estimate above.</li>
+<li>The container builds and imports TRL, vLLM, PyTorch and Transformers together. Checked on a CPU machine first, which costs cents.</li>
+<li>15–20 GRPO updates with vLLM and stop strings: the reward isn't stuck at 0 or 1; under 5% of answers reach 1,024 tokens; answers end properly.</li>
+<li>Every answer has exactly one log-probability per token. A mismatch here would be padded silently and corrupt training, so the script stops if it finds one.</li>
+<li>Memory: a few updates where every answer is forced to 1,024 tokens, so an out-of-memory error shows up now, not at update 150.</li>
+<li>A checkpoint is saved, downloaded and scored locally, to prove the round trip works.</li>
+<li>Measured seconds per update pick the batch-size option above.</li>
 </ol>
 
 <h2>8. Timeline</h2>
@@ -181,7 +209,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
 <h2>9. Decisions needed before we start</h2>
 <ol>
 <li><b>Deadline:</b> is the final report due around Dec 7?</li>
-<li><b>Providers:</b> GRPO training on RunPod and smoke test, Control 2 and all evaluations on Modal?</li>
+<li><b>Providers:</b> start on Modal (jobs shut down by themselves when they finish, so nothing bills while idle) and keep RunPod's $25 as overflow?</li>
 <li><b>Grading:</b> freeze Part A at 139 items and do a 300-item Part B audit? Can each of the three of you do ~50 grades per day for Nov 30 – Dec 3?</li>
 <li><b>Judge:</b> Claude Haiku as in the proposal (you'd need to fix the API key), or one Meta model validated and used throughout?</li>
 <li><b>Controls:</b> include both control runs (~$12–14 of the budget)?</li>
@@ -192,7 +220,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .85rem }
 <li>Added Qwen2.5-1.5B (base) as the main starting model, because the Instruct model had already been through SFT, DPO and GRPO. The Instruct results are kept.</li>
 <li>Plain-text prompt for the base model, which doesn't know the chat format.</li>
 <li>GRPO settings moved toward a published reference (SimpleRL-Zoo); answers capped at 1,024 tokens.</li>
-<li>Cloud H100 for GRPO and evaluation.</li>
+<li>Cloud H100 for GRPO training. Everything else, including all evaluation, stays on the local GPU.</li>
 <li>Two control runs and a memorization check added.</li>
 <li>Judge model and audit size, if either changes.</li>
 </ul>

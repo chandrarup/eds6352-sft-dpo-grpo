@@ -15,9 +15,11 @@ def load_model(path: str):
 
 @torch.inference_mode()
 def generate(model, tok, conversations, n=1, temperature=0.0, max_new_tokens=512, batch_size=128, desc="gen",
-             stop_strings=None):
+             stop_strings=None, repetition_penalty=1.1):
     """Return a list (len = len(conversations)) of lists of n completions.
-    A conversation is a list of chat messages (chat template applied) or a plain string (used as is)."""
+    A conversation is a list of chat messages (chat template applied) or a plain string (used as is).
+    repetition_penalty is always passed explicitly (1.1 = the Qwen default that Part A inherited from the
+    checkpoint's generation_config.json), so every checkpoint is decoded identically whatever its config says."""
     texts = [c if isinstance(c, str) else tok.apply_chat_template(c, tokenize=False, add_generation_prompt=True)
              for c in conversations]
     order = sorted(range(len(texts)), key=lambda i: -len(texts[i]))  # length-sorted batching
@@ -26,7 +28,8 @@ def generate(model, tok, conversations, n=1, temperature=0.0, max_new_tokens=512
     for s in tqdm(range(0, len(order), per_batch), desc=desc):
         idx = order[s : s + per_batch]
         enc = tok([texts[i] for i in idx], return_tensors="pt", padding=True).to(model.device)
-        kwargs = dict(max_new_tokens=max_new_tokens, pad_token_id=tok.pad_token_id, num_return_sequences=n)
+        kwargs = dict(max_new_tokens=max_new_tokens, pad_token_id=tok.pad_token_id, num_return_sequences=n,
+                      repetition_penalty=repetition_penalty)
         if stop_strings:
             kwargs.update(stop_strings=stop_strings, tokenizer=tok)
         if temperature > 0:

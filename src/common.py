@@ -48,6 +48,11 @@ def truncate_completion(text: str) -> str:
     return text
 
 
+def score_completion(text: str, gold, plain: bool) -> bool:
+    """The one scoring rule shared by evaluation, GRPO rewards and DPO pair labels."""
+    return is_correct(extract_answer(truncate_completion(text) if plain else text), gold)
+
+
 def _to_number(s: str):
     s = s.replace(",", "").replace("$", "").strip().rstrip(".")
     try:

@@ -24,7 +24,8 @@ parser.add_argument("--datasets", default="gsm8k,svamp,asdiv")
 parser.add_argument("--template", default="chat", choices=["chat", "plain"])
 parser.add_argument("--out_root", default=str(ROOT / "study" / "eval"))
 parser.add_argument("--limit", type=int, default=None)
-parser.add_argument("--max_new_tokens", type=int, default=512)
+parser.add_argument("--max_new_tokens", type=int, default=512)  # Part A used 512; Part B runs use 1024
+parser.add_argument("--repetition_penalty", type=float, default=1.1)
 parser.add_argument("--batch_size", type=int, default=128)
 args = parser.parse_args()
 
@@ -37,11 +38,14 @@ summary_path = out_dir / "summary.json"
 summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
 summary["model"] = args.model
 summary["template"] = args.template
+summary["max_new_tokens"] = args.max_new_tokens
+summary["repetition_penalty"] = args.repetition_penalty
 for ds_name in args.datasets.split(","):
     rows = load_eval_set(ds_name)[: args.limit]
     prompts = [make_plain_prompt(r["question"]) if plain else make_prompt(r["question"]) for r in rows]
     comps = generate(model, tok, prompts, max_new_tokens=args.max_new_tokens, batch_size=args.batch_size,
-                     desc=ds_name, stop_strings=STOP_STRINGS if plain else None)
+                     desc=ds_name, stop_strings=STOP_STRINGS if plain else None,
+                     repetition_penalty=args.repetition_penalty)
     n_correct = n_strict = n_fmt = n_tokens = n_words = n_cap = 0
     with open(out_dir / f"{ds_name}_predictions.jsonl", "w", encoding="utf-8") as f:
         for r, c in zip(rows, comps):
