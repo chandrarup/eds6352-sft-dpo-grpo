@@ -185,6 +185,44 @@ No difference on the test sets either. GRPO changed fewer answers than SFT did (
 **Decision:** the gain is under the 3 points set in advance, so the pre-agreed repeat of seed 1 at learning rate 3e-6 was started on Modal (`b_grpo_s1_lr3e-6`). Seeds 2 to 3 and the random-reward control wait for it.
 **Files:** `study/logs/modal_b_grpo_s1_train.log`, `study/logs/modal_b_grpo_s1_train_stats.json`, `study/logs/modal_b_grpo_s1_val.json`, model in `study/ckpt/b_grpo_s1/final` (not in git).
 
+## 14. GRPO learning-rate pilots (Nov 26 to 27): GRPO beats the base model once the step size is large enough
+
+Seed 1, same settings as entry 13 except the learning rate. The 3e-6 run is the repeat set in advance; the 1e-5 run was added as extra tuning after the team lead asked for the strongest result. All choices use validation only.
+
+**Training (sampled answers, temperature 1.0, training questions):**
+
+| Learning rate | Sampled solve rate, start to end | KL at end | Entropy at end | Answers at cap | Minutes |
+|---|---|---|---|---|---|
+| 1e-6 | 48.8 to 60.3 | 0.005 | 0.38 | 0.5% | 75.5 |
+| 3e-6 | 55.2 to 73.2 | 0.025 | 0.27 | 0.4% | 71.5 |
+| 1e-5 | 64.1 to 87.0 | 0.196 | 0.09 | 0.1% | 57.5 |
+
+**Validation (748 questions, greedy, repetition penalty off, scored on the lab GPU):**
+
+| System | Solve rate | Against base |
+|---|---|---|
+| Base, untuned | 76.7 | |
+| GRPO 1e-6 | 75.8 | -0.9 |
+| GRPO 3e-6 | 85.8 | +9.1 (41 lost, 109 gained, p = 2.6e-8) |
+| GRPO 1e-5 | 88.0 | +11.3 |
+
+1e-5 against 3e-6 on validation: 57 questions gained, 41 lost, p = 0.13 (not significant). The 1e-5 model also began using the `#### n` format without being shown it (63.6% of answers), and its answers are no longer than the base model's (171 tokens).
+
+**Test sets for the 3e-6 pilot (scored before the learning rate was chosen; diagnostic):**
+
+| Test set | Base | GRPO 3e-6 | Lost | Gained | McNemar p |
+|---|---|---|---|---|---|
+| GSM8K (1,319) | 63.4 | 72.2 | 96 | 212 | 3.3e-11 |
+| SVAMP (300) | 74.7 | 78.0 | 22 | 32 | 0.22 |
+
+- The first run failed for lack of step size, not for lack of signal: at 1e-6 the model barely moved (KL 0.005).
+- The gain carries to the GSM8K test questions, which were never trained on. On SVAMP the direction is the same but not significant with 300 questions.
+- Caution for the report: at 1e-5 the entropy fell to 0.09, so the model has become very confident; whether that costs anything on SVAMP and ASDiv is checked in the final evaluation.
+
+**Decision:** learning rate 1e-5 (highest validation score). The 1e-5 pilot becomes GRPO seed 1. Seeds 2 and 3 and the random-reward control were launched on Modal with the same setting. The test scores of the 1e-5 model were not looked at before this choice.
+**Files:** `study/logs/modal_b_grpo_s1_lr3e-6_*`, `study/logs/modal_b_grpo_s1_lr1e-5_*`; models in `study/ckpt/b_grpo_s1` (1e-5), `b_grpo_pilot_lr3e-6`, `b_grpo_pilot_lr1e-6`.
+**Cloud cost so far:** about $18 on Modal for the smoke test and three pilots; three more runs of about $4 each are in progress.
+
 ---
 
 ## Open points for the report

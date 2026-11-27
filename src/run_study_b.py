@@ -129,7 +129,8 @@ for seed in SEEDS:
         evaluate(f"b_{method}_s{seed}", out / "final", TEST_SETS + (",gsm8k_val" if seed == AUDIT_SEED else ""))
 
 # 6. cloud-trained GRPO checkpoints, evaluated here once they are downloaded -----------------------
-for name in ["b_grpo_s1", "b_grpo_s1_lr3e-6", "b_grpo_s2", "b_grpo_s3", "b_grpo_random"]:
+# b_grpo_s1..3 use learning rate 1e-5, picked on validation from the pilots {1e-6, 3e-6, 1e-5} (seed 1)
+for name in ["b_grpo_s1", "b_grpo_s2", "b_grpo_s3", "b_grpo_random", "b_grpo_pilot_lr1e-6", "b_grpo_pilot_lr3e-6"]:
     if (CKPT / name / "final" / "config.json").exists():
         evaluate(name, CKPT / name / "final", TEST_SETS + ",gsm8k_val")
     else:
