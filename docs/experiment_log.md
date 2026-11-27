@@ -147,6 +147,35 @@ One SFT seed, setting picked under the old decoding. Diagnostic run; the final n
 - **Queued on the lab GPU after sampling:** re-score base and the nine SFT settings with the penalty off, re-pick the SFT setting, DPO learning-rate check, three seeds of SFT and DPO, all evaluations.
 - **Still to do:** re-score Part A with the penalty off; random-reward GRPO control; memorization probe; Part B human audit; LLM judge.
 
+## 13. GRPO seed 1 from the base model (Nov 26): learned while sampling, no gain when scored
+
+Modal H100, 210 updates, learning rate 1e-6, 32 questions x 8 answers per update. Training took 75.5 minutes (4,531 s), peak 59 GB on the training side, all 1,543,714,304 parameters trainable.
+
+**During training (sampled answers, temperature 1.0, training questions):**
+
+| Measure | First 25 updates | Middle | Last 25 updates |
+|---|---|---|---|
+| Solve rate of sampled answers | 48.8 | 55.3 | 60.3 |
+| KL from the starting model | 0.0005 | 0.0025 | 0.0054 |
+| Mean answer length (tokens) | 184 | 229 | 244 |
+| Entropy | 0.60 | 0.44 | 0.38 |
+
+Of 6,720 question groups, 5,573 had both right and wrong answers; 0.5% of answers reached the 1,024 cap.
+
+**Scored on the 748 validation questions (greedy):**
+
+| Decoding | Base | GRPO seed 1 | Difference |
+|---|---|---|---|
+| Repetition penalty 1.1 | 67.8 | 67.0 | -0.8 |
+| Repetition penalty off | 76.7 | 75.8 | -0.9 |
+
+- The sampled solve rate rose by about 11.5 points and was still rising when training ended, so the reward signal works.
+- The greedy score did not move. Sampled answers (60) are still well below what greedy decoding already achieves (76.7), so GRPO has so far pulled the model's random samples toward its best answer without improving that best answer.
+- Answers got longer (165 to 228 tokens when scored greedily).
+
+**Decision:** the gain is under the 3 points set in advance, so the pre-agreed repeat of seed 1 at learning rate 3e-6 was started on Modal (`b_grpo_s1_lr3e-6`). Seeds 2 to 3 and the random-reward control wait for it.
+**Files:** `study/logs/modal_b_grpo_s1_train.log`, `study/logs/modal_b_grpo_s1_train_stats.json`, `study/logs/modal_b_grpo_s1_val.json`, model in `study/ckpt/b_grpo_s1/final` (not in git).
+
 ---
 
 ## Open points for the report
