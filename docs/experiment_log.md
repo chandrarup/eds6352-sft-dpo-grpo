@@ -1,0 +1,156 @@
+# Experiment log
+
+EDS 6352, Team 11: Comparing SFT, DPO, and GRPO for Mathematical Reasoning.
+
+A running record of what was run, what it showed, and what was decided, written for the report. Newest entries are at the bottom. Numbers are exact-match solve rates in percent unless stated. Every entry names where its numbers live in the repository.
+
+## Fixed setup (unless an entry says otherwise)
+
+- **Data:** GSM8K train split cut 90/10 with seed 1234 into 6,725 training and 748 validation questions. Test sets: GSM8K test (1,319), SVAMP (300), ASDiv numeric (2,174). SVAMP and ASDiv are never trained on.
+- **Models:** Part A starts from Qwen2.5-1.5B-Instruct; Part B starts from Qwen2.5-1.5B (base). Full fine-tuning: all weights in all 28 layers are updated (about 1.5 billion parameters), no adapters, nothing frozen.
+- **Software:** TRL 1.14.2 on every machine. Lab machine: PyTorch 2.11, Transformers 5.19. Cloud container: PyTorch 2.13, Transformers 5.24, vLLM 0.30.
+- **Hardware:** lab GPU is an RTX PRO 6000 Blackwell Max-Q, 96 GB. Cloud GRPO runs on a Modal H100, 80 GB.
+- **Scoring:** greedy decoding, one shared answer reader (`src/common.py`). All final scoring runs on the lab GPU.
+
+---
+
+## 1. Part A: Instruct model (October 2026, finished)
+
+Three seeds per method from Qwen2.5-1.5B-Instruct, chat prompt, 512-token cap, repetition penalty 1.1 (inherited from the model's config).
+
+| System | GSM8K test | Note |
+|---|---|---|
+| Baseline (no training) | 68.5 | SVAMP 80.7, ASDiv 84.1, validation 80.1 |
+| SFT | 55.9 ± 0.9 | answers half as long (141 vs 283 tokens) |
+| DPO | 69.3 ± 0.3 | pair accuracy about 67% |
+| GRPO | 69.3 ± 0.2 | KL to start model ended at 0.0015; reward 0.69 to 0.74 |
+
+**Finding:** almost no movement from DPO and GRPO, and a drop from SFT.
+**Files:** `study/report/results.md`, `study/eval/*/summary.json`, `study/train_stats_all.json`.
+
+## 2. Why Part A was flat (Nov 26)
+
+- The Qwen2.5 technical report says the Instruct model was already post-trained by Qwen with SFT, then DPO, then GRPO. Our three methods were being applied to a model that had already had them.
+- The Instruct model scores 80.1 on our validation questions (cut from GSM8K train) and 68.5 on GSM8K test, which suggests earlier exposure to the training questions.
+- Our GRPO settings were conservative: KL penalty 0.04, 16 questions per update, 512-token cap.
+
+**Decision:** add Part B, starting from the base model that has had no post-training. Part A is kept as a comparison. Control 2 (re-training Instruct with the new GRPO settings) was considered and dropped by the team lead on Nov 26, so the report cannot separate "starting model" from "changed settings" as the cause of any Part A / Part B difference.
+
+## 3. Base model needs a plain prompt (Nov 26)
+
+| Prompt | GSM8K test |
+|---|---|
+| Chat format | 9.9 (1,119 of 1,319 answers ran to the cap, looping) |
+| Plain "Question: ... Answer: Let's think step by step." | 55.1 |
+
+The base model never learned the chat markers. Part B uses the plain prompt, stop strings, and a rule that cuts the answer after the line stating the final number.
+**Files:** `study/eval/base_pt_chatprompt/`, `study/eval/base_pt/`.
+
+## 4. Published reference (Nov 26)
+
+SimpleRL-Zoo (arXiv 2503.18892) reports the same base model going from 55.7 to 74.4 on GSM8K with GRPO and a right/wrong reward. Their setup differs from ours: trained on hard MATH problems, answers up to 8,192 tokens, 1,024 questions per update, KL coefficient 1e-4, their own prompt, no repetition penalty. It is a reference point, not a target we promised to match.
+
+## 5. Pre-run review and local dry runs (Nov 26)
+
+Every training script was run for a few steps on the lab GPU before any cloud spend.
+
+- **SFT from base, 25 steps:** all 100 validation answers ended in `#### n` and stopped.
+- **DPO pairs from base (109 pairs):** no wrong labels, no leftover text, prompt tokens line up with training tokens.
+- **Problems found and fixed:** DPO sampling ran out of memory at batch 512 with the 1,024 cap (now 256); the repetition penalty was being read from each checkpoint's config file (now set in code); the GRPO cost estimate was too low.
+- **Rules written down before running:** GRPO seed 1 runs alone and must gain 3 points on validation before seeds 2 to 3 and the random-reward control start; otherwise one repeat at learning rate 3e-6.
+
+**Files:** `docs/base_track_plan.html`.
+
+## 6. Base model baseline, penalty on (Nov 26)
+
+Plain prompt, repetition penalty 1.1. The 512 and 1,024 caps give identical scores.
+
+| GSM8K test | Validation | SVAMP | ASDiv |
+|---|---|---|---|
+| 55.1 | 67.8 | 72.0 | 73.2 |
+
+Strict score (answer given in the requested `#### n` form): about 0. The base model does not follow the format.
+**Files:** `study/eval/penalty_1.1/b_base/summary.json`.
+
+## 7. Where GRPO runs (Nov 26)
+
+- **Runpod, RTX 6000 Ada 48 GB ($1.09/h):** ran out of memory at 16 answers per pass. Pod terminated after $0.39.
+- **Lab GPU:** three attempts at the Part B GRPO settings did not finish one update in 8 minutes; the 96 GB filled each time, even with stop strings and the key-value cache enabled. Not usable for GRPO as things stand.
+- **Runpod H100 NVL ($2.59/h):** sold out before the pod could be created.
+- **Modal H100 ($3.95/h):** started in 3 seconds once a payment method was on file. Chosen.
+
+## 8. GRPO smoke test on Modal H100 (Nov 26): passed
+
+15 real updates, Part B settings (32 questions x 8 answers per update, KL 0.0001, 1,024 cap, temperature 1.0, learning rate 1e-6).
+
+| Check | Result |
+|---|---|
+| Time per update | 22.3 s, so 210 updates take about 1.3 h (about $5 per run) |
+| Solve rate while sampling, first batch | 0.48 (local sampling gave about 0.51) |
+| Answers reaching the 1,024 cap | 0.5% |
+| Questions with mixed right and wrong answers | 399 of 480 |
+| Token and probability lists aligned | every update |
+| Memory with every answer forced to 1,024 tokens | 59 GB training plus about 20 GB generator, on 80 GB |
+
+**Decision:** 32 questions per update, 1 pass (210 updates). The larger option (64 x 2 passes) would cost about $10 per run and, with a possible repeat, exceed the $55 Modal credit.
+**Files:** `study/logs/modal_smoke.out`, `cloud/modal_grpo.py`, `cloud/smoke_test.sh`.
+
+## 9. SFT sweep on validation, penalty on (Nov 26)
+
+Nine settings from the base model. Base model on the same questions: 67.8.
+
+| Learning rate | 1 epoch | 2 epochs | 3 epochs |
+|---|---|---|---|
+| 5e-6 | 65.1 | 65.2 | 66.3 |
+| 1e-5 | 66.2 | 66.0 | 66.4 |
+| 2e-5 | **66.6** | 66.2 | 64.3 |
+
+No setting beats the base model. SFT answers are in the `#### n` form and about half as long (81 vs 165 tokens).
+**Files:** `study/eval/penalty_1.1/b_sweep/`, `study/eval/penalty_1.1/b_sft_sweep.json`.
+
+## 10. The repetition penalty was costing every model about 9 points (Nov 26)
+
+Asked why SFT did not beat the base model, we tested the decoding. Same two models, validation questions, one setting changed.
+
+| Model | Penalty 1.1 | Penalty off (1.0) |
+|---|---|---|
+| Base, untuned | 67.8 | 76.7 |
+| Best SFT (2e-5, 1 epoch) | 66.6 | 74.9 |
+
+- The penalty lowers the score of any token already written. Solving a word problem means copying numbers from the question and repeating results, so the penalty causes wrong digits.
+- It hurts both models by a similar amount, so it does not explain why SFT trails the base model.
+- Without the penalty the base model reaches the 1,024 cap on 0.9% of validation answers (0.0% with it).
+
+**Decision (team lead approved):** repetition penalty off for every system. The choice was made on validation before any test result under the new setting was used for a decision. Training was already unaffected: GRPO and DPO sample with the penalty off, and SFT involves no decoding.
+**Consequence:** every Part A number above was produced with the penalty on and will be re-scored. The 139 hand-graded Part A answers describe the old setting.
+
+## 11. Base versus SFT on the test sets, penalty off (Nov 26)
+
+One SFT seed, setting picked under the old decoding. Diagnostic run; the final numbers will come from the re-picked setting and three seeds.
+
+| Test set | Base | SFT | Difference | McNemar p |
+|---|---|---|---|---|
+| GSM8K (1,319) | 63.4 | 61.2 | -2.2 | 0.13 |
+| SVAMP (300) | 74.7 | 71.0 | -3.7 | 0.20 |
+
+- On GSM8K, base alone is right on 189 questions and SFT alone on 160: the two models solve different questions, with no significant net change.
+- SFT's clear gain is format: 99.5% of answers in the `#### n` form against 0.2% for base, in about half the length (97 vs 188 tokens).
+- Reading so far: SFT on GSM8K's own short solutions teaches this model the format but not more problem solving.
+- The base model's starting point is 63.4, not 55.1, so there is less headroom than first estimated.
+
+**Files:** diagnostic outputs only (scratch); the tracked re-run lands in `study/eval/b_base/` and `study/eval/b_sweep/`.
+
+## 12. In progress (Nov 26, late evening)
+
+- **GRPO seed 1** training on Modal (`b_grpo_s1`).
+- **DPO sampling** from the base model on the lab GPU: 8 answers per question at temperature 1.0, no repetition penalty. A 64-question trial gave 50.6% of sampled answers correct and 61 of 64 questions with both right and wrong answers.
+- **Queued on the lab GPU after sampling:** re-score base and the nine SFT settings with the penalty off, re-pick the SFT setting, DPO learning-rate check, three seeds of SFT and DPO, all evaluations.
+- **Still to do:** re-score Part A with the penalty off; random-reward GRPO control; memorization probe; Part B human audit; LLM judge.
+
+---
+
+## Open points for the report
+
+- State the decoding change and why, and report Part A under both settings.
+- Training time and GPU memory are not comparable across methods: GRPO trained on a cloud H100 with vLLM, SFT and DPO on the lab GPU.
+- The professor's presentation preferences: say "exact-match solve rate", not "accuracy"; one decimal; lead each slide with the insight; macro precision, recall and F1 where there are classes (reasoning grades, judge versus human).
