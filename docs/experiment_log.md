@@ -173,6 +173,15 @@ Of 6,720 question groups, 5,573 had both right and wrong answers; 0.5% of answer
 - The greedy score did not move. Sampled answers (60) are still well below what greedy decoding already achieves (76.7), so GRPO has so far pulled the model's random samples toward its best answer without improving that best answer.
 - Answers got longer (165 to 228 tokens when scored greedily).
 
+**Scored on the test sets (greedy, repetition penalty off, diagnostic run):**
+
+| Test set | Base | GRPO seed 1 | Base-only right | GRPO-only right | McNemar p |
+|---|---|---|---|---|---|
+| GSM8K (1,319) | 63.4 | 63.8 | 100 | 105 | 0.78 |
+| SVAMP (300) | 74.7 | 75.0 | 21 | 22 | 1.00 |
+
+No difference on the test sets either. GRPO changed fewer answers than SFT did (205 GSM8K questions flipped, against 349 for SFT), consistent with a model that has barely moved.
+
 **Decision:** the gain is under the 3 points set in advance, so the pre-agreed repeat of seed 1 at learning rate 3e-6 was started on Modal (`b_grpo_s1_lr3e-6`). Seeds 2 to 3 and the random-reward control wait for it.
 **Files:** `study/logs/modal_b_grpo_s1_train.log`, `study/logs/modal_b_grpo_s1_train_stats.json`, `study/logs/modal_b_grpo_s1_val.json`, model in `study/ckpt/b_grpo_s1/final` (not in git).
 
