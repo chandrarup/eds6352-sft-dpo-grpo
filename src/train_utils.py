@@ -18,6 +18,9 @@ def train_and_record(trainer, output_dir: str, extra: dict | None = None):
         "peak_gpu_reserved_gb": torch.cuda.max_memory_reserved() / 1024**3,
         "global_steps": result.global_step,
         "train_loss": result.training_loss,
+        # full fine-tuning: every weight is updated (no adapters, no frozen layers); recorded as evidence
+        "total_params": sum(p.numel() for p in trainer.model.parameters()),
+        "trainable_params": sum(p.numel() for p in trainer.model.parameters() if p.requires_grad),
         **(extra or {}),
     }
     Path(output_dir).mkdir(parents=True, exist_ok=True)

@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from src.common import BASE_MODEL, BASE_PT_MODEL, ROOT
+from src.common import BASE_PT_MODEL, ROOT
 
 STUDY = ROOT / "study"
 CKPT, EVAL, LOGS = STUDY / "ckpt", STUDY / "eval", STUDY / "logs"
@@ -133,14 +133,5 @@ for name in ["b_grpo_s1", "b_grpo_s1_lr3e-6", "b_grpo_s2", "b_grpo_s3", "b_grpo_
         evaluate(name, CKPT / name / "final", TEST_SETS + ",gsm8k_val")
     else:
         print(f"[wait] {name}: no checkpoint at study/ckpt/{name}/final yet", flush=True)
-
-# 7. Control 2: Instruct-side systems with the chat prompt and the same 1,024 cap -------------------
-instruct_side = {"c2_instruct_base": Path(BASE_MODEL), "c2_grpo_part_a_s1": CKPT / "grpo_s1" / "final",
-                 "c2_grpo_new_settings": CKPT / "c2_grpo" / "final"}
-for name, model in instruct_side.items():
-    if (model / "config.json").exists():
-        evaluate(name, model, TEST_SETS + ",gsm8k_val", template="chat")
-    else:
-        print(f"[wait] {name}: no checkpoint at {model} yet", flush=True)
 
 print("part B local pipeline complete", flush=True)
