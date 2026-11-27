@@ -1,0 +1,33 @@
+{
+  "model": "study\\ckpt\\dpo_s3\\final",
+  "template": "chat",
+  "max_new_tokens": 512,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.7172100075815011,
+    "strict_accuracy": 0.01592115238817286,
+    "format_rate": 0.019711902956785442,
+    "mean_tokens": 286.10310841546624,
+    "mean_words": 175.58150113722516,
+    "hit_max_tokens": 0.026535253980288095,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.8166666666666667,
+    "strict_accuracy": 0.0033333333333333335,
+    "format_rate": 0.006666666666666667,
+    "mean_tokens": 161.41,
+    "mean_words": 108.99,
+    "hit_max_tokens": 0.0033333333333333335,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8633854645814167,
+    "strict_accuracy": 0.012419503219871205,
+    "format_rate": 0.013799448022079117,
+    "mean_tokens": 166.83394664213432,
+    "mean_words": 109.8620055197792,
+    "hit_max_tokens": 0.018859245630174794,
+    "n": 2174
+  }
+}

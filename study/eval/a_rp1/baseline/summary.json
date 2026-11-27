@@ -1,0 +1,42 @@
+{
+  "model": "models\\Qwen2.5-1.5B-Instruct",
+  "template": "chat",
+  "max_new_tokens": 512,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.7005307050796058,
+    "strict_accuracy": 0.006065200909780136,
+    "format_rate": 0.0075815011372251705,
+    "mean_tokens": 282.2160727824109,
+    "mean_words": 173.94389689158453,
+    "hit_max_tokens": 0.02880970432145565,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.8133333333333334,
+    "strict_accuracy": 0.0,
+    "format_rate": 0.0,
+    "mean_tokens": 150.29,
+    "mean_words": 102.65,
+    "hit_max_tokens": 0.0,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8578656853725851,
+    "strict_accuracy": 0.006439742410303588,
+    "format_rate": 0.0078196872125115,
+    "mean_tokens": 158.68859245630173,
+    "mean_words": 105.32888684452622,
+    "hit_max_tokens": 0.014719411223551058,
+    "n": 2174
+  },
+  "gsm8k_val": {
+    "accuracy": 0.839572192513369,
+    "strict_accuracy": 0.004010695187165776,
+    "format_rate": 0.0066844919786096255,
+    "mean_tokens": 267.2379679144385,
+    "mean_words": 164.2807486631016,
+    "hit_max_tokens": 0.012032085561497326,
+    "n": 748
+  }
+}

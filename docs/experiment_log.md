@@ -348,6 +348,37 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 
 ---
 
+## 20. Controls scored; Part A re-scored with the penalty off; first figures (Nov 27, 11:09 to 13:40)
+
+**Remaining Part B controls (lab GPU):**
+
+| Model | GSM8K validation | GSM8K test | SVAMP | ASDiv |
+|---|---|---|---|---|
+| Base, untuned | 76.7 | 63.4 | 74.7 | 79.2 |
+| GRPO, random reward | 75.4 | 65.6 | 74.7 | 80.9 |
+| GRPO, learning rate 1e-6 | 75.8 | 63.8 | 75.0 | 79.3 |
+
+**Part A (Qwen2.5-1.5B-Instruct, chat prompt, 512-token cap), the same ten models under both decodings.** Mean ± standard deviation over 3 seeds.
+
+| Decoding | Test set | Baseline | SFT | DPO | GRPO |
+|---|---|---|---|---|---|
+| Penalty 1.1 (as first reported) | GSM8K | 68.5 | 55.9 ± 0.9 | 69.3 ± 0.3 | 69.3 ± 0.2 |
+| | SVAMP | 80.7 | 73.1 ± 0.2 | 79.8 ± 0.5 | 79.3 ± 0.7 |
+| | ASDiv | 84.1 | 82.2 ± 0.6 | 84.8 ± 0.6 | 85.3 ± 0.4 |
+| Penalty off | GSM8K | 70.1 | 65.6 ± 0.5 | 71.9 ± 0.5 | 72.9 ± 0.6 |
+| | SVAMP | 81.3 | 72.2 ± 1.3 | 82.1 ± 0.4 | 84.2 ± 0.8 |
+| | ASDiv | 85.8 | 83.6 (2 seeds so far) | 86.2 ± 0.2 | 86.5 ± 0.2 |
+
+- With the penalty off, the Part A GRPO models are 2.8 points above the instruct baseline on GSM8K, significant for every seed (p = 5.9e-5, 0.0072, 0.005). On SVAMP they are 2.9 points higher but not significant per seed (p = 0.052, 0.29, 0.12).
+- Part A DPO is 1.8 points higher on GSM8K (significant for seed 1 only).
+- SFT is below the baseline on every set in both parts and under both decodings. The penalty hurt SFT most (55.9 with it, 65.6 without).
+- The method order is the same in Part A and Part B (SFT < baseline < DPO < GRPO on GSM8K), but the gaps are much larger in Part B, where the starting model is weaker (63.4 against 70.1) and the GRPO settings were stronger (KL weight 1e-4, 32 questions per update, learning rate 1e-5).
+
+**Figures:** `python -m src.make_figures` writes `docs/figures/part_b_main.png` (four systems, three test sets) and `docs/figures/part_b_lr.png` (learning-rate checks for DPO and GRPO).
+**Files:** `study/eval/a_rp1/`, `study/eval/b_grpo_random/`, `study/eval/b_grpo_pilot_lr1e-6/`.
+
+---
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

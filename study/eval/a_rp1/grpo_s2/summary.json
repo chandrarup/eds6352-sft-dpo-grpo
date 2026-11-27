@@ -1,0 +1,33 @@
+{
+  "model": "study\\ckpt\\grpo_s2\\final",
+  "template": "chat",
+  "max_new_tokens": 512,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.7255496588324488,
+    "strict_accuracy": 0.009097801364670205,
+    "format_rate": 0.011372251705837756,
+    "mean_tokens": 289.8354814253222,
+    "mean_words": 177.96512509476875,
+    "hit_max_tokens": 0.026535253980288095,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.8333333333333334,
+    "strict_accuracy": 0.0,
+    "format_rate": 0.0033333333333333335,
+    "mean_tokens": 168.04666666666665,
+    "mean_words": 113.55666666666667,
+    "hit_max_tokens": 0.0033333333333333335,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8679852805887764,
+    "strict_accuracy": 0.011959521619135235,
+    "format_rate": 0.012419503219871205,
+    "mean_tokens": 174.5202391904324,
+    "mean_words": 114.6853725850966,
+    "hit_max_tokens": 0.015639374425023,
+    "n": 2174
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "model": "study\\ckpt\\sft_s1\\final",
+  "template": "chat",
+  "max_new_tokens": 512,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.6504927975739196,
+    "strict_accuracy": 0.5375284306292646,
+    "format_rate": 0.8142532221379833,
+    "mean_tokens": 138.94692949203943,
+    "mean_words": 85.49886277482942,
+    "hit_max_tokens": 0.009855951478392721,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.7366666666666667,
+    "strict_accuracy": 0.45666666666666667,
+    "format_rate": 0.65,
+    "mean_tokens": 76.32666666666667,
+    "mean_words": 51.18,
+    "hit_max_tokens": 0.006666666666666667,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8390064397424103,
+    "strict_accuracy": 0.5952161913523459,
+    "format_rate": 0.6908923643054278,
+    "mean_tokens": 98.27552897884085,
+    "mean_words": 64.89880404783808,
+    "hit_max_tokens": 0.010119595216191352,
+    "n": 2174
+  },
+  "gsm8k_val": {
+    "accuracy": 0.7780748663101604,
+    "strict_accuracy": 0.6631016042780749,
+    "format_rate": 0.8542780748663101,
+    "mean_tokens": 123.3783422459893,
+    "mean_words": 74.3355614973262,
+    "hit_max_tokens": 0.00267379679144385,
+    "n": 748
+  }
+}
