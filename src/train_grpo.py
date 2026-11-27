@@ -12,8 +12,8 @@ python -m src.train_grpo --track instruct --settings b --use_vllm --output study
 --stress   : smoke test only: force every answer to the token cap to expose out-of-memory errors early
 --reward   : correct = 1/0 on the final number; random = coin flip (correctness is still logged, weight 0)
 
-The base model rarely emits an end-of-text token, so base-track sampling needs stop strings. TRL can only
-pass them through vLLM (Linux); without --use_vllm the base track is for short local dry runs only.
+The base model often keeps writing after its answer, so base-track sampling uses stop strings: through vLLM
+with --use_vllm (Linux), or through a small patch of model.generate for local runs.
 """
 import argparse
 import json
@@ -66,8 +66,6 @@ k = args.num_generations
 accum, rem = divmod(prompts_per_update * k, args.micro_batch)
 if rem or args.micro_batch % k:
     raise SystemExit("micro_batch must be a multiple of num_generations and divide prompts_per_update * num_generations")
-if plain and not args.use_vllm:
-    print("WARNING: base track without vLLM has no stop strings; answers run to the token cap. Dry runs only.")
 
 train = load_gsm8k("train")
 if args.limit:
@@ -148,6 +146,32 @@ config = GRPOConfig(
     **vllm_kwargs,
 )
 trainer = GRPOTrainer(model=model_path, reward_funcs=reward_funcs, args=config, train_dataset=train)
+
+if plain and not args.use_vllm:
+    # Local (non-vLLM) sampling needs two fixes around TRL's call to model.generate():
+    # 1. Stop strings: TRL passes no tokenizer, so they cannot be set through its config alone. Add them to
+    #    the generation settings and pass the tokenizer on every call. A stopped answer is padded with the
+    #    end-of-text token, which TRL keeps as its final token.
+    # 2. Key-value cache: with gradient checkpointing a model in training mode turns the cache off, so every
+    #    new token re-reads the whole answer (very slow, and tens of GB at 1,024 tokens). Sampling runs under
+    #    no_grad, so switch to eval mode for the call; dropout is 0 for this model, so the samples are unchanged.
+    trainer.generation_config.stop_strings = STOP_STRINGS
+    trainer.generation_kwargs["stop_strings"] = STOP_STRINGS
+    trainer.generation_config.use_cache = True
+    trainer.generation_kwargs["use_cache"] = True
+    _model, _tok = trainer.model, trainer.processing_class
+    _hf_generate = _model.generate
+
+    def generate_with_stops(*a, **kw):
+        kw.setdefault("tokenizer", _tok)
+        was_training = _model.training
+        _model.eval()
+        try:
+            return _hf_generate(*a, **kw)
+        finally:
+            _model.train(was_training)
+
+    _model.generate = generate_with_stops
 
 if args.use_vllm:
     # TRL pads token ids and sampling log-probabilities separately, so a length mismatch (possible if a stop

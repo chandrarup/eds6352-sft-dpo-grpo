@@ -1,0 +1,15 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b_sft_sweep\\sft_lr1e-05_ep3\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.1,
+  "gsm8k_val": {
+    "accuracy": 0.6644385026737968,
+    "strict_accuracy": 0.6644385026737968,
+    "format_rate": 0.9986631016042781,
+    "mean_tokens": 82.44385026737967,
+    "mean_words": 45.8048128342246,
+    "hit_max_tokens": 0.001336898395721925,
+    "n": 748
+  }
+}

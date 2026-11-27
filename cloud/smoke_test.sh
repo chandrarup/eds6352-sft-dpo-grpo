@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # GRPO smoke test on the pod: must pass before any full run. Prints one PASS/FAIL line per check.
 set -uo pipefail
-cd /workspace/proj
-export HF_HOME=/workspace/hf_cache PYTHONWARNINGS=ignore
-OUT=/workspace/out/smoke
+cd "${PROJ:-/workspace/proj}"
+[ -f /opt/venv/bin/activate ] && source /opt/venv/bin/activate
+OUT_ROOT=${OUT_ROOT:-/workspace/out}
+export HF_HOME=${HF_HOME:-/workspace/hf_cache} PYTHONWARNINGS=ignore PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+MICRO=${MICRO:-8}   # answers per forward/backward pass; 16 runs out of memory on a 48 GB card
+OUT=$OUT_ROOT/smoke
 mkdir -p "$OUT"
 
 echo "== 1. 15 updates with vLLM and stop strings (Part B settings: 32 questions x 8 answers per update)"
-python -m src.train_grpo --track base --use_vllm --max_steps 15 --save_steps 1000 \
+python -m src.train_grpo --track base --use_vllm --micro_batch $MICRO --max_steps 15 --save_steps 1000 \
     --output "$OUT/run" > "$OUT/run.log" 2>&1
 echo "train exit $?"
 python - "$OUT" <<'PY'
@@ -38,7 +41,7 @@ print("PASS length check (token and log-probability lists matched on every updat
 PY
 
 echo "== 2. memory stress: every answer forced to 1,024 tokens, 3 updates"
-python -m src.train_grpo --track base --use_vllm --stress --max_steps 3 --save_steps 1000 \
+python -m src.train_grpo --track base --use_vllm --micro_batch $MICRO --stress --max_steps 3 --save_steps 1000 \
     --output "$OUT/stress" > "$OUT/stress.log" 2>&1 \
     && echo "PASS memory ($(python -c "import json;print(round(json.load(open('$OUT/stress/train_stats.json'))['peak_gpu_reserved_gb']))") GB peak, training side)" \
     || { echo "FAIL memory; last lines:"; tail -5 "$OUT/stress.log"; }

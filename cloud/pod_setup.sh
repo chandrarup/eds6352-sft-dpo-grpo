@@ -7,9 +7,12 @@ cd /workspace/proj
 export HF_HOME=/workspace/hf_cache
 export PIP_ROOT_USER_ACTION=ignore
 
+# the image's Python is externally managed, so everything goes into a virtual environment on the container disk
+python -m venv /opt/venv
+source /opt/venv/bin/activate
 python -m pip install -q uv
 # same TRL release as the local machine; its vllm extra pins a compatible vLLM (>=0.20, <=0.30)
-uv pip install --system -q "trl[vllm]==1.14.2" "datasets>=4.7" "accelerate>=1.4" tensorboard
+uv pip install -q "trl[vllm]==1.14.2" "datasets>=4.7" "accelerate>=1.4" tensorboard
 
 python - <<'PY'
 import torch, transformers, trl, vllm, datasets
