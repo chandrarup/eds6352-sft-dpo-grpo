@@ -225,6 +225,27 @@ Seed 1, same settings as entry 13 except the learning rate. The 3e-6 run is the 
 
 ---
 
+## 15. GRPO seeds 2 and 3, and the random-reward control (Nov 27, 00:52 to 02:18)
+
+All three ran on a Modal H100 with the chosen setting (learning rate 1e-5, settings "b"). Validation below was scored on Modal (greedy, penalty off); the lab GPU re-scores every model on all sets later.
+
+| Run | Sampled reward, first 5 to last 5 updates | KL at end | Entropy at end | GSM8K validation | Train minutes |
+|---|---|---|---|---|---|
+| GRPO seed 1 | 64.1 to 87.0 | 0.196 | 0.09 | 88.0 | |
+| GRPO seed 2 | 62.6 to 86.8 | 0.161 | 0.06 | 87.7 | 57.7 |
+| GRPO seed 3 | 62.7 to 86.7 | 0.118 | 0.10 | 89.0 | 50.6 |
+| Random reward (coin flip) | correctness 57.3 to 60.9 | 0.095 | 0.44 | 75.9 | 80.9 |
+| Base, untuned | | | | 76.7 | |
+
+- GRPO is stable across seeds: 87.7 to 89.0 on validation, mean 88.2, against 76.7 for the base model.
+- The random-reward run used the same learning rate, updates and data, and ended at 75.9, level with the base model. The gain therefore comes from the correctness signal, not from the training procedure itself.
+- With a random reward the answers drifted longer (mean 250 to 429 tokens, 15.8% reaching the 1,024 cap in the last updates), which is why that run took longer.
+
+**Files:** `study/logs/modal_b_grpo_{s2,s3,random}_*`; models in `study/ckpt/b_grpo_{s2,s3,random}`.
+**Cloud cost so far:** about $32 on Modal (of $55 credit). No cloud runs are in progress.
+
+---
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
