@@ -30,33 +30,37 @@ def seeds(method, ds):
     return [rate(f"b_{method}_s{s}", ds) for s in (1, 2, 3)]
 
 
-# 1. main result: grouped bars, mean of three seeds, error bar = standard deviation over seeds
-fig, ax = plt.subplots(figsize=(10, 5.4), dpi=200)
-width = 0.19
-for i, (label, color) in enumerate(COLORS.items()):
-    for j, (ds, _) in enumerate(SETS):
-        vals = [rate("b_base", ds)] if i == 0 else seeds(label.lower(), ds)
+# 1. main result: one panel per test set; every seed is a dot, the line is the mean of three seeds,
+#    the dashed line is the untuned base model (dots, not bars, so the axis need not start at zero)
+fig, axes = plt.subplots(1, 3, figsize=(10.5, 5.2), dpi=200, sharey=True)
+names = list(COLORS)
+for ax, (ds, title) in zip(axes, SETS):
+    base = rate("b_base", ds)
+    ax.axhline(base, color=COLORS[names[0]], lw=1.5, ls="--", zorder=1)
+    for i, label in enumerate(names):
+        vals = [base] if i == 0 else seeds(label.lower(), ds)
         m = mean(vals)
-        x = j + (i - 1.5) * (width + 0.015)
-        ax.bar(x, m, width, color=color, label=label if j == 0 else None, zorder=3)
+        xs = [i] if len(vals) == 1 else [i - 0.16, i, i + 0.16]
+        ax.scatter(xs, vals, s=70, color=COLORS[label], edgecolor="white", linewidth=1.5, zorder=3)
         if len(vals) > 1:
-            ax.errorbar(x, m, yerr=stdev(vals), color=INK, capsize=3, lw=1, zorder=4)
-        ax.text(x, m + (stdev(vals) if len(vals) > 1 else 0) + 0.8, f"{m:.1f}", ha="center", va="bottom",
-                fontsize=10, color=INK, fontweight="bold" if label == "GRPO" else "normal")
-ax.set_xticks(range(len(SETS)), [s[1] for s in SETS])
-ax.set_ylim(50, 95)
-ax.set_ylabel("Exact-match solve rate (%)")
-ax.yaxis.grid(True, color=GRID, zorder=0)
-ax.set_axisbelow(True)
-for side in ("top", "right", "left"):
-    ax.spines[side].set_visible(False)
-ax.tick_params(length=0)
-ax.legend(ncol=4, frameon=False, loc="upper left", bbox_to_anchor=(0, 1.0))
+            ax.hlines(m, i - 0.32, i + 0.32, color=INK, lw=1.6, zorder=4)
+        ax.text(i, max(vals) + 1.3, f"{m:.1f}", ha="center", va="bottom", fontsize=11, color=INK,
+                fontweight="bold" if label == "GRPO" else "normal")
+    ax.set_title(title, fontsize=11, color=INK2, pad=8)
+    ax.set_xticks(range(4), ["Base", "SFT", "DPO", "GRPO"])
+    ax.set_xlim(-0.6, 3.6)
+    ax.set_ylim(55, 93)
+    ax.yaxis.grid(True, color=GRID, zorder=0)
+    ax.set_axisbelow(True)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(length=0)
+axes[0].set_ylabel("Exact-match solve rate (%)")
 fig.suptitle("GRPO is the only method that improves on all three test sets", x=0.065, ha="left",
              fontsize=14, fontweight="bold")
-fig.text(0.065, 0.905, "Qwen2.5-1.5B base, full fine-tuning, greedy decoding. Bars: mean of 3 seeds; "
-         "whiskers: standard deviation over seeds. Axis starts at 50%.", fontsize=9, color=INK2)
-fig.subplots_adjust(top=0.86, bottom=0.12, left=0.065, right=0.99)
+fig.text(0.065, 0.875, "Qwen2.5-1.5B base, full fine-tuning, greedy decoding. Each dot is one seed; the black line and the number\n"
+         "are the mean of 3 seeds; the dashed line is the untuned base model.", fontsize=9, color=INK2)
+fig.subplots_adjust(top=0.78, bottom=0.08, left=0.065, right=0.99, wspace=0.06)
 fig.savefig(OUT / "part_b_main.png")
 plt.close(fig)
 

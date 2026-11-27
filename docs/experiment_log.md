@@ -257,7 +257,7 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 | GSM8K validation (748) | 76.7 | 88.0 | 88.0 | 89.6 | 88.5 | +11.8 |
 | GSM8K test (1,319) | 63.4 | 78.1 | 76.6 | 78.6 | 77.8 | +14.4 |
 | SVAMP (300) | 74.7 | 81.3 | 83.3 | 80.0 | 81.6 | +6.9 |
-| ASDiv (2,174) | 79.2 | 88.7 | 88.1 | 87.1 | 87.9 | +8.7 |
+| ASDiv (2,174) | 79.2 | 88.7 | 88.1 | 87.1 | 88.0 | +8.8 |
 
 | Test set | Seed | Lost | Gained | p |
 |---|---|---|---|---|
@@ -340,7 +340,7 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 
 - **GRPO** is the only method that improves on all three test sets, by 14.4, 6.9 and 8.8 points, and with the smallest spread between seeds apart from SFT.
 - **DPO** improves GSM8K by 6.5 points on average (significant for every seed) and ASDiv by 1.4 (significant for two seeds). On SVAMP it is 2.9 points lower on average, not significant for any seed. Its seeds vary most (67.3 to 72.8 on GSM8K).
-- **SFT** does not improve any set. It is 2.4 points lower on GSM8K (significant for one seed), level on ASDiv, and 8.7 points lower on SVAMP (significant for all seeds). Its answers are half as long (99 tokens against 188), so it learned the short GSM8K solution style; that style does not help and hurts on SVAMP.
+- **SFT** does not improve any set. It is 2.4 points lower on GSM8K (significant for one seed), level on ASDiv, and 8.7 points lower on SVAMP (significant for all seeds). Its answers are half as long (99 tokens against 188), so it learned the short GSM8K solution style. Why that goes with a lower SVAMP score is examined in entry 22.
 - **Random reward:** 65.6 / 74.7 / 80.9, within about 2 points of the base model (GSM8K p = 0.10, SVAMP p = 1.0, ASDiv p = 0.045). The 14-point GRPO gain is therefore due to the correctness reward.
 - Order on GSM8K test: SFT 61.0 < base 63.4 < DPO 69.9 < GRPO 77.8.
 
@@ -398,12 +398,32 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 - The methods differ most in reliability: a single sampled answer is correct 37.2% of the time for the base model, 57.4% for DPO and 74.1% for GRPO on GSM8K, while "any" differs far less (81.5 to 93.3). The base model can often reach the right answer but does so inconsistently; DPO and GRPO mainly make it consistent.
 - DPO gains more under voting (+8.0 over greedy on GSM8K) than GRPO (+4.2). Under greedy decoding DPO seed 1 was below base on SVAMP (71.3 against 74.7); under voting it is level (76.7 against 76.3).
 - SFT is not better than base under any rule.
+- Caveats: this table is seed 1 only, and seed 1 is DPO's weakest seed under greedy decoding (67.3 against 72.8 and 69.6). Seeds 2 and 3 are being run.
 
 **Files:** `study/eval_sampled/<model>/summary.json`.
 
 ---
 
-## Open points for the report
-- State the decoding change and why, and report Part A under both settings.
+## 22. Why SFT loses on SVAMP: error check (Nov 27, evening)
+
+Compared the base model and SFT seed 1 answer by answer (greedy outputs already on disk; no new runs).
+
+| Test set | Base wrong | SFT wrong | Base right, SFT wrong | SFT answers with no number | SFT answers ending in `#### n` | Mean tokens, base / SFT |
+|---|---|---|---|---|---|---|
+| SVAMP (300) | 76 | 104 | 48 | 0 | 100% | 130 / 48 |
+| ASDiv (2,174) | 452 | 449 | 180 | 0 | 99.4% | 138 / 56 |
+| GSM8K (1,319) | 483 | 511 | 191 | 0 | 98.9% | 188 / 100 |
+
+- The SFT misses are not a formatting or answer-reading problem: every SFT answer contains a number and almost all end in the trained `#### n` line.
+- Reading the 48 SVAMP questions that the base model solves and SFT misses: the SFT answer is two or three short lines that pick the wrong operation or use a number the question does not need (for example adding the morning emails when asked about afternoon and evening, or computing the difference correctly and then subtracting it again). The base model writes out the quantities step by step on the same questions and gets them right.
+- So what SFT learned is the terse GSM8K answer style (answers 40 to 60% shorter on every set). SVAMP is built from one-step questions with distracting numbers and reworded questions, and the terse style makes more wrong-operation errors there. This is a reading of the examples, not a controlled test; a manual grade of the 48 items in the human audit would confirm it.
+- A simple "computed the right value and then carried on" check (the gold number appears as the result of an equation in a wrong answer) does not separate SFT from base (7.3% against 6.0% of SVAMP answers), so SFT is not simply over-computing. The same check is high for DPO seed 1 (12.0% of SVAMP answers, 9.5% of ASDiv, 9.3% of GSM8K, against 2.0%, 2.9% and 1.4% for GRPO seed 1): DPO answers are the longest and more often pass through the right value without stopping on it. This is a heuristic count and needs the audit to confirm.
+
+**Reproducibility:** `python -m src.stats_b` recomputes every solve rate and McNemar test in entries 16 and 19 and writes `study/b_stats.json`. Because the Part B prediction files are too large for git, it also writes `study/b_correct.json` (per-question 0/1 for every system), which is tracked.
+**Figure change:** `docs/figures/part_b_main.png` is now a dot plot (one dot per seed, mean line, base as a dashed line) instead of bars starting at 50%.
+
+---
+
+## Open points for the report- State the decoding change and why, and report Part A under both settings.
 - Training time and GPU memory are not comparable across methods: GRPO trained on a cloud H100 with vLLM, SFT and DPO on the lab GPU.
 - The professor's presentation preferences: say "exact-match solve rate", not "accuracy"; one decimal; lead each slide with the insight; macro precision, recall and F1 where there are classes (reasoning grades, judge versus human).
