@@ -1,4 +1,4 @@
-"""Part B pipeline (base-model track, resumable): everything that runs on the local GPU.
+﻿"""Part B pipeline (base-model track, resumable): everything that runs on the local GPU.
 
 python -m src.run_study_b
 
@@ -30,7 +30,7 @@ SEEDS = [1, 2, 3]
 AUDIT_SEED = 1  # seed whose models feed the human audit and the judge (fixed in advance)
 SFT_LRS = [5e-6, 1e-5, 2e-5]
 SFT_EPOCHS = [1, 2, 3]
-DPO_LRS = [5e-7, 1e-6, 3e-6]
+DPO_LRS = [5e-7, 1e-6, 3e-6, 1e-5, 2e-5]  # 1e-5 and 2e-5 added Nov 27: the first three barely moved the model
 TEST_SETS = "gsm8k,svamp,asdiv"
 MAX_NEW_TOKENS = 1024
 REP_PENALTY = 1.0  # off for every system; chosen on validation (see generation.py)

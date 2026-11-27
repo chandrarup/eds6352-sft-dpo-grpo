@@ -274,6 +274,28 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 
 ---
 
+## 17. SFT re-pick with the penalty off; DPO pairs; DPO learning-rate list extended (Nov 27, 04:00 to 06:00)
+
+**SFT sweep, GSM8K validation, greedy, penalty off (base model: 76.7):**
+
+| Learning rate | 1 epoch | 2 epochs | 3 epochs |
+|---|---|---|---|
+| 5e-6 | 74.2 | **76.5** | 75.3 |
+| 1e-5 | 76.3 | 76.1 | 74.6 |
+| 2e-5 | 74.9 | 75.1 | 73.5 |
+
+- New SFT pick: 5e-6, 2 epochs (76.5). Under the old decoding the pick was 2e-5, 1 epoch.
+- No SFT setting beats the base model on validation; all nine sit between 73.5 and 76.5. More training (3 epochs, higher rate) lowers the score.
+
+**DPO pairs** (sampled from the base model, 8 answers per training question, temperature 1.0): 6,725 questions, 48.2% of sampled answers correct; 5,718 questions had both a correct and a wrong answer, 344 all correct, 663 all wrong; 10,014 pairs.
+
+**DPO learning-rate check so far (validation):** 5e-7: 76.7; 1e-6: 75.3 (training loss 0.678 against 0.693 for an untrained model, so the model barely moved). This is the same symptom as the first GRPO run.
+
+**Decision:** added 1e-5 and 2e-5 to the DPO learning-rate list, chosen on validation like the others. The runner restarts after the 3e-6 check to pick up the longer list.
+**Files:** `study/b_sft_sweep.json`, `data/study_dpo_base/dpo_stats.json`, `study/eval/b_sweep/`.
+
+---
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

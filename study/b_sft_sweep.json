@@ -4,61 +4,61 @@
       "tag": "sft_lr5e-06_ep1",
       "lr": 5e-06,
       "epochs": 1,
-      "val_accuracy": 0.6510695187165776
+      "val_accuracy": 0.7419786096256684
     },
     {
       "tag": "sft_lr5e-06_ep2",
       "lr": 5e-06,
       "epochs": 2,
-      "val_accuracy": 0.6524064171122995
+      "val_accuracy": 0.7647058823529411
     },
     {
       "tag": "sft_lr5e-06_ep3",
       "lr": 5e-06,
       "epochs": 3,
-      "val_accuracy": 0.6631016042780749
+      "val_accuracy": 0.7526737967914439
     },
     {
       "tag": "sft_lr1e-05_ep1",
       "lr": 1e-05,
       "epochs": 1,
-      "val_accuracy": 0.6617647058823529
+      "val_accuracy": 0.7633689839572193
     },
     {
       "tag": "sft_lr1e-05_ep2",
       "lr": 1e-05,
       "epochs": 2,
-      "val_accuracy": 0.660427807486631
+      "val_accuracy": 0.7606951871657754
     },
     {
       "tag": "sft_lr1e-05_ep3",
       "lr": 1e-05,
       "epochs": 3,
-      "val_accuracy": 0.6644385026737968
+      "val_accuracy": 0.7459893048128342
     },
     {
       "tag": "sft_lr2e-05_ep1",
       "lr": 2e-05,
       "epochs": 1,
-      "val_accuracy": 0.6657754010695187
+      "val_accuracy": 0.7486631016042781
     },
     {
       "tag": "sft_lr2e-05_ep2",
       "lr": 2e-05,
       "epochs": 2,
-      "val_accuracy": 0.6617647058823529
+      "val_accuracy": 0.7513368983957219
     },
     {
       "tag": "sft_lr2e-05_ep3",
       "lr": 2e-05,
       "epochs": 3,
-      "val_accuracy": 0.643048128342246
+      "val_accuracy": 0.7352941176470589
     }
   ],
   "best": {
-    "tag": "sft_lr2e-05_ep1",
-    "lr": 2e-05,
-    "epochs": 1,
-    "val_accuracy": 0.6657754010695187
+    "tag": "sft_lr5e-06_ep2",
+    "lr": 5e-06,
+    "epochs": 2,
+    "val_accuracy": 0.7647058823529411
   }
 }
