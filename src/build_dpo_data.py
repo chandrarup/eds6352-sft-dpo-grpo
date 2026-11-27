@@ -49,7 +49,7 @@ samples = generate(model, tok, [prompt(r["question"]) for r in rows], n=args.k, 
                    desc="sampling",
                    stop_strings=STOP_STRINGS if plain else None,
                    # base track: plain samples from the model, like GRPO's own sampling (no repetition penalty)
-                   repetition_penalty=1.0 if plain else 1.1)
+                   repetition_penalty=1.0 if plain else 1.1)  # 1.1 reproduces the Part A pairs
 if plain:
     # cut each answer where the solution ends; drop leading whitespace so prompt + answer tokenizes with the
     # prompt as an exact prefix (the prompt ends in a newline)

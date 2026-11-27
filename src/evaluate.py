@@ -25,7 +25,7 @@ parser.add_argument("--template", default="chat", choices=["chat", "plain"])
 parser.add_argument("--out_root", default=str(ROOT / "study" / "eval"))
 parser.add_argument("--limit", type=int, default=None)
 parser.add_argument("--max_new_tokens", type=int, default=512)  # Part A used 512; Part B runs use 1024
-parser.add_argument("--repetition_penalty", type=float, default=1.1)
+parser.add_argument("--repetition_penalty", type=float, default=1.0)  # 1.1 = the original Part A setting
 parser.add_argument("--batch_size", type=int, default=128)
 args = parser.parse_args()
 

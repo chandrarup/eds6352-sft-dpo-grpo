@@ -15,11 +15,12 @@ def load_model(path: str):
 
 @torch.inference_mode()
 def generate(model, tok, conversations, n=1, temperature=0.0, max_new_tokens=512, batch_size=128, desc="gen",
-             stop_strings=None, repetition_penalty=1.1):
+             stop_strings=None, repetition_penalty=1.0):
     """Return a list (len = len(conversations)) of lists of n completions.
     A conversation is a list of chat messages (chat template applied) or a plain string (used as is).
-    repetition_penalty is always passed explicitly (1.1 = the Qwen default that Part A inherited from the
-    checkpoint's generation_config.json), so every checkpoint is decoded identically whatever its config says."""
+    repetition_penalty is always passed explicitly, so every checkpoint is decoded identically whatever its
+    generation_config.json says. Default 1.0 (off): Qwen's chat default of 1.1, which Part A inherited, lowers the
+    score of numbers already written and cost about 9 points on GSM8K validation for both base and SFT models."""
     texts = [c if isinstance(c, str) else tok.apply_chat_template(c, tokenize=False, add_generation_prompt=True)
              for c in conversations]
     order = sorted(range(len(texts)), key=lambda i: -len(texts[i]))  # length-sorted batching

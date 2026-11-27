@@ -33,6 +33,7 @@ SFT_EPOCHS = [1, 2, 3]
 DPO_LRS = [5e-7, 1e-6, 3e-6]
 TEST_SETS = "gsm8k,svamp,asdiv"
 MAX_NEW_TOKENS = 1024
+REP_PENALTY = 1.0  # off for every system; chosen on validation (see generation.py)
 
 ENV = {**os.environ, "HF_HOME": str(ROOT / ".hf_cache"), "HF_HUB_DISABLE_SYMLINKS_WARNING": "1",
        "PYTHONWARNINGS": "ignore", "HF_HUB_OFFLINE": "1"}
@@ -58,16 +59,16 @@ def evaluate(name, model, datasets=TEST_SETS, template="plain"):
     def check():
         have = json.loads(summary.read_text()) if summary.exists() else {}
         got = (have.get("template"), have.get("max_new_tokens"), have.get("repetition_penalty"))
-        if have and got != (template, MAX_NEW_TOKENS, 1.1):
+        if have and got != (template, MAX_NEW_TOKENS, REP_PENALTY):
             raise SystemExit(f"{summary} was produced with (template, cap, penalty) = {got}, "
-                             f"expected {(template, MAX_NEW_TOKENS, 1.1)}; move it away and re-run")
+                             f"expected {(template, MAX_NEW_TOKENS, REP_PENALTY)}; move it away and re-run")
         return have
 
     todo = [d for d in datasets.split(",") if d not in check()]
     if todo:
         stage(f"eval_{name}_{'_'.join(todo)}", EVAL / name / "__never__",
               ["-m", "src.evaluate", "--model", str(model), "--name", name, "--datasets", ",".join(todo),
-               "--template", template, "--max_new_tokens", str(MAX_NEW_TOKENS), "--repetition_penalty", "1.1"])
+               "--template", template, "--max_new_tokens", str(MAX_NEW_TOKENS), "--repetition_penalty", str(REP_PENALTY)])
     return check()
 
 
