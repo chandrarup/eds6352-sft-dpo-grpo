@@ -1,0 +1,33 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b_grpo_random\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.6557998483699773,
+    "strict_accuracy": 0.34040940106141016,
+    "format_rate": 0.49962092494313876,
+    "mean_tokens": 229.21379833206976,
+    "mean_words": 151.76952236542834,
+    "hit_max_tokens": 0.9909021986353298,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.7466666666666667,
+    "strict_accuracy": 0.34,
+    "format_rate": 0.4633333333333333,
+    "mean_tokens": 143.02333333333334,
+    "mean_words": 99.53,
+    "hit_max_tokens": 0.9966666666666667,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8091076356945722,
+    "strict_accuracy": 0.4475620975160994,
+    "format_rate": 0.5225390984360626,
+    "mean_tokens": 154.43744250229992,
+    "mean_words": 103.98896044158234,
+    "hit_max_tokens": 0.9912603495860166,
+    "n": 2174
+  }
+}

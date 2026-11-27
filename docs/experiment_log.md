@@ -317,6 +317,37 @@ One epoch over 10,014 pairs (314 updates), beta 0.1, seed 1. Greedy validation, 
 
 ---
 
+## 19. Part B main result: all four systems, three seeds, three test sets (Nov 27, 02:29 to 11:38)
+
+Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve rate in percent; mean and standard deviation over seeds 1 to 3. Settings chosen on validation: SFT 5e-6 for 2 epochs; DPO 1e-5 for 1 epoch; GRPO 1e-5 for 1 epoch.
+
+| System | GSM8K test (1,319) | SVAMP (300) | ASDiv (2,174) | Mean answer tokens (GSM8K) |
+|---|---|---|---|---|
+| Base, untuned | 63.4 | 74.7 | 79.2 | 188 |
+| SFT | 61.0 ± 0.5 (61.3, 61.3, 60.5) | 66.0 ± 0.6 (65.3, 66.3, 66.3) | 79.6 ± 0.3 (79.3, 79.7, 79.9) | 99 |
+| DPO | 69.9 ± 2.7 (67.3, 72.8, 69.6) | 71.8 ± 3.0 (71.3, 75.0, 69.0) | 80.6 ± 1.1 (79.3, 81.0, 81.4) | 222 |
+| GRPO | 77.8 ± 1.0 (78.1, 76.6, 78.6) | 81.6 ± 1.7 (81.3, 83.3, 80.0) | 88.0 ± 0.8 (88.7, 88.1, 87.1) | 203 |
+| GRPO, random reward (1 run) | 65.6 | 74.7 | 80.9 | 229 |
+
+**Exact McNemar test against the base model, per seed (p for s1 / s2 / s3):**
+
+| System | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| SFT | 0.15 / 0.16 / 0.043 (lower) | 0.0009 / 0.0041 / 0.0041 (lower) | 0.92 / 0.64 / 0.46 |
+| DPO | 0.0071 / 4.5e-11 / 1.5e-5 (higher) | 0.24 / 1.0 / 0.068 | 0.92 / 0.040 / 0.015 (higher) |
+| GRPO | 2.8e-27 / 1.5e-22 / 3.7e-28 (higher) | 0.010 / 0.0016 / 0.052 (higher) | 1.9e-30 / 4.2e-26 / 5.6e-21 (higher) |
+| Random reward | 0.10 | 1.0 | 0.045 |
+
+- **GRPO** is the only method that improves on all three test sets, by 14.4, 6.9 and 8.8 points, and with the smallest spread between seeds apart from SFT.
+- **DPO** improves GSM8K by 6.5 points on average (significant for every seed) and ASDiv by 1.4 (significant for two seeds). On SVAMP it is 2.9 points lower on average, not significant for any seed. Its seeds vary most (67.3 to 72.8 on GSM8K).
+- **SFT** does not improve any set. It is 2.4 points lower on GSM8K (significant for one seed), level on ASDiv, and 8.7 points lower on SVAMP (significant for all seeds). Its answers are half as long (99 tokens against 188), so it learned the short GSM8K solution style; that style does not help and hurts on SVAMP.
+- **Random reward:** 65.6 / 74.7 / 80.9, within about 2 points of the base model (GSM8K p = 0.10, SVAMP p = 1.0, ASDiv p = 0.045). The 14-point GRPO gain is therefore due to the correctness reward.
+- Order on GSM8K test: SFT 61.0 < base 63.4 < DPO 69.9 < GRPO 77.8.
+
+**Files:** `study/eval/b_{base,sft_s*,dpo_s*,grpo_s*,grpo_random}/summary.json`; the random-reward validation score and the 1e-6 pilot are still being scored.
+
+---
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

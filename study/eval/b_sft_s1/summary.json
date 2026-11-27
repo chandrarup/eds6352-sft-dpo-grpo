@@ -1,0 +1,42 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b_sft_s1\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.6125852918877938,
+    "strict_accuracy": 0.6110689916603488,
+    "format_rate": 0.9886277482941622,
+    "mean_tokens": 99.52691432903715,
+    "mean_words": 55.49734647460197,
+    "hit_max_tokens": 0.0075815011372251705,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.6533333333333333,
+    "strict_accuracy": 0.6533333333333333,
+    "format_rate": 1.0,
+    "mean_tokens": 47.63,
+    "mean_words": 28.316666666666666,
+    "hit_max_tokens": 0.0,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.7934682612695492,
+    "strict_accuracy": 0.7925482980680773,
+    "format_rate": 0.9944802207911684,
+    "mean_tokens": 56.30588776448942,
+    "mean_words": 33.19549218031279,
+    "hit_max_tokens": 0.004599816007359705,
+    "n": 2174
+  },
+  "gsm8k_val": {
+    "accuracy": 0.7647058823529411,
+    "strict_accuracy": 0.7633689839572193,
+    "format_rate": 0.9959893048128342,
+    "mean_tokens": 86.63101604278074,
+    "mean_words": 47.9572192513369,
+    "hit_max_tokens": 0.001336898395721925,
+    "n": 748
+  }
+}
