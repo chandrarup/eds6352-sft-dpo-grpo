@@ -8,6 +8,9 @@ Audit items rotate across the pairs (Sai+Ashrith, Ashrith+Chandra, Sai+Chandra);
 The system behind each item is written only to study/audit/key.json, never into the page.
 
 python -m src.build_audit
+Part B (50 correct + 25 incorrect per system, 300 items, no extras):
+python -m src.build_audit --systems b_base b_sft_s1 b_dpo_s1 b_grpo_s1 --correct 17,17,16 --wrong 9,8,8 \
+    --audit_only --out study/audit_b --seed 2027
 """
 import argparse
 import json
@@ -28,8 +31,14 @@ p = argparse.ArgumentParser()
 p.add_argument("--systems", nargs="+", default=["baseline", "sft_s1", "dpo_s1", "grpo_s1"])
 p.add_argument("--out", default=str(ROOT / "study" / "audit"))
 p.add_argument("--seed", type=int, default=2026)
+p.add_argument("--correct", default=None, help="correct items per system for gsm8k,svamp,asdiv, e.g. 17,17,16")
+p.add_argument("--wrong", default=None, help="incorrect items per system for gsm8k,svamp,asdiv")
+p.add_argument("--audit_only", action="store_true", help="no judge-calibration or arithmetic-check items")
 args = p.parse_args()
 
+for arg, table in ((args.correct, AUDIT_CORRECT), (args.wrong, AUDIT_WRONG)):
+    if arg:
+        table.update(zip(("gsm8k", "svamp", "asdiv"), map(int, arg.split(","))))
 rng = random.Random(args.seed)
 EVAL = ROOT / "study" / "eval"
 
@@ -59,6 +68,8 @@ for system in args.systems:
                 used.add(r["id"])
                 items.append((make(r, "audit"), {"system": system, "dataset": ds, "source_id": r["id"],
                                                  "correct": r["correct"], "pred": r["pred"]}))
+    if args.audit_only:
+        continue
     val = load(system, "gsm8k_val")
     for pool, n in (([r for r in val if r["correct"]], 6), ([r for r in val if not r["correct"]], 4)):
         for r in rng.sample(pool, min(n, len(pool))):

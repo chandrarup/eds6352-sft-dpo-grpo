@@ -442,17 +442,33 @@ Compared the base model and SFT seed 1 answer by answer (greedy outputs already 
 | GRPO seed 1 (Part B) | GSM8K train | 83.0% | 96.8% | 90.8% | 0.17 |
 | | GSM8K validation (ours) | 80.8% | 95.8% | 89.8% | 0.17 |
 | | GSM8K test | 0.0% | 3.2% | 4.6% | 2.48 |
+| SFT seed 1 (Part B) | GSM8K train | 87.4% | 97.8% | 93.7% | 0.16 |
+| | GSM8K validation (ours) | 85.8% | 97.4% | 93.0% | 0.17 |
+| | GSM8K test | 0.0% | 3.4% | 4.6% | 2.33 |
 
 Checked that this is the model as downloaded: `models/Qwen2.5-1.5B/model.safetensors` was last written at download time (Nov 26, 16:10) and no training script writes to that folder.
 
 - **The untuned base model completes 89% of GSM8K train questions word for word and 0% of GSM8K test questions.** The GSM8K train split was evidently in Qwen2.5's pretraining data. The instruct model shows the same pattern, weaker (41%).
 - **Our validation split is part of the official train split, so it is memorized too (88.4%).** This fits the base model's 13-point gap between validation (76.7) and test (63.4). Validation scores are therefore not a measure of generalisation. They were only used to choose settings; every reported comparison is on the test sets, where exact reproduction is 0% (GSM8K test), 1.0% (SVAMP) and 3.8% (ASDiv).
 - **This is a likely reason SFT does not help.** SFT trains on questions the model has already absorbed in pretraining, so it adds little new information and mainly changes the answer style (entry 22). DPO and GRPO instead learn from the model's own attempts scored for correctness, a signal the pretraining did not contain. This is an interpretation; the probe shows the exposure, not the cause.
+- SFT leaves the picture unchanged (87.4% on train, loss 0.16 before and after): two more epochs on these questions do not make them more familiar than they already were.
 - GRPO does not increase memorization (83.0% against 89.0% on train) and its gains appear on the unmemorized test sets, so they are not recall.
 - Not yet checked: whether the base model has also memorized the reference solutions, not only the questions.
 
 **Consequence for the report:** state plainly that GSM8K train is contaminated for this model family, that validation was used only for selection, and that all claims rest on GSM8K test, SVAMP and ASDiv.
 **Files:** `study/memorization/<model>/summary.json` and per-question `.jsonl`.
+
+---
+## 24. Part B human audit sample drawn (Nov 27, evening)
+
+`python -m src.build_audit --systems b_base b_sft_s1 b_dpo_s1 b_grpo_s1 --correct 17,17,16 --wrong 9,8,8 --audit_only --out study/audit_b --seed 2027`
+
+- 300 items: per system (base and seed 1 of SFT, DPO, GRPO) 50 answers with the right final number (17 GSM8K, 17 SVAMP, 16 ASDiv) and 25 with the wrong one (9, 8, 8). This meets the professor's floor of 50 correct answers per method.
+- Same page, rubric (0/1/2) and grader rotation as Part A; each item goes to two graders and the third settles disagreements. The page does not name the system; the mapping is only in `study/audit_b/key.json`, which is not in git.
+- Limitation: blinding is imperfect, because the SFT model always ends with `#### n` and its answers are short, so a grader can often guess which answers are SFT.
+- Grading has not started.
+
+**Files:** `study/audit_b/audit_page.html` (open locally), `study/audit_b/key.json` (lab machine only).
 
 ---
 ## Open points for the report
