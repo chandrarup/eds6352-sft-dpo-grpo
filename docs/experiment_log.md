@@ -424,6 +424,39 @@ Compared the base model and SFT seed 1 answer by answer (greedy outputs already 
 
 ---
 
-## Open points for the report- State the decoding change and why, and report Part A under both settings.
+## 23. Memorization probe: the base model has memorized the GSM8K train questions (Nov 27, evening)
+
+`src.memorization_probe`: the model gets the first half of a question's words with no instruction or template and continues greedily. "Exact" is the share of questions whose second half comes back word for word; "prefix" is the mean share of the second half reproduced before the first mismatch; "loss" is the mean per-token negative log-likelihood of the question text (lower means more familiar). 500 random questions per set (300 for SVAMP), seed 0.
+
+| Model | Set | Exact | First 5 words match | Prefix | Loss |
+|---|---|---|---|---|---|
+| Qwen2.5-1.5B base (untuned, as downloaded) | GSM8K train | 89.0% | 98.2% | 94.4% | 0.16 |
+| | GSM8K validation (ours) | 88.4% | 97.4% | 94.1% | 0.17 |
+| | GSM8K test | 0.0% | 3.4% | 4.7% | 2.23 |
+| | SVAMP | 1.0% | 13.0% | 12.7% | 1.31 |
+| | ASDiv | 3.8% | 14.8% | 15.6% | 1.62 |
+| Qwen2.5-1.5B-Instruct (Part A baseline) | GSM8K train | 40.8% | 75.6% | 60.2% | 0.29 |
+| | GSM8K validation (ours) | 39.8% | 74.6% | 61.4% | 0.29 |
+| | GSM8K test | 0.0% | 4.0% | 5.1% | 2.25 |
+| | SVAMP / ASDiv | 1.3% / 0.8% | 10.0% / 9.8% | 10.8% / 11.7% | 1.50 / 1.75 |
+| GRPO seed 1 (Part B) | GSM8K train | 83.0% | 96.8% | 90.8% | 0.17 |
+| | GSM8K validation (ours) | 80.8% | 95.8% | 89.8% | 0.17 |
+| | GSM8K test | 0.0% | 3.2% | 4.6% | 2.48 |
+
+Checked that this is the model as downloaded: `models/Qwen2.5-1.5B/model.safetensors` was last written at download time (Nov 26, 16:10) and no training script writes to that folder.
+
+- **The untuned base model completes 89% of GSM8K train questions word for word and 0% of GSM8K test questions.** The GSM8K train split was evidently in Qwen2.5's pretraining data. The instruct model shows the same pattern, weaker (41%).
+- **Our validation split is part of the official train split, so it is memorized too (88.4%).** This fits the base model's 13-point gap between validation (76.7) and test (63.4). Validation scores are therefore not a measure of generalisation. They were only used to choose settings; every reported comparison is on the test sets, where exact reproduction is 0% (GSM8K test), 1.0% (SVAMP) and 3.8% (ASDiv).
+- **This is a likely reason SFT does not help.** SFT trains on questions the model has already absorbed in pretraining, so it adds little new information and mainly changes the answer style (entry 22). DPO and GRPO instead learn from the model's own attempts scored for correctness, a signal the pretraining did not contain. This is an interpretation; the probe shows the exposure, not the cause.
+- GRPO does not increase memorization (83.0% against 89.0% on train) and its gains appear on the unmemorized test sets, so they are not recall.
+- Not yet checked: whether the base model has also memorized the reference solutions, not only the questions.
+
+**Consequence for the report:** state plainly that GSM8K train is contaminated for this model family, that validation was used only for selection, and that all claims rest on GSM8K test, SVAMP and ASDiv.
+**Files:** `study/memorization/<model>/summary.json` and per-question `.jsonl`.
+
+---
+## Open points for the report
+
+- State the decoding change and why, and report Part A under both settings.
 - Training time and GPU memory are not comparable across methods: GRPO trained on a cloud H100 with vLLM, SFT and DPO on the lab GPU.
 - The professor's presentation preferences: say "exact-match solve rate", not "accuracy"; one decimal; lead each slide with the insight; macro precision, recall and F1 where there are classes (reasoning grades, judge versus human).
