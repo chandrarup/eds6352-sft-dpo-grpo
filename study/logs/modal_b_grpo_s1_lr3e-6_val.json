@@ -1,0 +1,15 @@
+{
+  "model": "/vol/out/b_grpo_s1_lr3e-6/final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k_val": {
+    "accuracy": 0.8529411764705882,
+    "strict_accuracy": 0.06684491978609626,
+    "format_rate": 0.07085561497326204,
+    "mean_tokens": 189.23395721925132,
+    "mean_words": 124.12433155080214,
+    "hit_max_tokens": 0.001336898395721925,
+    "n": 748
+  }
+}

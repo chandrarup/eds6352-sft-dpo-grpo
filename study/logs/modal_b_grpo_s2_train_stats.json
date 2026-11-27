@@ -1,0 +1,27 @@
+{
+  "train_seconds": 3460.098684310913,
+  "peak_gpu_allocated_gb": 53.651798725128174,
+  "peak_gpu_reserved_gb": 58.962890625,
+  "global_steps": 210,
+  "train_loss": 0.010001296697494885,
+  "total_params": 1543714304,
+  "trainable_params": 1543714304,
+  "method": "grpo",
+  "track": "base",
+  "model": "/root/proj/models/Qwen2.5-1.5B",
+  "reward": "correct",
+  "seed": 2,
+  "lr": 1e-05,
+  "beta": 0.0001,
+  "prompts_per_update": 32,
+  "max_completion_length": 1024,
+  "epochs": 1,
+  "use_vllm": true,
+  "group_stats": {
+    "all_correct": 3646,
+    "all_wrong": 243,
+    "mixed": 2831,
+    "completions": 53760,
+    "hit_cap": 71
+  }
+}

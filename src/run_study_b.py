@@ -80,6 +80,17 @@ def val_score(name):
 evaluate("b_base", BASE_PT_MODEL, TEST_SETS + ",gsm8k_val")
 print(f"base validation solve rate: {val_score('b_base'):.4f}", flush=True)
 
+def eval_grpo(names):
+    for name in names:
+        if (CKPT / name / "final" / "config.json").exists():
+            evaluate(name, CKPT / name / "final", TEST_SETS + ",gsm8k_val")
+        else:
+            print(f"[wait] {name}: no checkpoint at study/ckpt/{name}/final yet", flush=True)
+
+
+# 1b. the three GRPO seeds and the 3e-6 pilot are scored early: they need nothing from the stages below
+eval_grpo(["b_grpo_s1", "b_grpo_s2", "b_grpo_s3", "b_grpo_pilot_lr3e-6"])
+
 # 2. SFT sweep on the validation split (seed 1) --------------------------------------------------
 sweep = []
 for lr, ep in itertools.product(SFT_LRS, SFT_EPOCHS):
@@ -130,10 +141,6 @@ for seed in SEEDS:
 
 # 6. cloud-trained GRPO checkpoints, evaluated here once they are downloaded -----------------------
 # b_grpo_s1..3 use learning rate 1e-5, picked on validation from the pilots {1e-6, 3e-6, 1e-5} (seed 1)
-for name in ["b_grpo_s1", "b_grpo_s2", "b_grpo_s3", "b_grpo_random", "b_grpo_pilot_lr1e-6", "b_grpo_pilot_lr3e-6"]:
-    if (CKPT / name / "final" / "config.json").exists():
-        evaluate(name, CKPT / name / "final", TEST_SETS + ",gsm8k_val")
-    else:
-        print(f"[wait] {name}: no checkpoint at study/ckpt/{name}/final yet", flush=True)
+eval_grpo(["b_grpo_random", "b_grpo_pilot_lr1e-6"])  # slow (random-reward answers run long) or minor: last
 
 print("part B local pipeline complete", flush=True)

@@ -1,0 +1,15 @@
+{
+  "model": "/vol/out/b_grpo_s1/final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.1,
+  "gsm8k_val": {
+    "accuracy": 0.6697860962566845,
+    "strict_accuracy": 0.0,
+    "format_rate": 0.0,
+    "mean_tokens": 253.73395721925132,
+    "mean_words": 173.04010695187165,
+    "hit_max_tokens": 0.001336898395721925,
+    "n": 748
+  }
+}

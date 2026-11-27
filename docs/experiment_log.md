@@ -239,7 +239,9 @@ All three ran on a Modal H100 with the chosen setting (learning rate 1e-5, setti
 
 - GRPO is stable across seeds: 87.7 to 89.0 on validation, mean 88.2, against 76.7 for the base model.
 - The random-reward run used the same learning rate, updates and data, and ended at 75.9, level with the base model. The gain therefore comes from the correctness signal, not from the training procedure itself.
-- With a random reward the answers drifted longer (mean 250 to 429 tokens, 15.8% reaching the 1,024 cap in the last updates), which is why that run took longer.
+- With a random reward the answers drifted longer (mean 250 to 429 tokens, 15.8% reaching the 1,024 cap in the last updates), which is why that run took longer. "Level with the base model" refers to solve rate only: the random-reward model's behaviour did change (longer answers, 53.9% of them in the `#### n` format), it just did not get better at solving.
+- Correction to entry 14: the `#### n` format is not something GRPO learns reliably. Seed 1 uses it in 62.7% of validation answers, seeds 2 and 3 in 0.0%, and the random-reward run in 53.9%. The correctness reward does not ask for a format, so which format a run settles on is an accident of the seed. Do not claim that GRPO learned the format.
+- The lab runner now scores GRPO seeds 1 to 3 and the 3e-6 pilot on all test sets right after the base model, before the SFT and DPO stages; the random-reward model and the 1e-6 pilot are scored last.
 
 **Files:** `study/logs/modal_b_grpo_{s2,s3,random}_*`; models in `study/ckpt/b_grpo_{s2,s3,random}`.
 **Cloud cost so far:** about $32 on Modal (of $55 credit). No cloud runs are in progress.
