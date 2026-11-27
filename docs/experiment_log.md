@@ -296,6 +296,27 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 
 ---
 
+## 18. DPO learning-rate check, complete (Nov 27, 04:21 to 07:41)
+
+One epoch over 10,014 pairs (314 updates), beta 0.1, seed 1. Greedy validation, penalty off. Base model: 76.7.
+
+| Learning rate | Final training loss (0.693 = no learning) | GSM8K validation | Mean tokens |
+|---|---|---|---|
+| 5e-7 | 0.690 | 76.7 | 198 |
+| 1e-6 | 0.678 | 75.3 | 227 |
+| 3e-6 | 0.617 | 78.1 | 220 |
+| 1e-5 | 0.381 | **80.2** | 202 |
+| 2e-5 | 0.228 | 76.7 | 275 |
+
+- DPO has a clear best point at 1e-5 (+3.5 over base). Below it the model barely moves; above it (2e-5) the training loss keeps falling but the validation score drops back to the base level and answers get longer, a sign of over-fitting to the pairs.
+- The original list (5e-7 to 3e-6) would have picked 3e-6 at 78.1. Extending the list was needed, as with GRPO.
+
+**Decision:** DPO learning rate 1e-5; that run becomes DPO seed 1. Seeds 2 and 3 follow.
+**Validation picture so far (seed 1):** base 76.7, SFT 76.5, DPO 80.2, GRPO 88.0.
+**Files:** `study/b_dpo_sweep.json`, `study/eval/b_sweep/dpo_lr*/`, `study/logs/train_b_dpo_lr*.log`.
+
+---
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

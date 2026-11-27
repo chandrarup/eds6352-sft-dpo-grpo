@@ -1,0 +1,34 @@
+{
+  "runs": [
+    {
+      "tag": "dpo_lr5e-07",
+      "lr": 5e-07,
+      "val_accuracy": 0.767379679144385
+    },
+    {
+      "tag": "dpo_lr1e-06",
+      "lr": 1e-06,
+      "val_accuracy": 0.7526737967914439
+    },
+    {
+      "tag": "dpo_lr3e-06",
+      "lr": 3e-06,
+      "val_accuracy": 0.7807486631016043
+    },
+    {
+      "tag": "dpo_lr1e-05",
+      "lr": 1e-05,
+      "val_accuracy": 0.8021390374331551
+    },
+    {
+      "tag": "dpo_lr2e-05",
+      "lr": 2e-05,
+      "val_accuracy": 0.767379679144385
+    }
+  ],
+  "best": {
+    "tag": "dpo_lr1e-05",
+    "lr": 1e-05,
+    "val_accuracy": 0.8021390374331551
+  }
+}

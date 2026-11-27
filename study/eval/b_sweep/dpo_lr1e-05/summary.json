@@ -1,0 +1,15 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b_dpo_sweep\\dpo_lr1e-05\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k_val": {
+    "accuracy": 0.8021390374331551,
+    "strict_accuracy": 0.02406417112299465,
+    "format_rate": 0.02540106951871658,
+    "mean_tokens": 201.6764705882353,
+    "mean_words": 132.32754010695186,
+    "hit_max_tokens": 0.04144385026737968,
+    "n": 748
+  }
+}
