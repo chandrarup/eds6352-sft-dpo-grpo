@@ -367,7 +367,7 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 | | ASDiv | 84.1 | 82.2 ± 0.6 | 84.8 ± 0.6 | 85.3 ± 0.4 |
 | Penalty off | GSM8K | 70.1 | 65.6 ± 0.5 | 71.9 ± 0.5 | 72.9 ± 0.6 |
 | | SVAMP | 81.3 | 72.2 ± 1.3 | 82.1 ± 0.4 | 84.2 ± 0.8 |
-| | ASDiv | 85.8 | 83.6 (2 seeds so far) | 86.2 ± 0.2 | 86.5 ± 0.2 |
+| | ASDiv | 85.8 | 83.7 ± 0.4 | 86.2 ± 0.2 | 86.5 ± 0.2 |
 
 - With the penalty off, the Part A GRPO models are 2.8 points above the instruct baseline on GSM8K, significant for every seed (p = 5.9e-5, 0.0072, 0.005). On SVAMP they are 2.9 points higher but not significant per seed (p = 0.052, 0.29, 0.12).
 - Part A DPO is 1.8 points higher on GSM8K (significant for seed 1 only).
@@ -379,8 +379,31 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 
 ---
 
-## Open points for the report
+## 21. Sampled decoding, secondary analysis (Nov 27, 13:45 to 17:28, lab GPU)
 
+`src.evaluate_sampled`: 8 answers per question at temperature 1.0, no repetition penalty, same prompt, cap, seed and answer reader for every system. Seed-1 models. "Sampled" is the share of all sampled answers that are correct; "vote" takes the most common final number among the 8; "any" is the share of questions with at least one correct answer.
+
+| Model | Test set | Greedy | Sampled | Vote | Any |
+|---|---|---|---|---|---|
+| Base | GSM8K | 63.4 | 37.2 | 62.5 | 81.5 |
+| SFT s1 | GSM8K | 61.3 | 35.5 | 58.7 | 78.5 |
+| DPO s1 | GSM8K | 67.3 | 57.4 | 75.3 | 89.8 |
+| GRPO s1 | GSM8K | 78.1 | 74.1 | 82.3 | 93.3 |
+| Base | SVAMP | 74.7 | 53.6 | 76.3 | 90.7 |
+| SFT s1 | SVAMP | 65.3 | 51.3 | 74.3 | 90.7 |
+| DPO s1 | SVAMP | 71.3 | 62.3 | 76.7 | 92.0 |
+| GRPO s1 | SVAMP | 81.3 | 81.5 | 87.0 | 95.0 |
+
+- The order base ≈ SFT < DPO < GRPO holds under every decoding rule on GSM8K.
+- The methods differ most in reliability: a single sampled answer is correct 37.2% of the time for the base model, 57.4% for DPO and 74.1% for GRPO on GSM8K, while "any" differs far less (81.5 to 93.3). The base model can often reach the right answer but does so inconsistently; DPO and GRPO mainly make it consistent.
+- DPO gains more under voting (+8.0 over greedy on GSM8K) than GRPO (+4.2). Under greedy decoding DPO seed 1 was below base on SVAMP (71.3 against 74.7); under voting it is level (76.7 against 76.3).
+- SFT is not better than base under any rule.
+
+**Files:** `study/eval_sampled/<model>/summary.json`.
+
+---
+
+## Open points for the report
 - State the decoding change and why, and report Part A under both settings.
 - Training time and GPU memory are not comparable across methods: GRPO trained on a cloud H100 with vLLM, SFT and DPO on the lab GPU.
 - The professor's presentation preferences: say "exact-match solve rate", not "accuracy"; one decimal; lead each slide with the insight; macro precision, recall and F1 where there are classes (reasoning grades, judge versus human).

@@ -1,0 +1,20 @@
+{
+  "model": "study\\ckpt\\b_dpo_s1\\final",
+  "template": "plain",
+  "k": 8,
+  "temperature": 1.0,
+  "max_new_tokens": 1024,
+  "seed": 0,
+  "gsm8k": {
+    "sampled": 0.5738248673237301,
+    "vote": 0.7528430629264594,
+    "any": 0.8976497346474602,
+    "n": 1319
+  },
+  "svamp": {
+    "sampled": 0.6233333333333333,
+    "vote": 0.7666666666666667,
+    "any": 0.92,
+    "n": 300
+  }
+}
