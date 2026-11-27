@@ -248,6 +248,32 @@ All three ran on a Modal H100 with the chosen setting (learning rate 1e-5, setti
 
 ---
 
+## 16. Test-set scores for the base model and GRPO seeds 1 to 3 (Nov 27, 02:29 to 03:48, lab GPU)
+
+Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve rate in percent. Lost and gained are counted against the base model on the same questions; p is from the exact McNemar test.
+
+| Test set (n) | Base | GRPO s1 | GRPO s2 | GRPO s3 | GRPO mean | Gain |
+|---|---|---|---|---|---|---|
+| GSM8K validation (748) | 76.7 | 88.0 | 88.0 | 89.6 | 88.5 | +11.8 |
+| GSM8K test (1,319) | 63.4 | 78.1 | 76.6 | 78.6 | 77.8 | +14.4 |
+| SVAMP (300) | 74.7 | 81.3 | 83.3 | 80.0 | 81.6 | +6.9 |
+| ASDiv (2,174) | 79.2 | 88.7 | 88.1 | 87.1 | 87.9 | +8.7 |
+
+| Test set | Seed | Lost | Gained | p |
+|---|---|---|---|---|
+| GSM8K | s1 / s2 / s3 | 72 / 79 / 75 | 266 / 254 / 276 | 2.8e-27 / 1.5e-22 / 3.7e-28 |
+| SVAMP | s1 / s2 / s3 | 18 / 19 / 22 | 38 / 45 / 38 | 0.010 / 0.0016 / 0.052 |
+| ASDiv | s1 / s2 / s3 | 68 / 78 / 87 | 274 / 271 / 259 | 1.9e-30 / 4.2e-26 / 5.6e-21 |
+
+- GRPO beats the base model on every test set and every seed. The gain is significant everywhere except SVAMP seed 3 (p = 0.052, 300 questions).
+- The gain transfers to SVAMP and ASDiv, which were never used in training, so the low entropy noted in entry 14 did not cost generalisation.
+- The 3e-6 pilot scored 72.2 / 78.0 / 86.1 on GSM8K / SVAMP / ASDiv, below all three 1e-5 seeds on GSM8K and ASDiv, which agrees with the learning rate chosen on validation.
+- Lab re-scoring of seeds 2 and 3 on validation gives 88.0 and 89.6 (Modal gave 87.7 and 89.0); small differences come from different library versions and hardware.
+
+**Files:** `study/eval/{b_base,b_grpo_s1,b_grpo_s2,b_grpo_s3,b_grpo_pilot_lr3e-6}/summary.json`.
+
+---
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

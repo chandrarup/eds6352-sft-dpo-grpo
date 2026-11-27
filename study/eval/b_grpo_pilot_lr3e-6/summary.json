@@ -1,0 +1,33 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b_grpo_pilot_lr3e-6\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.7217589082638363,
+    "strict_accuracy": 0.04473085670962851,
+    "format_rate": 0.053828658074298714,
+    "mean_tokens": 202.49355572403337,
+    "mean_words": 132.36467020470053,
+    "hit_max_tokens": 0.003032600454890068,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.78,
+    "strict_accuracy": 0.07,
+    "format_rate": 0.07666666666666666,
+    "mean_tokens": 130.46666666666667,
+    "mean_words": 91.04666666666667,
+    "hit_max_tokens": 0.0033333333333333335,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.8610855565777369,
+    "strict_accuracy": 0.08417663293468261,
+    "format_rate": 0.08877644894204231,
+    "mean_tokens": 139.00413983440663,
+    "mean_words": 93.61085556577737,
+    "hit_max_tokens": 0.003219871205151794,
+    "n": 2174
+  }
+}

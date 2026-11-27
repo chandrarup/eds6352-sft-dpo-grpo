@@ -1,0 +1,42 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\models\\Qwen2.5-1.5B",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k": {
+    "accuracy": 0.6338134950720242,
+    "strict_accuracy": 0.000758150113722517,
+    "format_rate": 0.001516300227445034,
+    "mean_tokens": 188.36315390447308,
+    "mean_words": 124.57771038665656,
+    "hit_max_tokens": 0.012130401819560273,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.7466666666666667,
+    "strict_accuracy": 0.0,
+    "format_rate": 0.0,
+    "mean_tokens": 129.84,
+    "mean_words": 92.13333333333334,
+    "hit_max_tokens": 0.0033333333333333335,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.7920883164673413,
+    "strict_accuracy": 0.0027598896044158236,
+    "format_rate": 0.003219871205151794,
+    "mean_tokens": 137.89098436062557,
+    "mean_words": 93.63109475620975,
+    "hit_max_tokens": 0.011039558417663294,
+    "n": 2174
+  },
+  "gsm8k_val": {
+    "accuracy": 0.767379679144385,
+    "strict_accuracy": 0.001336898395721925,
+    "format_rate": 0.00267379679144385,
+    "mean_tokens": 170.23930481283423,
+    "mean_words": 110.95989304812834,
+    "hit_max_tokens": 0.009358288770053475,
+    "n": 748
+  }
+}
