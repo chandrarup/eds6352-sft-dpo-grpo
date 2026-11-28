@@ -63,9 +63,9 @@ def params(model, item, effort):
 
 
 # ----------------------------------------------------------------------------------- item sets
-def audit_items(kind):
+def audit_items(kind, audit_dir="audit"):
     page = json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>',
-                                (ROOT / "study" / "audit" / "audit_page.html").read_text(encoding="utf-8"),
+                                (ROOT / "study" / audit_dir / "audit_page.html").read_text(encoding="utf-8"),
                                 re.S).group(1).replace("<\\/", "</"))
     return [{"id": it["id"], "q": it["q"], "ref": it["ref"], "gold": it["gold"], "steps": it["steps"]}
             for it in page["items"] if it["kind"] == kind]

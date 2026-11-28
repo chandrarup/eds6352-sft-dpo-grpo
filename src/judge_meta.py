@@ -52,14 +52,15 @@ def main():
     p.add_argument("--model", default="muse-wonder-1.0", choices=list(PRICES))
     p.add_argument("--set", default="calib", choices=["calib", "audit", "full"])
     p.add_argument("--systems", nargs="*", default=["baseline"])
+    p.add_argument("--audit_dir", default="audit", help="study/<audit_dir>/audit_page.html; audit_b for Part B")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--limit", type=int, default=0, help="only the first N items (0 = all)")
     a = p.parse_args()
 
-    items = audit_items(a.set) if a.set in ("calib", "audit") else full_items(a.systems)
+    items = audit_items(a.set, a.audit_dir) if a.set in ("calib", "audit") else full_items(a.systems)
     if a.limit:
         items = items[: a.limit]
-    d = OUT / a.model / (a.set if a.set != "full" else f"full_{'_'.join(a.systems)}")
+    d = OUT / a.model / (a.set + a.audit_dir.removeprefix("audit") if a.set != "full" else f"full_{'_'.join(a.systems)}")
     d.mkdir(parents=True, exist_ok=True)
     out = d / "results.jsonl"
     done = {json.loads(l)["id"] for l in open(out, encoding="utf-8")} if out.exists() else set()

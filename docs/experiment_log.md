@@ -471,6 +471,28 @@ Checked that this is the model as downloaded: `models/Qwen2.5-1.5B/model.safeten
 **Files:** `study/audit_b/audit_page.html` (open locally), `study/audit_b/key.json` (lab machine only).
 
 ---
+## 25. LLM judge: Muse Ember chosen, audit sets graded, full run started (Nov 27, night)
+
+Decision (user): the judge is a Meta Muse model. Muse Ember (`muse-ember-1.0`) is used for both validation and the full run, because Muse Wonder would cost about 40 times more at scale. The prompt (`src/judge_prompt.md`) is unchanged from the frozen version tuned on the 40 calibration items.
+
+- **Ember against Wonder on the 40 calibration items:** same score on 35 of 40 (87.5%). All 5 differences are Ember one step stricter (2 to 1 three times, 1 to 0 twice).
+- **Audit sets graded by Ember:** Part A (400 items, $0.35) and Part B (300 items, $0.28). No failed or malformed replies.
+- **Part B audit sample, judge grades only (human grades still to come):**
+
+| System | Right answer: score 2 / 1 / 0 (of 50) | Wrong answer: score 2 / 1 / 0 (of 25) |
+|---|---|---|
+| Base | 48 / 2 / 0 | 1 / 3 / 21 |
+| SFT s1 | 47 / 3 / 0 | 0 / 3 / 22 |
+| DPO s1 | 49 / 1 / 0 | 1 / 4 / 20 |
+| GRPO s1 | 49 / 1 / 0 | 1 / 4 / 20 |
+
+  Right answers with flawed reasoning are rare for every system (1 to 3 of 50); with 50 items the systems cannot be told apart on this. Among wrong answers the most common first error is "wrong operation or setup" for all four systems (11 to 16 of 25), then "misread question".
+- **Full run started:** Ember on all 3,793 test questions for base and seed 1 of SFT, DPO, GRPO (15,172 answers), about $0.94 per 1,000 answers, so about $14 (the plan estimated $8).
+- The judge is not yet validated against human grades: that needs the settled Part A grades (139 of 400 graded so far) and the Part B grades.
+
+**Files:** `study/judge/muse-ember-1.0/{calib,audit,audit_b}/results.jsonl`; full runs in `study/judge/muse-ember-1.0/full_<system>/`. `src/judge_meta.py` now takes `--audit_dir audit_b`.
+
+---
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
