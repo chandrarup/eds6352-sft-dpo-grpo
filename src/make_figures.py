@@ -101,3 +101,42 @@ fig.subplots_adjust(top=0.86, bottom=0.12, left=0.09, right=0.98)
 fig.savefig(OUT / "part_b_lr.png")
 plt.close(fig)
 print("wrote", *(p.name for p in sorted(OUT.glob("part_b_*.png"))))
+
+# 3. follow-up: first-run and follow-up variants of SFT and DPO side by side (filled = first run, ring = follow-up)
+COLS = [("Base", "base", None, True), ("SFT\nreference\nsolutions", "b_sft", "SFT", True),
+        ("SFT\nown correct\nanswers", "b2_sft", "SFT", False), ("DPO\n2 pairs per\nquestion", "b_dpo", "DPO", True),
+        ("DPO\nall pairs +\nlikelihood", "b2_dpo", "DPO", False), ("GRPO", "b_grpo", "GRPO", True)]
+fig, axes = plt.subplots(1, 3, figsize=(13, 5.6), dpi=200, sharey=True)
+for ax, (ds, title) in zip(axes, SETS):
+    base = rate("b_base", ds)
+    ax.axhline(base, color=COLORS[names[0]], lw=1.5, ls="--", zorder=1)
+    for i, (label, prefix, method, filled) in enumerate(COLS):
+        vals = [base] if method is None else [rate(f"{prefix}_s{s}", ds) for s in (1, 2, 3)]
+        color = COLORS[names[0]] if method is None else COLORS[method]
+        m = mean(vals)
+        xs = [i] if len(vals) == 1 else [i - 0.18, i, i + 0.18]
+        ax.scatter(xs, vals, s=60, facecolor=color if filled else "white", edgecolor=color if not filled else "white",
+                   linewidth=2 if not filled else 1.5, zorder=3)
+        if len(vals) > 1:
+            ax.hlines(m, i - 0.34, i + 0.34, color=INK, lw=1.6, zorder=4)
+        ax.text(i, max(vals) + 1.3, f"{m:.1f}", ha="center", va="bottom", fontsize=10, color=INK,
+                fontweight="bold" if not filled or label == "GRPO" else "normal")
+    ax.set_title(title, fontsize=11, color=INK2, pad=8)
+    ax.set_xticks(range(len(COLS)), [c[0] for c in COLS], fontsize=7.5)
+    ax.set_xlim(-0.6, len(COLS) - 0.4)
+    ax.set_ylim(55, 93)
+    ax.yaxis.grid(True, color=GRID, zorder=0)
+    ax.set_axisbelow(True)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(length=0)
+axes[0].set_ylabel("Exact-match solve rate (%)")
+fig.suptitle("SFT helps once it learns from the model's own checked answers; DPO is unchanged; GRPO stays ahead",
+             x=0.05, ha="left", fontsize=13, fontweight="bold")
+fig.text(0.05, 0.885, "Qwen2.5-1.5B base, greedy decoding. Each dot is one seed, the black line and number are the mean of 3 seeds, "
+         "the dashed line is the untuned base model.\nFilled dots: first run. Rings: follow-up trained on the base model's "
+         "own sampled answers (8 per training question).", fontsize=9, color=INK2)
+fig.subplots_adjust(top=0.78, bottom=0.13, left=0.05, right=0.995, wspace=0.05)
+fig.savefig(OUT / "part_b_followup.png")
+plt.close(fig)
+print("wrote part_b_followup.png")

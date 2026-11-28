@@ -17,6 +17,7 @@ EVAL = ROOT / "study" / "eval"
 COMPACT = ROOT / "study" / "b_correct.json"
 SETS = ["gsm8k", "svamp", "asdiv"]
 SYSTEMS = ["b_base"] + [f"b_{m}_s{s}" for m in ("sft", "dpo", "grpo") for s in (1, 2, 3)] + [
+    f"b2_{m}_s{s}" for m in ("sft", "dpo") for s in (1, 2, 3)] + [
     "b_grpo_random", "b_grpo_pilot_lr1e-6", "b_grpo_pilot_lr3e-6"]
 
 compact = json.loads(COMPACT.read_text()) if COMPACT.exists() else {}
@@ -50,9 +51,21 @@ for ds in SETS:
         rate = 100 * sum(other.values()) / n
         stats[ds][name] = {"rate": rate, "lost": lost, "gained": gained, "p": p}
         print(f"  {name:22} {rate:5.1f}  lost {lost:4}  gained {gained:4}  p = {p:.2g}")
-    for m in ("sft", "dpo", "grpo"):
-        rates = [stats[ds][f"b_{m}_s{s}"]["rate"] for s in (1, 2, 3) if f"b_{m}_s{s}" in stats[ds]]
+    for m in ("b_sft", "b_dpo", "b_grpo", "b2_sft", "b2_dpo"):
+        rates = [stats[ds][f"{m}_s{s}"]["rate"] for s in (1, 2, 3) if f"{m}_s{s}" in stats[ds]]
         if len(rates) == 3:
             stats[ds][f"{m}_mean"] = {"mean": mean(rates), "sd": stdev(rates)}
             print(f"  {m:22} mean {mean(rates):.1f} ± {stdev(rates):.1f}")
+(ROOT / "study" / "b_stats.json").write_text(json.dumps(stats, indent=2))
+
+# follow-up models against the first-run model of the same method and seed
+print("\nfollow-up against first run (same seed)")
+for ds in SETS:
+    for m in ("sft", "dpo"):
+        for s in (1, 2, 3):
+            a, b = compact.get(f"b_{m}_s{s}", {}).get(ds), compact.get(f"b2_{m}_s{s}", {}).get(ds)
+            if a and b:
+                lost, gained, p = mcnemar(a, b)
+                stats[ds].setdefault("b2_vs_b", {})[f"{m}_s{s}"] = {"lost": lost, "gained": gained, "p": p}
+                print(f"  {ds:6} {m}_s{s}: lost {lost:4}  gained {gained:4}  p = {p:.2g}")
 (ROOT / "study" / "b_stats.json").write_text(json.dumps(stats, indent=2))

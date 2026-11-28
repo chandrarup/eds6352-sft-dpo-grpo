@@ -594,6 +594,39 @@ Seed 1, greedy validation, penalty off. Reference: base 76.7, first-run SFT 76.5
 **Files:** `study/b2_pilots.json`, `study/eval/b2_pilot/`.
 
 ---
+## 30. Follow-up result: three seeds on the test sets (Nov 28, 04:51 to 11:47)
+
+Greedy, penalty off. Mean ± standard deviation over seeds 1 to 3, seed values in brackets. `b2_sft`: SFT on the base model's own correct answers, 1e-5, 3 epochs. `b2_dpo`: DPO on all 32,218 pairs with the likelihood term, 1e-5, 1 epoch.
+
+| System | GSM8K test | SVAMP | ASDiv |
+|---|---|---|---|
+| Base, untuned | 63.4 | 74.7 | 79.2 |
+| SFT, reference solutions (first run) | 61.0 ± 0.5 | 66.0 ± 0.6 | 79.6 ± 0.3 |
+| SFT, own correct answers (follow-up) | 65.8 ± 0.7 (66.4, 66.0, 65.0) | 77.1 ± 1.1 (76.3, 78.3, 76.7) | 80.7 ± 0.4 (80.5, 80.4, 81.1) |
+| DPO, 2 pairs per question (first run) | 69.9 ± 2.7 | 71.8 ± 3.0 | 80.6 ± 1.1 |
+| DPO, all pairs + likelihood term (follow-up) | 68.5 ± 0.5 (69.1, 68.4, 68.1) | 72.1 ± 3.4 (70.3, 76.0, 70.0) | 81.6 ± 0.4 (81.4, 81.3, 82.1) |
+| GRPO | 77.8 ± 1.0 | 81.6 ± 1.7 | 88.0 ± 0.8 |
+
+**Exact McNemar tests, p for seeds 1 / 2 / 3:**
+
+| Comparison | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| Follow-up SFT against base | 0.0027 / 0.0091 / 0.11 (higher) | 0.44 / 0.043 / 0.33 (higher) | 0.030 / 0.048 / 0.0016 (higher) |
+| Follow-up SFT against first-run SFT, same seed | 0.0004 / 0.001 / 0.002 (higher) | 0.0001 / 0.00003 / 0.0005 (higher) | 0.21 / 0.43 / 0.17 |
+| Follow-up DPO against base | 0.00004 / 0.0003 / 0.0008 (higher) | 0.10 / 0.65 / 0.098 | 0.010 / 0.015 / 0.0007 (higher) |
+| Follow-up DPO against first-run DPO, same seed | 0.16 / 0.0008 (lower) / 0.23 | 0.78 / 0.78 / 0.78 | 0.013 (higher) / 0.82 / 0.37 |
+
+- **SFT now improves on the base model on all three test sets**, by 2.4, 2.4 and 1.5 points. Significant for two of three seeds on GSM8K, all three on ASDiv, one of three on SVAMP. Against the first SFT run it is significantly better on GSM8K and SVAMP for every seed; the SVAMP loss of the first run is gone.
+- **DPO is not improved by the follow-up.** The means are within one point of the first run on every set (68.5 against 69.9, 72.1 against 71.8, 81.6 against 80.6). What changes is the spread on GSM8K (0.5 against 2.7). The validation gain (81.6 against 80.2) did not carry to the test sets, which is expected given that validation is memorized (entry 23).
+- **DPO's SVAMP score still varies by seed** (70.0 to 76.0) and is not significantly different from base for any seed, in either run.
+- **GRPO remains well ahead of every SFT and DPO variant** on all three sets (GSM8K: 77.8 against 69.9 at best).
+- Given the same 8 base-model answers per question that GRPO's budget corresponds to, neither SFT nor DPO comes close to GRPO. The remaining difference between DPO and GRPO is therefore not the number of sampled answers; the candidates are that GRPO samples from the current model at every update (the DPO pairs all come from the untuned model) and that it uses a different objective. An iterated DPO (resample from the DPO model, train again) would test the first.
+
+**Report wording:** two SFT rows, labelled by what they train on; the follow-up SFT uses the correctness check and so is no longer supervised by reference solutions. For DPO, report the first run as the main result and the follow-up as a robustness check.
+**Figure:** `docs/figures/part_b_followup.png`. **Statistics:** `python -m src.stats_b` (now includes the `b2_*` models and the follow-up against first-run tests).
+**Files:** `study/eval/b2_{sft,dpo}_s{1,2,3}/summary.json`, checkpoints in `study/ckpt/b2_*`.
+
+---
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
