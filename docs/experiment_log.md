@@ -512,6 +512,39 @@ Same setup as entry 21 (8 answers per question, temperature 1.0). Mean over seed
 **Files:** `study/eval_sampled/<model>/summary.json`.
 
 ---
+## 27. LLM judge, full run on the Part B test sets (Nov 27, 21:15 to 22:45)
+
+Muse Ember graded every test answer of base and seed 1 of SFT, DPO and GRPO: 15,172 answers, none malformed, $13.11 (base $3.45, SFT $2.85, DPO $3.88, GRPO $2.93). Scores: 2 = reasoning fully valid, 1 = right approach with a local flaw, 0 = invalid. The judge is not yet validated against human grades, so treat these as provisional.
+
+**Share of all answers with fully valid reasoning (score 2):**
+
+| System | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| Base | 64.2 | 72.0 | 82.1 |
+| SFT s1 | 57.7 | 61.0 | 78.1 |
+| DPO s1 | 63.7 | 66.0 | 79.0 |
+| GRPO s1 | 75.7 | 76.3 | 88.0 |
+
+**Among answers with the right final number, share whose reasoning is flawed (score 1 or 0):**
+
+| System | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| Base | 3.7 (of 836) | 6.7 (of 224) | 3.3 (of 1,722) |
+| SFT s1 | 6.3 (of 808) | 6.6 (of 196) | 3.2 (of 1,725) |
+| DPO s1 | 6.8 (of 888) | 7.9 (of 214) | 4.7 (of 1,725) |
+| GRPO s1 | 3.3 (of 1,030) | 6.1 (of 244) | 2.7 (of 1,928) |
+
+- **GRPO's extra right answers come with valid reasoning.** Its share of valid-reasoning answers rises with its solve rate (GSM8K 64.2 to 75.7), and its rate of right answers with flawed reasoning is the lowest of the four on every set. It did not learn to reach the number by shortcuts.
+- **DPO's gain is less clean.** DPO seed 1 solves more GSM8K questions than base (67.3 against 63.4) but its share of valid-reasoning answers is no higher (63.7 against 64.2), because right answers with a flaw nearly double (6.8 against 3.7).
+- **SFT** has the lowest valid-reasoning share on every set, and on GSM8K its right answers are flawed about as often as DPO's (6.3).
+- For all four systems the most common first error in wrong answers is "wrong operation or setup", then "misread question"; arithmetic errors are a small share.
+- **ASDiv caveat:** the judge gives score 2 to 26.5% of the base model's wrong ASDiv answers (15.4% for GRPO, 16.5% for DPO, 6.5% for SFT), against 9% or less on GSM8K and SVAMP. That points to ASDiv gold answers or our answer reader marking some valid answers wrong (for example answers with units, ratios or several parts). It needs a manual look before ASDiv numbers are interpreted closely; it affects all systems, not the ranking.
+
+**Reproduce:** `python -m src.judge_summary_b`.
+**Files:** `study/judge/muse-ember-1.0/full_<system>/results.jsonl`.
+**Meta API spend:** about $13.8 in total for the judge (calibration, both audit sets and the full run).
+
+---
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
