@@ -24,6 +24,9 @@ parser.add_argument("--seed", type=int, default=1)
 parser.add_argument("--max_steps", type=int, default=-1)
 parser.add_argument("--limit", type=int, default=None, help="use only the first N pairs (dry runs)")
 parser.add_argument("--pairs", default=None)
+parser.add_argument("--sft_weight", type=float, default=0.0,
+                    help="weight of an added log-likelihood term on the chosen answer (0 = plain DPO); the DPO + NLL "
+                         "loss of Iterative Reasoning Preference Optimization, Pang et al. 2024, arXiv:2404.19733")
 parser.add_argument("--output", default=str(ROOT / "study" / "ckpt" / "dpo_s1"))
 args = parser.parse_args()
 
@@ -43,6 +46,8 @@ config = DPOConfig(
     max_steps=args.max_steps,
     learning_rate=args.lr,
     beta=args.beta,
+    loss_type=["sigmoid", "sft"] if args.sft_weight else ["sigmoid"],
+    loss_weights=[1.0, args.sft_weight] if args.sft_weight else None,
     lr_scheduler_type="cosine",
     warmup_steps=0.05,
     per_device_train_batch_size=4,   # 8 overflowed 96 GB into Windows shared memory
@@ -59,4 +64,5 @@ config = DPOConfig(
 )
 trainer = DPOTrainer(model=model_path, args=config, train_dataset=train)
 train_and_record(trainer, args.output, {"method": "dpo", "track": args.track, "model": model_path,
-                                        "seed": args.seed, "lr": args.lr, "beta": args.beta, "pairs": len(train)})
+                                        "seed": args.seed, "lr": args.lr, "beta": args.beta, "pairs": len(train),
+                                        "sft_weight": args.sft_weight, "pairs_file": pairs})

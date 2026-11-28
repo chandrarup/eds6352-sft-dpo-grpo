@@ -298,7 +298,7 @@ Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve
 
 ## 18. DPO learning-rate check, complete (Nov 27, 04:21 to 07:41)
 
-One epoch over 10,014 pairs (314 updates), beta 0.1, seed 1. Greedy validation, penalty off. Base model: 76.7.
+Two epochs over 10,014 pairs (314 updates at batch 64; corrected Nov 27, this entry first said one epoch), beta 0.1, seed 1. Greedy validation, penalty off. Base model: 76.7.
 
 | Learning rate | Final training loss (0.693 = no learning) | GSM8K validation | Mean tokens |
 |---|---|---|---|
@@ -319,7 +319,7 @@ One epoch over 10,014 pairs (314 updates), beta 0.1, seed 1. Greedy validation, 
 
 ## 19. Part B main result: all four systems, three seeds, three test sets (Nov 27, 02:29 to 11:38)
 
-Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve rate in percent; mean and standard deviation over seeds 1 to 3. Settings chosen on validation: SFT 5e-6 for 2 epochs; DPO 1e-5 for 1 epoch; GRPO 1e-5 for 1 epoch.
+Greedy, plain prompt, 1,024-token cap, repetition penalty off. Exact-match solve rate in percent; mean and standard deviation over seeds 1 to 3. Settings chosen on validation: SFT 5e-6 for 2 epochs; DPO 1e-5 for 2 epochs; GRPO 1e-5 for 1 epoch.
 
 | System | GSM8K test (1,319) | SVAMP (300) | ASDiv (2,174) | Mean answer tokens (GSM8K) |
 |---|---|---|---|---|
@@ -543,6 +543,31 @@ Muse Ember graded every test answer of base and seed 1 of SFT, DPO and GRPO: 15,
 **Reproduce:** `python -m src.judge_summary_b`.
 **Files:** `study/judge/muse-ember-1.0/full_<system>/results.jsonl`.
 **Meta API spend:** about $13.8 in total for the judge (calibration, both audit sets and the full run).
+
+---
+## 28. Follow-up started: SFT and DPO on the base model's own sampled answers (Nov 27, 23:20)
+
+Request (user): give DPO the same sampled answers GRPO works from, and try to improve SFT and DPO; check on validation first and only then run seeds. The first Part B results are kept unchanged; the new models are named `b2_*`.
+
+**Reading of "same pairs as GRPO":** GRPO's answers are generated during training and were not saved, so they cannot be reused literally. What is matched is the budget: GRPO sees 8 sampled answers for each of the 6,725 training questions in its one epoch; the 8 base-model answers per question sampled for DPO (`dpo_samples.jsonl`, 53,800 answers, 48.2% correct) are the same count. The first DPO run used only 2 pairs per question (10,014 pairs); the new pair set uses every distinct answer.
+
+**Data (`python -m src.build_selfgen_data`, no new sampling):**
+- `sft_correct.jsonl`: 25,924 distinct correct answers over 6,062 questions.
+- `dpo_pairs_all.jsonl`: 32,218 (correct, wrong) pairs over 5,718 questions, every distinct answer used at least once.
+- Read 6 random rows: answers end cleanly at the final answer, none is cut off (longest 2,807 characters); only 2.8% use the `#### n` line, the rest end with "The answer is n" or similar.
+
+**Variants, seed 1, scored on validation first:**
+
+| Name | Change | Updates | Support in the literature |
+|---|---|---|---|
+| `sft_rft` (1e-5 and 5e-6, 1 epoch) | SFT on the model's own correct answers instead of the GSM8K reference solutions | 406 | Rejection-sampling fine-tuning, Yuan et al. 2023 (arXiv:2308.01825): 35.9 to 49.3 on GSM8K for LLaMA-7B over plain SFT |
+| `dpo_nll` | First-run pairs and 2 epochs, plus a log-likelihood term on the chosen answer (weight 1.0) | 314 | Iterative Reasoning Preference Optimization, Pang et al. 2024 (arXiv:2404.19733): the added term was reported as crucial; plain DPO on first-round pairs was no better than SFT there |
+| `dpo_all` | All 32,218 pairs, 1 epoch | 504 | more distinct reasoning paths (same two papers) |
+| `dpo_all_nll` | Both | 504 | |
+
+**Gate:** seeds 2 and 3 and test-set scoring only run for a method if its best variant beats that method's first-run seed-1 validation score (SFT 76.5, DPO 80.2). Validation is the memorized split (entry 23), so it is used for selection only.
+**Caveat for the report:** SFT on self-generated correct answers uses the correctness check, so it is no longer "learning from reference solutions". Both SFT results must be shown, labelled by what they train on.
+**Code:** `src/run_study_b2.py`; `src/train_sft.py --data`, `src/train_dpo.py --sft_weight`.
 
 ---
 ## Open points for the report

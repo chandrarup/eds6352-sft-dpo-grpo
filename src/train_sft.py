@@ -24,21 +24,33 @@ parser.add_argument("--seed", type=int, default=1)
 parser.add_argument("--max_steps", type=int, default=-1)
 parser.add_argument("--limit", type=int, default=None, help="use only the first N questions (dry runs)")
 parser.add_argument("--save_epochs", action="store_true", help="save a checkpoint at every epoch (for the sweep)")
+parser.add_argument("--data", default=None, help="jsonl of prompt/completion rows to train on instead of the GSM8K "
+                    "reference solutions (base track), e.g. data/study_selfgen/sft_correct.jsonl")
 parser.add_argument("--output", default=str(ROOT / "study" / "ckpt" / "sft_s1"))
 args = parser.parse_args()
 
 plain = args.track == "base"
 model_path = args.model or (BASE_PT_MODEL if plain else BASE_MODEL)
 
-train = load_gsm8k("train")
+if args.data:
+    from datasets import load_dataset
+
+    if not plain:
+        raise SystemExit("--data is for the base track")
+    train = load_dataset("json", data_files=args.data, split="train")
+else:
+    train = load_gsm8k("train")
 if args.limit:
     train = train.select(range(args.limit))
-if plain:
+if args.data:
+    pass
+elif plain:
     fmt = lambda x: {"prompt": make_plain_prompt(x["question"]), "completion": clean_gsm8k_solution(x["answer"])}
 else:
     fmt = lambda x: {"prompt": make_prompt(x["question"]),
                      "completion": [{"role": "assistant", "content": clean_gsm8k_solution(x["answer"])}]}
-train = train.map(fmt, remove_columns=["question", "answer", "gold"])
+if not args.data:
+    train = train.map(fmt, remove_columns=["question", "answer", "gold"])
 
 config = SFTConfig(
     output_dir=args.output,
@@ -63,4 +75,5 @@ config = SFTConfig(
 )
 trainer = SFTTrainer(model=model_path, args=config, train_dataset=train)
 train_and_record(trainer, args.output, {"method": "sft", "track": args.track, "model": model_path,
-                                        "seed": args.seed, "lr": args.lr, "epochs": args.epochs})
+                                        "seed": args.seed, "lr": args.lr, "epochs": args.epochs,
+                                        "data": args.data or "gsm8k reference solutions", "rows": len(train)})

@@ -25,3 +25,5 @@ study/audit_test/key.json
 
 *.log
 study/audit_b/key.json
+study/eval/b2_*/*_predictions.jsonl
+study/eval/b2_pilot/*/*_predictions.jsonl
