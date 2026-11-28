@@ -1,0 +1,15 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b2_pilot\\dpo_all\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k_val": {
+    "accuracy": 0.7419786096256684,
+    "strict_accuracy": 0.013368983957219251,
+    "format_rate": 0.02406417112299465,
+    "mean_tokens": 256.74064171122996,
+    "mean_words": 166.55882352941177,
+    "hit_max_tokens": 0.10294117647058823,
+    "n": 748
+  }
+}

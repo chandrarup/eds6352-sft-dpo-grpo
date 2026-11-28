@@ -63,6 +63,14 @@ SFT = {  # tag -> training arguments (seed and output are added)
                         "--lr", "1e-5", "--epochs", "1"],
     "sft_rft_lr5e-06": ["-m", "src.train_sft", "--track", "base", "--data", str(SELF / "sft_correct.jsonl"),
                         "--lr", "5e-6", "--epochs", "1"],
+    # added after the first two left the model at the base score (76.6, 76.7): a stronger push
+    "sft_rft_lr2e-05": ["-m", "src.train_sft", "--track", "base", "--data", str(SELF / "sft_correct.jsonl"),
+                        "--lr", "2e-5", "--epochs", "1"],
+    "sft_rft_lr1e-05_ep3": ["-m", "src.train_sft", "--track", "base", "--data", str(SELF / "sft_correct.jsonl"),
+                            "--lr", "1e-5", "--epochs", "3"],
+    # 3 epochs helped (79.6 against 76.6 for 1 epoch), so one step further in strength
+    "sft_rft_lr2e-05_ep3": ["-m", "src.train_sft", "--track", "base", "--data", str(SELF / "sft_correct.jsonl"),
+                            "--lr", "2e-5", "--epochs", "3"],
 }
 DPO = {
     # the first-run DPO (b_dpo_s*) was 2 epochs over 10,014 pairs = 314 updates; dpo_nll keeps that so that the

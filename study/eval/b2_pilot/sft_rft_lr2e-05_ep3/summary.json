@@ -1,0 +1,15 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b2_pilot\\sft_rft_lr2e-05_ep3\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k_val": {
+    "accuracy": 0.7941176470588235,
+    "strict_accuracy": 0.00267379679144385,
+    "format_rate": 0.00267379679144385,
+    "mean_tokens": 187.77540106951872,
+    "mean_words": 124.7620320855615,
+    "hit_max_tokens": 0.00267379679144385,
+    "n": 748
+  }
+}

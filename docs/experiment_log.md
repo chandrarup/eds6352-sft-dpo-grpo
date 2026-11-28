@@ -570,6 +570,30 @@ Request (user): give DPO the same sampled answers GRPO works from, and try to im
 **Code:** `src/run_study_b2.py`; `src/train_sft.py --data`, `src/train_dpo.py --sft_weight`.
 
 ---
+## 29. Follow-up pilots on validation (Nov 27, 23:26 to Nov 28, 04:51)
+
+Seed 1, greedy validation, penalty off. Reference: base 76.7, first-run SFT 76.5, first-run DPO 80.2, GRPO 88.0.
+
+| Variant | Updates | Validation | Mean tokens | Note |
+|---|---|---|---|---|
+| SFT on own correct answers, 5e-6, 1 epoch | 406 | 76.7 | 185 | |
+| SFT on own correct answers, 1e-5, 1 epoch | 406 | 76.6 | 189 | |
+| SFT on own correct answers, 2e-5, 1 epoch | 406 | 77.3 | | added after the first two were flat |
+| SFT on own correct answers, 1e-5, 3 epochs | 1,216 | **79.6** | | added; chosen |
+| SFT on own correct answers, 2e-5, 3 epochs | 1,216 | 79.4 | | added; no further gain |
+| DPO + likelihood term, first-run pairs, 2 epochs | 314 | 79.3 | 178 | |
+| DPO, all 32,218 pairs, 1 epoch | 504 | 74.2 | 257 | 10.3% of answers reach the 1,024-token cap |
+| DPO + likelihood term, all pairs, 1 epoch | 504 | **81.6** | 179 | chosen; 0.9% reach the cap |
+
+- **SFT:** on the model's own correct answers, more training helps (76.6 at 1 epoch, 79.6 at 3), the opposite of SFT on reference solutions, where more training lowered the score (entry 17). It levels off at 3 epochs.
+- **DPO, all pairs, plain loss:** worse than the base model. The training loss ended lower than in the first run (0.26 against 0.29) while answers grew longer and one in ten never finished, the same over-push seen at learning rate 2e-5 (entry 18). So DPO's distance from GRPO is not due to seeing fewer of the sampled answers.
+- **DPO, all pairs, with the likelihood term:** 81.6, the best DPO result so far, with answers back to normal length. The term alone on the small pair set did not help (79.3); it matters when the preference signal is strong enough to distort the answers. This matches Pang et al. 2024, who report the term as necessary.
+- The extra SFT variants were added after seeing the first pilots; all choices were made on validation only.
+
+**Decision:** both methods pass the gate. Three seeds each of `b2_sft` (own correct answers, 1e-5, 3 epochs) and `b2_dpo` (all pairs + likelihood term, 1e-5, 1 epoch), then test-set scoring.
+**Files:** `study/b2_pilots.json`, `study/eval/b2_pilot/`.
+
+---
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
