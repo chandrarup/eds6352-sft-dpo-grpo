@@ -88,7 +88,7 @@ def full_items(systems, datasets=("gsm8k", "svamp", "asdiv")):
 
 def get_items(args):
     if args.set in ("calib", "audit"):
-        return audit_items(args.set)
+        return audit_items(args.set, args.audit_dir)
     return full_items(args.systems)
 
 
@@ -114,7 +114,8 @@ def usage_dict(u):
 
 
 def run_dir(args):
-    d = OUT / args.model / (args.set if args.set != "full" else f"full_{'_'.join(args.systems)}")
+    d = OUT / args.model / (args.set + args.audit_dir.removeprefix("audit") if args.set != "full"
+                            else f"full_{'_'.join(args.systems)}")
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -195,6 +196,7 @@ if __name__ == "__main__":
     p.add_argument("--model", default="claude-haiku-5-5", choices=list(PRICES))
     p.add_argument("--set", default="calib", choices=["calib", "audit", "full"])
     p.add_argument("--systems", nargs="*", default=["baseline"])
+    p.add_argument("--audit_dir", default="audit", help="study/<audit_dir>/audit_page.html; audit_b for Part B")
     p.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
     p.add_argument("--n", type=int, default=20)
     a = p.parse_args()

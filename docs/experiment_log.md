@@ -627,6 +627,52 @@ Greedy, penalty off. Mean ± standard deviation over seeds 1 to 3, seed values i
 **Files:** `study/eval/b2_{sft,dpo}_s{1,2,3}/summary.json`, checkpoints in `study/ckpt/b2_*`.
 
 ---
+## 31. Reporting judge changed to Claude Haiku 5.5 (Nov 28, 12:00 to 12:36)
+
+Decision (user): every LLM-judge number shown in the report or slides comes from a Claude model. Judge: `claude-haiku-5-5` (as in the proposal), same frozen prompt and 0/1/2 rubric, effort "medium", Message Batches API. The Muse Ember grades (entries 25 and 27) are kept only as a second, independent judge for an agreement check; **the tables below replace the ones in entries 25 and 27 for reporting.**
+
+Graded: 40 calibration items, 400 Part A audit items, 300 Part B audit items, and all 15,172 test answers of base and seed 1 of SFT, DPO, GRPO. 15,912 answers, none failed or malformed. Cost by the script's price table: $2.82 (not checked against the account's billing page). An outdated `ANTHROPIC_WORKSPACE_ID` in the machine's environment had to be unset for the calls to work.
+
+**Share of all answers with fully valid reasoning (score 2), Claude Haiku 5.5:**
+
+| System | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| Base | 64.5 | 72.0 | 81.6 |
+| SFT s1 (reference solutions) | 57.5 | 60.7 | 76.6 |
+| DPO s1 | 63.9 | 66.0 | 78.8 |
+| GRPO s1 | 75.5 | 75.0 | 87.2 |
+
+**Among answers with the right final number, share with flawed reasoning (score 1 or 0):**
+
+| System | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| Base | 3.5 (of 836) | 6.7 (of 224) | 3.6 (of 1,722) |
+| SFT s1 | 6.9 (of 808) | 7.1 (of 196) | 4.9 (of 1,725) |
+| DPO s1 | 6.3 (of 888) | 8.9 (of 214) | 4.8 (of 1,725) |
+| GRPO s1 | 3.5 (of 1,030) | 7.8 (of 244) | 3.6 (of 1,928) |
+
+**Part B audit sample (300 items), Claude grades, score 2 / 1 / 0:** right answers (of 50): base 47/3/0, SFT 48/2/0, DPO 48/2/0, GRPO 48/2/0. Wrong answers (of 25): base 1/2/22, SFT 1/3/21, DPO 1/3/21, GRPO 1/3/21.
+
+- The conclusions of entry 27 hold under the Claude judge: GRPO has the most valid-reasoning answers on every set and its right answers are flawed no more often than the base model's on GSM8K and ASDiv; DPO seed 1 solves more GSM8K questions than base but has no more valid-reasoning answers (63.9 against 64.5); SFT on reference solutions is lowest on every set.
+- One difference from Ember: on SVAMP, Claude rates GRPO's right answers as flawed slightly more often than the base model's (7.8 against 6.7, 19 against 15 answers); with 244 and 224 answers this is not a reliable difference.
+- First error in wrong answers: "wrong operation or setup" first, "misread question" second, for all systems.
+- ASDiv caveat unchanged: Claude also gives score 2 to 25.0% of the base model's wrong ASDiv answers (15.0% GRPO, 16.0% DPO, 5.3% SFT). Two independent judges agreeing on this strengthens the suspicion that some ASDiv answers are marked wrong when they are right.
+
+**Agreement between the two judges on the same answers (`python -m src.judge_agreement`):**
+
+| Set | n | Same score | Cohen's kappa | Quadratic-weighted kappa |
+|---|---|---|---|---|
+| Calibration | 40 | 87.5% | 0.78 | 0.93 |
+| Part A audit | 400 | 96.8% | 0.92 | 0.96 |
+| Part B audit | 300 | 97.3% | 0.95 | 0.98 |
+| Full test sets, 4 systems | 15,172 | 96.1% | 0.90 | 0.96 |
+
+Only 33 of 15,172 answers get opposite scores (0 against 2). Agreement between two LLM judges is not validation against people: that still needs the human grades.
+**Not yet judged:** the follow-up models (`b2_sft`, `b2_dpo`).
+**Reproduce:** `python -m src.judge_summary_b claude-haiku-5-5` (or `muse-ember-1.0`).
+**Files:** `study/judge/claude-haiku-5-5/{calib,audit,audit_b,full_<system>}/results.jsonl`.
+
+---
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
