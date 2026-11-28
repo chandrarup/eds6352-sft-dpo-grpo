@@ -493,6 +493,25 @@ Decision (user): the judge is a Meta Muse model. Muse Ember (`muse-ember-1.0`) i
 **Files:** `study/judge/muse-ember-1.0/{calib,audit,audit_b}/results.jsonl`; full runs in `study/judge/muse-ember-1.0/full_<system>/`. `src/judge_meta.py` now takes `--audit_dir audit_b`.
 
 ---
+## 26. Sampled decoding, all three seeds (Nov 27, 17:30 to 22:28, lab GPU)
+
+Same setup as entry 21 (8 answers per question, temperature 1.0). Mean over seeds 1 to 3, with the three seed values in brackets. Base is a single model.
+
+| System | GSM8K sampled | GSM8K vote | GSM8K any | SVAMP sampled | SVAMP vote | SVAMP any |
+|---|---|---|---|---|---|---|
+| Base | 37.2 | 62.5 | 81.5 | 53.6 | 76.3 | 90.7 |
+| SFT | 35.6 (35.5, 35.6, 35.7) | 59.1 (58.7, 58.8, 59.9) | 78.2 | 51.2 (51.3, 52.5, 49.8) | 72.9 (74.3, 73.7, 70.7) | 88.9 |
+| DPO | 60.0 (57.4, 63.1, 59.6) | 76.6 (75.3, 78.2, 76.3) | 90.4 | 66.6 (62.3, 70.6, 67.0) | 80.3 (76.7, 83.0, 81.3) | 92.8 |
+| GRPO | 74.6 (74.1, 74.5, 75.2) | 82.8 (82.3, 82.4, 83.7) | 92.4 | 81.3 (81.5, 82.5, 79.8) | 87.5 (87.0, 87.3, 88.3) | 94.8 |
+
+- The seed-1 picture in entry 21 holds for all seeds: SFT ≈ base < DPO < GRPO under every decoding rule, on both sets.
+- Reliability of a single sampled answer on GSM8K: base 37.2, SFT 35.6, DPO 60.0, GRPO 74.6.
+- Under majority voting DPO is above the base model on SVAMP for every seed (76.7, 83.0, 81.3 against 76.3), although under greedy decoding it averaged 2.9 points below. DPO's greedy answers are its weak point, not what it has learned.
+- Voting adds 6.7 points to DPO on GSM8K (69.9 greedy to 76.6) and 5.0 to GRPO (77.8 to 82.8); it does not help the base model or SFT.
+
+**Files:** `study/eval_sampled/<model>/summary.json`.
+
+---
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

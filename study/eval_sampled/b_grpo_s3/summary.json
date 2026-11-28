@@ -1,0 +1,20 @@
+{
+  "model": "study\\ckpt\\b_grpo_s3\\final",
+  "template": "plain",
+  "k": 8,
+  "temperature": 1.0,
+  "max_new_tokens": 1024,
+  "seed": 0,
+  "gsm8k": {
+    "sampled": 0.751800606520091,
+    "vote": 0.8369977255496588,
+    "any": 0.9272175890826384,
+    "n": 1319
+  },
+  "svamp": {
+    "sampled": 0.7983333333333333,
+    "vote": 0.8833333333333333,
+    "any": 0.9566666666666667,
+    "n": 300
+  }
+}
