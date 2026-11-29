@@ -731,9 +731,9 @@ Reading:
 ---
 ## 34. Presentation deck; judge against humans as precision, recall and F1 (Nov 29)
 
-**Deck:** 11 slides, target 12.5 minutes, at https://claude.ai/artifact/Hh6fYdi3yCTusbZv2ixh1M (private until shared; downloads as PowerPoint or PDF). Title is the proposal title. Speaker notes carry the script, the owner of each slide and a time budget (Chandra 1-3, 8, 9, 11; Sai 4-6; Ashrith 7, 10).
+**Deck:** 11 slides, target 12.5 minutes, at https://claude.ai/artifact/Hh6fYdi3yCTusbZv2ixh1M (private until shared; downloads as PowerPoint or PDF). Title is the proposal title. Speaker notes carry the script, the owner of each slide and a time budget (Ashrith 1, 2, 7, 10; Chandra 3, 8, 9; Sai 4-6, 11; about 3.5 to 4 minutes each).
 
-**Judge against the human consensus as per-class metrics** (the professor asks for precision, recall and F1, not overall agreement). Built from the 140 Part A consensus items and the 10 differences listed in entry 32; rows are the human grade, columns the Claude Haiku grade:
+**Judge against the human consensus as per-class metrics** (the professor asks for precision, recall and F1, not overall agreement). Computed on Nov 29 from the grading page's database (grades and adjudications) joined to `study/judge/claude-haiku-5-5/audit/results.jsonl`, 140 Part A consensus items; rows are the human grade, columns the Claude Haiku grade:
 
 | Human consensus | Judge 0 | Judge 1 | Judge 2 | n |
 |---|---|---|---|---|
@@ -746,10 +746,9 @@ Reading:
 | Invalid | 71.4 | 93.8 | 81.1 |
 | Partly correct | 72.7 | 53.3 | 61.5 |
 | Fully valid | 99.1 | 98.2 | 98.6 |
-| Macro average | 81.1 | 81.8 | 80.4 |
+| Macro average | 81.1 | 81.7 | 80.4 |
 
 - The judge is reliable on the class the results use (fully valid) and weakest on the middle class, where it is stricter than the graders.
-- This table was derived from the counts written in entry 32, not re-read from the grading database; re-check it against the database before the report.
 - Still Part A answers only. The Part B grades (200 each) are not entered, so the deck does not claim the judge was validated on Part B.
 
 **Not on the slides:** the arithmetic checker (results exist only for Part A under the old decoding, `study/report/results.json`), the Muse Ember judge, validation scores, sampled-decoding tables other than one DPO figure.
