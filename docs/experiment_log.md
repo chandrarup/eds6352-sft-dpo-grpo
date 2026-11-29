@@ -673,6 +673,35 @@ Only 33 of 15,172 answers get opposite scores (0 against 2). Agreement between t
 **Files:** `study/judge/claude-haiku-5-5/{calib,audit,audit_b,full_<system>}/results.jsonl`.
 
 ---
+## 32. Human validation: status, first judge-against-human figures, Part B grading page (Nov 28)
+
+**Part A audit (400 items, instruct-model answers), read from the grading page's database on Nov 28:**
+
+| Grader | First grades done | Assigned | Left |
+|---|---|---|---|
+| Sai | 101 | 267 | 166 |
+| Ashrith | 124 | 267 | 143 |
+| Chandra | 116 | 266 | 150 |
+
+- 140 of 400 items have both grades. The two graders gave the same score on 133 (95.0%, Cohen's kappa 0.87). All 7 disagreements have been settled by the third grader. Consensus scores: 109 items at 2, 15 at 1, 16 at 0.
+- **Judge against the human consensus on those 140 items:**
+
+| Judge | Same score as the human consensus | Cohen's kappa |
+|---|---|---|
+| Claude Haiku 5.5 (reporting judge) | 92.9% (130 of 140) | 0.81 |
+| Muse Ember | 92.9% (130 of 140) | 0.81 |
+| For comparison: human against human | 95.0% | 0.87 |
+
+  Claude's 10 differences: 6 items the humans scored 1 and Claude scored 0, 2 scored 2 by humans and 1 by Claude, 1 scored 0 against 1, 1 scored 1 against 2. So the judge is slightly stricter than the graders on the middle score, and never disagrees by two steps.
+- These 140 items are answers from the Part A (instruct) models. The judge has not yet been checked against people on Part B answers.
+
+**Part B audit (300 items):** grading page published as "Team 11 Reasoning Audit B" at https://claude.ai/artifact/DvrQgx9ph4fXFn7FqxmXM5 (private until shared with the two teammates from the Share menu). Same sample as entry 24 (key file unchanged). Each grader has 200 first grades; the third grader settles disagreements (about 5% so far in Part A, so roughly 15 items in total). No grades entered yet.
+
+**What is still needed from people:**
+1. Part B: 200 first grades each, then settle disagreements. This is the required part: it validates the judge on the models the report is about and gives the human rate of right answers with flawed reasoning (50 right answers per system).
+2. Part A: 166 / 143 / 150 first grades left. The plan allowed freezing Part A at the graded items; 140 consensus items already give a judge-against-human figure.
+
+---
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

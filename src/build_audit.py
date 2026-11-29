@@ -10,7 +10,7 @@ The system behind each item is written only to study/audit/key.json, never into 
 python -m src.build_audit
 Part B (50 correct + 25 incorrect per system, 300 items, no extras):
 python -m src.build_audit --systems b_base b_sft_s1 b_dpo_s1 b_grpo_s1 --correct 17,17,16 --wrong 9,8,8 \
-    --audit_only --out study/audit_b --seed 2027
+    --audit_only --out study/audit_b --seed 2027 --title "Team 11 Reasoning Audit B"
 """
 import argparse
 import json
@@ -33,6 +33,7 @@ p.add_argument("--out", default=str(ROOT / "study" / "audit"))
 p.add_argument("--seed", type=int, default=2026)
 p.add_argument("--correct", default=None, help="correct items per system for gsm8k,svamp,asdiv, e.g. 17,17,16")
 p.add_argument("--wrong", default=None, help="incorrect items per system for gsm8k,svamp,asdiv")
+p.add_argument("--title", default=None, help="page title, to tell the Part A and Part B pages apart")
 p.add_argument("--audit_only", action="store_true", help="no judge-calibration or arithmetic-check items")
 args = p.parse_args()
 
@@ -111,5 +112,7 @@ out.mkdir(parents=True, exist_ok=True)
                                                      if it["kind"] == "calc"}, indent=1))
 data = json.dumps({"graders": GRADERS, "items": page_items}, ensure_ascii=False).replace("</", "<\\/")
 html = (ROOT / "src" / "audit_page" / "template.html").read_text(encoding="utf-8").replace("/*__DATA__*/", data)
+if args.title:
+    html = html.replace("Team 11 Reasoning Audit", args.title)
 (out / "audit_page.html").write_text(html, encoding="utf-8")
 print(counters, f"page {len(html) / 1e6:.2f} MB ->", out / "audit_page.html")
