@@ -702,6 +702,32 @@ Only 33 of 15,172 answers get opposite scores (0 against 2). Agreement between t
 2. Part A: 166 / 143 / 150 first grades left. The plan allowed freezing Part A at the graded items; 140 consensus items already give a judge-against-human figure.
 
 ---
+## 33. Claude Haiku judge on the follow-up models (Nov 28)
+
+The two follow-up models (seed 1 each) were scored by the reporting judge, Claude Haiku 5.5, on all 3,793 test answers each
+(batches msgbatch_01NfoZ1ummKezDmZvRTAWBAC and msgbatch_017rm6xs92VTM6NZmm38koVH; 0 malformed; about $0.74 each by the script's price table).
+`src/judge_summary_b.py` now includes them.
+
+Share of answers with fully valid reasoning (score 2), seed 1, GSM8K test / SVAMP / ASDiv:
+
+| System | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| Base | 64.5 | 72.0 | 81.6 |
+| SFT, reference solutions | 57.5 | 60.7 | 76.6 |
+| SFT, own correct answers (follow-up) | 67.3 | 73.3 | 82.0 |
+| DPO, first run | 63.9 | 66.0 | 78.8 |
+| DPO, all pairs + NLL (follow-up) | 66.3 | 66.7 | 81.3 |
+| GRPO | 75.5 | 75.0 | 87.2 |
+
+Right answer with flawed reasoning (score 0 or 1 among exact-match-correct answers), same order of test sets:
+follow-up SFT 4.6 / 8.3 / 4.8; follow-up DPO 5.8 / 7.1 / 5.2 (base 3.5 / 6.7 / 3.6; GRPO 3.5 / 7.8 / 3.6).
+
+Reading:
+- Follow-up SFT is the only SFT variant whose reasoning quality is at or above base on all three sets (+2.8 / +1.3 / +0.4 points), and it is about 10 points above SFT on reference solutions on GSM8K and 12.6 on SVAMP. This agrees with the exact-match result (entry 30).
+- Follow-up DPO is above first-run DPO on all three (+2.4 / +0.7 / +2.5) but still below base on SVAMP (66.7 vs 72.0).
+- GRPO remains the best on every set by 8 points or more on GSM8K.
+- These are single-seed judge numbers; no significance test was run on judge scores.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

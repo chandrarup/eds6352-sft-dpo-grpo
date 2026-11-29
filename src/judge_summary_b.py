@@ -13,8 +13,10 @@ MODEL = sys.argv[1] if len(sys.argv) > 1 else "claude-haiku-5-5"
 print("judge:", MODEL)
 corr = json.load(open(R / "b_correct.json"))
 tot = 0
-for sysname in ("b_base", "b_sft_s1", "b_dpo_s1", "b_grpo_s1"):
+for sysname in ("b_base", "b_sft_s1", "b_dpo_s1", "b_grpo_s1", "b2_sft_s1", "b2_dpo_s1"):
     f = R / "judge" / MODEL / f"full_{sysname}" / "results.jsonl"
+    if not f.exists():
+        continue
     rows = {}
     for l in open(f, encoding="utf-8"):
         r = json.loads(l); rows[r["id"]] = r
