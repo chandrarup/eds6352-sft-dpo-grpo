@@ -753,6 +753,34 @@ Reading:
 
 **Not on the slides:** the arithmetic checker (results exist only for Part A under the old decoding, `study/report/results.json`), the Muse Ember judge, validation scores, sampled-decoding tables other than one DPO figure.
 
+---
+## 35. Part B human grading complete; three problems it exposed (Nov 30)
+
+Read from the Part B grading page's database on Nov 30: 600 first grades (300 items x 2 graders), 5 adjudications.
+
+**Agreement.** Two graders gave the same score on 264 of 300 items (88.0%, Cohen's kappa 0.77; Part A was 95.0%, 0.87). 36 disagreements: 20 are 0 against 1, 14 are 1 against 2, 2 are 0 against 2. Only 5 are settled; **31 are still open** (A015, A018, A021, A024, A026, A033, A044, A047, A050, A055, A057, A062, A065, A074, A089, A104, A107, A113, A122, A130, A143, A159, A171, A176, A185, A203, A224, A270, A285, A297, A300).
+
+**Judge (Claude Haiku 5.5) against the human consensus, 269 resolved items** (rows human, columns judge 0/1/2): [48, 0, 2], [19, 10, 5], [0, 10, 175]. Same score 86.6%, kappa 0.72, macro F1 71.5. Per class precision / recall / F1: invalid 71.6 / 96.0 / 82.1; partly correct 50.0 / 29.4 / 37.0; fully valid 96.2 / 94.6 / 95.4. As in Part A the judge is reliable on "fully valid" and stricter than people on the middle class.
+
+**Right answers with flawed reasoning, human consensus (of 50 per system, resolved items only):** base 1 of 42 (8 open), SFT 0 of 50, DPO 4 of 46 (4 open), GRPO 0 of 50.
+
+**Problem 1: a leftover prompt line at the end of base and DPO answers.** Many answers end, after the solution, with the sentence "You are an AI assistant that helps people find information. ..." (text the base model memorised in pretraining). Share of test answers containing it (GSM8K / SVAMP / ASDiv): base 14.0 / 20.3 / 21.3; DPO s1 23.2 / 31.3 / 26.4 (s3 reaches 39.6 on ASDiv); SFT and GRPO 0.0. It contains no number, so it does not change the exact-match score, and the judge does not penalise it (DPO right answers rated flawed: 4.8% with the line, 6.8% without). The human graders did penalise it, inconsistently (some scored 1 "other: irrelevant statement", some 2 with a note), which explains much of the lower agreement and most of the base and DPO "flawed" right answers above. A grading rule is needed before the 31 open items are settled.
+
+**Problem 2: the answer reader takes the last number, which is sometimes not the answer.** Example (A127, DPO, ASDiv): the answer ends "The car dealer sold a total of 57 cars in 3 days", gold 57, read as 3, marked wrong. Count of wrong-marked answers whose final line contains the gold number (an upper bound on such misses, not verified one by one), and the solve rate if all were counted right:
+
+| System (seed 1) | GSM8K | SVAMP | ASDiv |
+|---|---|---|---|
+| Base | 47 (63.4 to 66.9) | 10 (74.7 to 78.0) | 100 (79.2 to 83.8) |
+| SFT | 2 (61.3 to 61.4) | 0 | 4 (79.3 to 79.5) |
+| DPO | 25 (67.3 to 69.2) | 3 (71.3 to 72.3) | 78 (79.3 to 82.9) |
+| GRPO | 0 (78.1) | 2 (81.3 to 82.0) | 8 (88.7 to 89.1) |
+
+So the base and DPO scores are understated by up to about 2 to 5 points and the GRPO and SFT scores are not, because SFT ends with `#### n` and GRPO was rewarded through this same reader and learned to end on the answer. On this bound the GRPO gain over base would be about 11 / 4 / 5 points instead of 14.4 / 6.9 / 8.8. The order of the methods does not change. The judge's valid-reasoning shares, which do not depend on the reader, give gains of 11.0 / 3.0 / 5.6, consistent with the bound. This also explains the ASDiv caveat in entries 27 and 31. Not yet decided: whether to re-score everything with a corrected reader and report both.
+
+**Problem 3: faulty test questions.** Graders flagged about 13 of the 100 sampled wrong answers as a wrong gold answer or an unanswerable question, nearly all in SVAMP and ASDiv (for example ASDiv-1908: gold 34 where the question asks for the 64 minutes saved; ASDiv-1483: "how long are the pieces", two answers, gold lists one; SVAMP-113: picks 172 potatoes from 77). These hit every system and are noise in the wrong-answer sample.
+
+**Decisions needed (team lead):** the grading rule for the leftover line; settling the 31 open items; whether to re-score with a corrected reader.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
