@@ -29,6 +29,8 @@ parser.add_argument("--batch_size", type=int, default=None,
                     help="default: 512 instruct, 256 base (512 x 1,024 tokens runs out of GPU memory)")
 parser.add_argument("--limit", type=int, default=None)
 parser.add_argument("--out_dir", default=None)
+parser.add_argument("--model", default=None, help="sample from this checkpoint instead of the starting model "
+                                                  "(second-round pairs for the re-sampling experiment)")
 args = parser.parse_args()
 
 plain = args.track == "base"
@@ -42,7 +44,7 @@ out.mkdir(parents=True, exist_ok=True)
 train = load_gsm8k("train")
 rows = [{"question": r["question"], "gold": r["gold"]} for r in train][: args.limit]
 
-model, tok = load_model(BASE_PT_MODEL if plain else BASE_MODEL)
+model, tok = load_model(args.model or (BASE_PT_MODEL if plain else BASE_MODEL))
 prompt = make_plain_prompt if plain else make_prompt
 samples = generate(model, tok, [prompt(r["question"]) for r in rows], n=args.k, temperature=temperature,
                    max_new_tokens=max_new_tokens, batch_size=args.batch_size or (256 if plain else 512),

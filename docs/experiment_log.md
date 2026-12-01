@@ -869,6 +869,22 @@ Mean over seeds, GSM8K test / SVAMP / ASDiv:
 
 **Proposal items still open for the base-model study:** hand-marked coverage sample for the checker; the judge on seeds 2 and 3 (seed 1 only so far); weighted kappa and 95% confidence intervals for the 300-item audit; the audit has 50 right + 25 wrong answers per system (300), not the 75 + 25 (400) in the proposal; format compliance; GRPO all-correct and all-wrong group counts and the DPO pair yield need to be pulled into the report.
 
+## 41. Proposal items completed for the base-model study; two jobs started (Nov 30, night)
+
+**Decisions (user):** the talk is divided as in the proposal (Sai: SFT and the arithmetic checker; Ashrith: DPO and the blind grading with agreement; Chandra: GRPO and the LLM judge). Run the judge on seeds 2 and 3 (about $4.50 approved). Complete every item the proposal promised.
+
+**Weighted kappa and confidence intervals (300-item audit).** Two graders: linear-weighted kappa 0.84, quadratic 0.89 (unweighted 0.77). Judge against consensus: linear 0.79, quadratic 0.86 as graded; 0.80 and 0.87 with the four leftover-line answers counted as 2 (entry 39). The proposal's target was weighted kappa of at least 0.6. Right answers with flawed reasoning, with Wilson 95% intervals: base 1 of 50 (0.4 to 10.5%); SFT 0 of 50 (0.0 to 7.1%); GRPO 0 of 50 (0.0 to 7.1%); DPO 4 of 50 as graded (3.2 to 18.8%), 0 of 50 under the leftover-line rule.
+
+**Format compliance** (share of answers that end with the requested `#### <number>` line; GSM8K test / SVAMP / ASDiv): base 0.2 / 0.0 / 0.3; SFT 98.9 to 100.0 for every seed; DPO seed 1: 3.0 / 6.0 / 9.4, seed 2: 0.5 / 5.7 / 3.0, seed 3: 1.1 / 6.3 / 6.0; GRPO seed 1: 67.6 / 74.0 / 71.2, seeds 2 and 3: 0.0 on every set. Only SFT learns the format, because only SFT sees it in its targets. The GRPO reward does not ask for the format, and the seeds settled on different endings with the same solve rate. Answers that hit the 1,024-token cap: 2.0% or less for every system.
+
+**DPO pair yield** (already in entry 14, repeated for the checklist): 5,718 of 6,725 training questions (85.0%) gave both a right and a wrong answer; 344 all right, 663 all wrong; 10,014 pairs.
+
+**Started:**
+- Judge (Claude Haiku 5.5, same frozen prompt) on all test answers of seeds 2 and 3 of SFT, DPO and GRPO: six batches of 3,793 (msgbatch_01Kzocsj91W1i68hj5NX6pPf, 01W95p16FtCXswYREu4KHahS, 01BgXtw2N27bbkNiYVbA7ruX, 015PpL8nuuLSvxCD9NT31doQ, 01NDA1vZLcW8nsAuhxKnnKFF, 01AEYUTK3dKNgxjMt4bsQHPr). The key stored in the machine environment was invalid; the key supplied in chat was used in memory only.
+- DPO re-sampling experiment on the lab GPU (`src/run_study_b3.py`): both arms start from the trained DPO model (seed 1) and train one more round with the same settings; `b3_dpo_fresh` uses pairs re-sampled from that model, `b3_dpo_stale` reuses the original pairs (control for more training). This tests the hypothesis that DPO falls short because its pairs are never refreshed.
+
+**Still open from the proposal:** checker coverage against calculations marked by hand (needs a person); GRPO all-right and all-wrong group counts from the training logs; the audit is 50 + 25 per system, not 75 + 25.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
