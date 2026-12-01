@@ -1000,6 +1000,19 @@ All numbers: exact-match solve rate (%), corrected reader (`extract_answer_v2`),
 - Pair statistics (`data/study_dpo_sft`): sample solve rate 60.5%; 5,309 of 6,725 questions mixed, 988 all right, 428 all wrong; 9,005 pairs.
 - Two arms, seed 1, lr 1e-5, 2 epochs, beta 0.1: `b4_sftdpo` (plain DPO) and `b4_sftdpo_nll` (plus likelihood term, Pang et al. 2024). Selection between them on validation only. Training on the lab GPU started 12:34.
 
+## 48. New deck built from the agreed story (Dec 1, 2026)
+
+Flow decided by the user: title slide with handwriting strip (base model wrong, tuned model right) -> same question answered by all four models (click steps) -> data and metric -> SFT (how, result) -> DPO (how, result, time, how to improve) -> GRPO (why, how) -> all three compared -> cost and time -> coin-flip control -> arithmetic script -> LLM judge -> hand grading -> extra experiments -> conclusion and how to improve -> thank you -> backup (per-test-set table; instruct study, hidden).
+Speakers follow the proposal: Sai SFT + arithmetic script + conclusion; Ashrith DPO + hand grading; Chandra opening, GRPO, cost, judge.
+
+Rules applied: one combined number per model (all 3,793 test questions pooled), bars from zero with the base model as first bar, no plus/minus point charts, text 32 px or larger, slide number on every slide, one-run results labelled "1 run".
+
+Pooled numbers used (exact-match solve rate %, corrected reader, mean of runs): base 75.3; SFT reference 72.1; SFT own answers 77.2; DPO 76.7 (75.0/78.4/76.6); DPO 3x pairs + NLL 77.4; DPO fresh pairs 75.7 (1 run); GRPO 84.0 (84.4/83.8/83.9); coin-flip GRPO 76.9 (1 run); GRPO after SFT 82.4 (1 run).
+Pooled judge (answers with fully valid reasoning %, all 3 runs): base 74.9; SFT 68.8; DPO 74.0; GRPO 81.7. SFT on own answers seed 1: 76.2.
+Pooled arithmetic script (answers with a wrong calculation %): base 1.8; SFT 4.0; DPO 2.2; GRPO 1.4. Step accuracy 98.3 / 97.5 / 97.9 / 98.7.
+
+Deck source: scratchpad `build_deck2.py` (generator) -> 19 slides. All slides were rendered with headless Edge and checked before publishing. The DPO-after-SFT bar is left out until the run finishes.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
