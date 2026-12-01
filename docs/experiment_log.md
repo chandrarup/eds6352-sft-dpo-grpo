@@ -954,6 +954,36 @@ For reference, the instruct-model study (not presented): GRPO took 3.2 hours per
 - Comparison points (corrected reader, GSM8K test / SVAMP / ASDiv): base 64.8 / 76.3 / 81.5; SFT seed 1 61.3 / 65.3 / 79.3; GRPO seed 1 from base 78.1 / 80.7 / 88.7.
 - **GRPO group counts** (proposal item), from the Modal training stats of seed 2: of 6,720 question groups, 2,831 mixed, 3,646 all right, 243 all wrong. So by the end most groups give no learning signal. Seeds 1 and 3 still to be read from their stats files. Peak memory for seed 2: 53.7 GB allocated, 59.0 GB reserved.
 
+## 46. GRPO after SFT (one seed) and DPO re-sampling experiment: results (Dec 1, 2026)
+
+All numbers: exact-match solve rate (%), corrected reader (`extract_answer_v2`), seed 1 runs, GSM8K test / SVAMP / ASDiv. Validation in brackets is GSM8K validation.
+
+| Run | GSM8K | SVAMP | ASDiv | (val) |
+|---|---|---|---|---|
+| Base | 64.8 | 76.3 | 81.5 | 78.5 |
+| SFT s1 | 61.3 | 65.3 | 79.3 | 76.5 |
+| DPO s1 | 67.6 | 71.3 | 79.9 | 80.9 |
+| GRPO s1 (from base) | 78.1 | 80.7 | 88.7 | 88.0 |
+| **GRPO after SFT s1** (`b_sftgrpo_s1`) | 74.4 | 79.3 | 87.7 | 87.4 |
+| DPO round 2, fresh pairs (`b3_dpo_fresh`) | 59.8 | 79.0 | 84.9 | 70.6 |
+| DPO round 2, old pairs (`b3_dpo_stale`) | 65.4 | 64.7 | 76.9 | 78.1 |
+
+**GRPO after SFT.** Start = `b_sft_s1`, lr 1e-5, 210 updates, Modal H100, 80.1 min, about $6.
+- Exact McNemar vs base: GSM8K +221/-95 p<0.001; SVAMP +32/-23 p=0.28; ASDiv +219/-83 p<0.001.
+- vs SFT s1: better on all three sets, p<0.001.
+- vs GRPO from base s1: GSM8K +88/-137 p=0.001 (worse); SVAMP p=0.64; ASDiv p=0.17.
+- It keeps the SFT answer format: `#### n` in 98.6-99.7% of answers (GRPO from base: 0-70%).
+- Problem: 96-97% of test generations run to the 1,024-token limit (training: 22,971 of 53,760 samples hit the limit; mean sampled length 105 -> 794 tokens). The solution itself is short (95-141 tokens after the cut). The model no longer stops after `#### n`. The reward reads only the cut text, so text after the answer costs nothing and the model lost the stop behaviour. This is NOT longer reasoning as in DeepSeek-R1-Zero. The saved predictions hold only the cut text, so the content of the extra text is not recorded.
+- Effect on inference time: the full test run took about 1 hour (ASDiv alone 35 min), against 15-17 min for GRPO from base.
+- Decision: GRPO after SFT gives no gain over GRPO from base (one seed). It costs more training time and more inference time. Do not move that way. Useful only if the `#### n` format is required.
+
+**DPO re-sampling.** Fresh pairs sampled from `b_dpo_s1`: sample solve rate 69.5%, 4,672 of 6,725 questions mixed, 7,674 pairs. Both arms continue from `b_dpo_s1` (lr 1e-5, 2 epochs, seed 1).
+- Fresh vs DPO s1: GSM8K +145/-248 p<0.001 (worse); SVAMP +48/-25 p=0.010 (better); ASDiv +243/-135 p<0.001 (better).
+- Old pairs vs DPO s1: GSM8K p=0.10; SVAMP p=0.017 (worse); ASDiv p<0.001 (worse).
+- Fresh vs old pairs: GSM8K worse (p<0.001), SVAMP and ASDiv better (p<0.001).
+- Fresh vs base: GSM8K worse (p<0.001), SVAMP p=0.36, ASDiv better (p<0.001).
+- Reading: one seed, mixed result. Fresh pairs repair the loss on SVAMP/ASDiv but lower GSM8K (validation also falls, 80.9 -> 70.6, so by the validation rule this model would not be selected). A second round with old pairs only makes the model worse. Re-sampling does not make DPO reach GRPO.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

@@ -1,0 +1,42 @@
+{
+  "model": "C:\\Users\\cdaka\\Documents\\Projects\\LanguageModelling\\study\\ckpt\\b3_dpo_stale\\final",
+  "template": "plain",
+  "max_new_tokens": 1024,
+  "repetition_penalty": 1.0,
+  "gsm8k_val": {
+    "accuracy": 0.7740641711229946,
+    "strict_accuracy": 0.03609625668449198,
+    "format_rate": 0.0427807486631016,
+    "mean_tokens": 212.78475935828877,
+    "mean_words": 137.74064171122996,
+    "hit_max_tokens": 0.0481283422459893,
+    "n": 748
+  },
+  "gsm8k": {
+    "accuracy": 0.6520090978013646,
+    "strict_accuracy": 0.025018953752843062,
+    "format_rate": 0.04169825625473844,
+    "mean_tokens": 250.59438968915845,
+    "mean_words": 163.17589082638364,
+    "hit_max_tokens": 0.07354056103108415,
+    "n": 1319
+  },
+  "svamp": {
+    "accuracy": 0.6433333333333333,
+    "strict_accuracy": 0.1,
+    "format_rate": 0.11,
+    "mean_tokens": 202.69333333333333,
+    "mean_words": 139.93,
+    "hit_max_tokens": 0.05333333333333334,
+    "n": 300
+  },
+  "asdiv": {
+    "accuracy": 0.766329346826127,
+    "strict_accuracy": 0.13017479300827967,
+    "format_rate": 0.14351425942962281,
+    "mean_tokens": 181.2736890524379,
+    "mean_words": 121.02161913523459,
+    "hit_max_tokens": 0.05427782888684453,
+    "n": 2174
+  }
+}
