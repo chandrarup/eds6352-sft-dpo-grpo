@@ -1040,6 +1040,12 @@ Exact-match solve rate (%), corrected reader, GSM8K test / SVAMP / ASDiv / poole
 Selection on validation: the NLL arm (84.8 > 81.3). Exact McNemar vs its start model: GSM8K +168/-128 p=0.023 (better); SVAMP +24/-39 p=0.077; ASDiv +169/-156 p=0.51. Vs base: GSM8K p<0.001, ASDiv p=0.031 (better), SVAMP p=0.16. Answers stop correctly (0.4-0.7% reach the limit; mean 136-195 tokens).
 Reading (one run): the standard setup (DPO from an SFT start, pairs from that start, NLL term) is the best DPO result so far, 78.4 pooled, but still below GRPO (84.0). The deck now shows this arm (selected on validation) in place of the plain arm.
 
+## 51. Deck rebuilt on the reference flow (Dec 1, 2026)
+
+The team lead approved the flow of `presentation/` (reference deck pushed from another agent, commit 8dbb0ba). The Slides artifact deck was rebuilt on that flow with three changes: (1) one color per meaning on every slide (base grey, SFT blue, DPO orange, GRPO purple; green/red only for right/wrong; cost phases and table highlights in neutral navy shades, not method colors); (2) click steps only where a step must wait (trained answer on slide 2; steps 2-3 or 2-4 on the three method slides), no per-element builds; (3) current numbers: DPO after SFT shows the validation-selected arm (DPO + NLL, 78.4, 1 run) in place of 75.6.
+21 slides: cover, problem, data, SFT how/results, DPO how/results/cost, GRPO how, main result, proof, patterns, cost, arithmetic, judge, hand grading, bonus, conclusion, thanks, backup per test set, backup Instruct (hidden). Speaker split as in presentation/README.md; notes total about 13 min.
+Generator: `presentation/html_deck/build_deck3.py`.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
