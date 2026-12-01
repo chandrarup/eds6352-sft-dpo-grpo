@@ -823,9 +823,13 @@ Gain over base with the corrected reader (GSM8K / SVAMP / ASDiv): GRPO +13.0 / +
 
 **Part B human grading, final.** All 36 disagreements are now adjudicated (300 items with a consensus). Two graders: same score on 264 of 300 (88.0%), kappa 0.77. Claude judge against consensus (rows human 0/1/2, columns judge): [55,0,2], [28,10,6], [2,10,187]; 84.0% same, kappa 0.68, macro precision / recall / F1 70.2 / 71.1 / 67.9. Per class precision / recall / F1: invalid 64.7 / 96.5 / 77.5; partly correct 50.0 / 22.7 / 31.2; fully valid 95.9 / 94.0 / 94.9. Right answers with flawed reasoning by consensus: base 1 of 50, SFT 0 of 50, DPO 4 of 50, GRPO 0 of 50. These replace the provisional figures in entry 35.
 
-**Training cost, base-model runs** (from each run's `train_stats.json`; mean of 3 seeds): SFT 5.5 minutes, 13.6 GB peak, lab GPU; DPO 35.7 minutes, 31.1 GB, lab GPU, plus sampling the answers for 10,014 pairs beforehand; GRPO 75.5 minutes, 59 GB, rented H100, about $5 per run. SFT on own correct answers 44.2 minutes. The GPUs differ, so times are indicative only.
+**Training cost, base-model runs** (from each run's `train_stats.json`; mean of 3 seeds): SFT 5.5 minutes, 13.6 GB peak, lab GPU; DPO 35.7 minutes, 31.1 GB, lab GPU, plus sampling the answers for 10,014 pairs beforehand; GRPO 57.7 and 50.6 minutes for seeds 2 and 3 (seed 1 not recorded; mean 54), rented H100, about $4 per run; the 75.5 minutes and 59 GB peak quoted earlier are from the learning-rate 1e-6 pilot. SFT on own correct answers 44.2 minutes. The GPUs differ, so times are indicative only.
 
 **Proposal check:** the approved proposal names Qwen2.5-1.5B-Instruct. The talk presents the base-model study, so one spoken sentence and the backup slide must cover the change.
+
+## 38. Deck rebuilt (Nov 30, night)
+
+Same link, version 10: https://claude.ai/artifact/Hh6fYdi3yCTusbZv2ixh1M. 15 content slides, a thank-you slide and one backup slide on the instruct-model run. Larger type, one message per slide, click-by-click builds on the post-training map and the three method slides. All solve rates use the corrected reader (entry 37); slide 14 uses the final 300-item base-model human grades; a cost slide was added. Speaker split is still a proposal (Ashrith 1-3, 6, 11, 14; Sai 4, 5, 9, 10, 15; Chandra 7, 8, 12, 13), about 11.5 minutes by the note timings. Not yet done: rehearsal timing, McNemar tests with the corrected reader, the team's confirmation of the speaker split.
 
 ## Open points for the report
 
