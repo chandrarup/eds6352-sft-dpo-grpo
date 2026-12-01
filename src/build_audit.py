@@ -35,6 +35,8 @@ p.add_argument("--correct", default=None, help="correct items per system for gsm
 p.add_argument("--wrong", default=None, help="incorrect items per system for gsm8k,svamp,asdiv")
 p.add_argument("--title", default=None, help="page title, to tell the Part A and Part B pages apart")
 p.add_argument("--audit_only", action="store_true", help="no judge-calibration or arithmetic-check items")
+p.add_argument("--exclude_key", default=None, help="key.json of an earlier audit; its responses are not drawn again")
+p.add_argument("--no_calib", action="store_true", help="skip judge-calibration items but keep the arithmetic-check items")
 args = p.parse_args()
 
 for arg, table in ((args.correct, AUDIT_CORRECT), (args.wrong, AUDIT_WRONG)):
@@ -58,10 +60,13 @@ def make(row, kind):
 
 
 items, key = [], {}
+seen = set()
+if args.exclude_key:
+    seen = {(v["system"], v["source_id"]) for v in json.loads(Path(args.exclude_key).read_text()).values()}
 for system in args.systems:
-    used = set()
+    used = {sid for sy, sid in seen if sy == system}
     for ds in ("gsm8k", "svamp", "asdiv"):
-        rows = load(system, ds)
+        rows = [r for r in load(system, ds) if r["id"] not in used]
         good = [r for r in rows if r["correct"]]
         bad = [r for r in rows if not r["correct"]]
         for pool, n in ((good, AUDIT_CORRECT[ds]), (bad, AUDIT_WRONG[ds])):
@@ -72,7 +77,8 @@ for system in args.systems:
     if args.audit_only:
         continue
     val = load(system, "gsm8k_val")
-    for pool, n in (([r for r in val if r["correct"]], 6), ([r for r in val if not r["correct"]], 4)):
+    for pool, n in (([r for r in val if r["correct"]], 0 if args.no_calib else 6),
+                    ([r for r in val if not r["correct"]], 0 if args.no_calib else 4)):
         for r in rng.sample(pool, min(n, len(pool))):
             items.append((make(r, "calib"), {"system": system, "dataset": "gsm8k_val", "source_id": r["id"],
                                              "correct": r["correct"], "pred": r["pred"]}))

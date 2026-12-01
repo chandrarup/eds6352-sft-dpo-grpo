@@ -902,6 +902,34 @@ Claude Haiku 5.5 graded every test answer of seeds 2 and 3 of SFT, DPO and GRPO 
 - "Right answer" in this table uses the original answer reader.
 - The DPO re-sampling experiment is still sampling (about 5 hours for the 6,725 x 8 answers at the current speed).
 
+## 43. Time per seed, and a second grading round (Nov 30, night)
+
+**Training time per seed, base-model study** (from each run's `train_stats.json`; GRPO from the Modal runs in entry 12):
+
+| Method | Seed 1 | Seed 2 | Seed 3 | GPU | Peak memory |
+|---|---|---|---|---|---|
+| SFT (2 epochs, 212 updates) | 5.5 min | 5.6 min | 5.5 min | lab RTX PRO 6000 | 13.6 GB |
+| DPO (2 epochs, 314 updates) | 34.7 min | 35.7 min | 36.8 min | lab RTX PRO 6000 | 31.1 GB |
+| GRPO (210 updates) | not recorded | 57.7 min | 50.6 min | rented H100 | about 59 GB (pilot run) |
+
+DPO also needs its answers sampled once before training, shared by all seeds: 5 hours 6 minutes on the lab GPU for 6,725 questions x 8 answers (`b_dpo_data.log`, Nov 26 21:22 to Nov 27 02:28).
+
+**Inference time** (lab GPU, batched greedy decoding, 1,024-token cap, from the start and end times of each evaluation log, model loading included). Seed-1 and GRPO runs also scored the 748 validation questions, so the comparable figure is seconds per question:
+
+| System | Questions | Minutes | Seconds per question | Mean answer length, GSM8K test (tokens) |
+|---|---|---|---|---|
+| Base | 4,541 | 22.8 | 0.30 | 188 |
+| SFT seed 2 / 3 | 3,793 | 15.8 / 15.2 | 0.25 / 0.24 | 98 / 99 |
+| DPO seed 1 / 2 / 3 | 4,541 / 3,793 / 3,793 | 30.8 / 23.4 / 19.4 | 0.41 / 0.37 / 0.31 | 233 / 233 / 202 |
+| GRPO seed 1 / 2 / 3 | 4,541 each | 17.4 / 18.3 / 20.3 | 0.23 / 0.24 / 0.27 | 184 / 194 / 231 |
+
+SFT seed 1's log spans 98 minutes because other jobs shared the GPU; it is left out. So the whole test suite (3,793 questions) takes about 15 to 25 minutes per model.
+
+**Second grading round ("Audit B2").** Page: https://claude.ai/artifact/6ZTtf3vtfuZ78QZtBjtEwm (private until shared; key in `study/audit_b2/key.json`, seed 2028, no overlap with the first 300).
+- 100 more right answers (25 per system: 8 GSM8K, 8 SVAMP, 9 ASDiv), each graded blind by two people, third settles. With the first round this gives the 75 right + 25 wrong per system that the proposal states. Load: Sai 67, Ashrith 67, Chandra 66 grades.
+- 40 answers for the calculation check (10 GSM8K test answers per system): the grader ticks any line the script extracted that is not a real calculation and counts the calculations the script missed. This gives the checker's coverage on model answers, as the proposal states.
+- Rule agreed by the team: the leftover "You are an AI assistant..." line is not a reasoning flaw.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
