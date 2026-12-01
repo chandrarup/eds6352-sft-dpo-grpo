@@ -946,6 +946,14 @@ Inference for the full test run (3,793 questions, lab GPU, batched, model loadin
 
 For reference, the instruct-model study (not presented): GRPO took 3.2 hours per seed on the lab GPU (420 updates, no vLLM), DPO 35 minutes, SFT 2.8 minutes. These are the "hours" figures remembered by the team.
 
+## 45. Project walkthrough page; GRPO after SFT started as a one-seed check (Nov 30, night)
+
+- A step-by-step record of the whole project for the team lead, with the weak points listed: `docs/project_walkthrough.html`, published at https://claude.ai/artifact/3rzX9V87VqJ8hEhKvjdcwY (private).
+- **Decision (user):** train GRPO starting from the SFT model, one seed, as a check on whether that direction is worth pursuing.
+- **Run `b_sftgrpo_s1`:** starts from `b_sft_s1` (SFT on the reference solutions, seed 1), then GRPO with exactly the settings of the three GRPO seeds (learning rate 1e-5, 32 questions x 8 answers, 210 updates, correctness reward, seed 1) on a Modal H100. Started about 22:55; the first updates take about 10 seconds each (the SFT model's answers are short), so about 40 minutes and about $3. A detached script downloads the model when it finishes and scores it on validation and the three test sets on the lab GPU (`study/logs/chain_b_sftgrpo_s1.ps1`).
+- Comparison points (corrected reader, GSM8K test / SVAMP / ASDiv): base 64.8 / 76.3 / 81.5; SFT seed 1 61.3 / 65.3 / 79.3; GRPO seed 1 from base 78.1 / 80.7 / 88.7.
+- **GRPO group counts** (proposal item), from the Modal training stats of seed 2: of 6,720 question groups, 2,831 mixed, 3,646 all right, 243 all wrong. So by the end most groups give no learning signal. Seeds 1 and 3 still to be read from their stats files. Peak memory for seed 2: 53.7 GB allocated, 59.0 GB reserved.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
