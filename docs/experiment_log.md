@@ -831,6 +831,23 @@ Gain over base with the corrected reader (GSM8K / SVAMP / ASDiv): GRPO +13.0 / +
 
 Same link, version 10: https://claude.ai/artifact/Hh6fYdi3yCTusbZv2ixh1M. 15 content slides, a thank-you slide and one backup slide on the instruct-model run. Larger type, one message per slide, click-by-click builds on the post-training map and the three method slides. All solve rates use the corrected reader (entry 37); slide 14 uses the final 300-item base-model human grades; a cost slide was added. Speaker split is still a proposal (Ashrith 1-3, 6, 11, 14; Sai 4, 5, 9, 10, 15; Chandra 7, 8, 12, 13), about 11.5 minutes by the note timings. Not yet done: rehearsal timing, McNemar tests with the corrected reader, the team's confirmation of the speaker split.
 
+## 39. Checks after the deck rebuild (Nov 30, night)
+
+**McNemar tests with the corrected reader** (exact, each seed against the base model; p for seeds 1, 2, 3):
+
+| Method | GSM8K test | SVAMP | ASDiv |
+|---|---|---|---|
+| SFT | 0.012, 0.013, 0.002 (worse) | below 0.001 for all (worse) | 0.014, 0.042, 0.074 |
+| DPO | 0.056, below 0.001, below 0.001 | 0.053, 1.0, 0.017 | 0.092, 0.79, 0.60 |
+| GRPO | below 0.001 for all | 0.105, 0.010, 0.193 | below 0.001 for all |
+| GRPO, random reward (1 seed) | 0.022 | 0.29 | 0.095 |
+
+GRPO's SVAMP gain (+5.0 mean, 300 questions) is significant for one of three seeds only; with the original reader it was two of three.
+
+**The leftover assistant line in the human grades.** The four DPO right answers graded 1 by consensus (A034, A061, A112, A136) were all graded 1 by both graders with the note "irrelevant statement/step", and in all four the only extra text is the leftover line "You are an AI assistant that helps people find information...". The team's rule is that this line is not a reasoning flaw, so the analysis treats these four as 2. With that rule: right answers with flawed reasoning are base 1 of 50, SFT 0, DPO 0, GRPO 0 of 50. Judge against consensus: [55,0,2], [28,10,2], [2,10,191]; 85.3% same, kappa 0.71; macro precision / recall / F1 70.9 / 71.9 / 68.9; fully valid 97.9 / 94.1 / 96.0; partly correct 50.0 / 25.0 / 33.3; invalid 64.7 / 96.5 / 77.5. The grading database itself was not changed. The line always follows the finished answer; the likely cause (not tested) is that the base model was never trained to stop and continues with a system prompt it saw often in pretraining data.
+
+**Deck:** animated version 11 at https://claude.ai/artifact/Hh6fYdi3yCTusbZv2ixh1M; a copy with no click steps, for PowerPoint or PDF export, at https://claude.ai/artifact/GgxWnFpRA1FmywHce7kFzD. Wording changed to "base model" (not "untrained"); the DPO cause is stated as an untested hypothesis; the instruct model is mentioned only if asked. Speaker scripts total about 1,400 words (10 minutes at 140 words per minute) plus 11 clicks.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
