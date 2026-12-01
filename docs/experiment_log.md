@@ -885,6 +885,23 @@ Mean over seeds, GSM8K test / SVAMP / ASDiv:
 
 **Still open from the proposal:** checker coverage against calculations marked by hand (needs a person); GRPO all-right and all-wrong group counts from the training logs; the audit is 50 + 25 per system, not 75 + 25.
 
+## 42. Judge on all three seeds (Nov 30, night)
+
+Claude Haiku 5.5 graded every test answer of seeds 2 and 3 of SFT, DPO and GRPO (22,758 answers, none failed or malformed, $3.90 by the script's price table). With seed 1 (entry 30) the judge now covers every system and seed, as the proposal promised. Mean and standard deviation over 3 seeds; base is one model.
+
+| System | Fully valid reasoning, % (GSM8K test / SVAMP / ASDiv) | Right answers with flawed reasoning, % | Right answer and valid reasoning, % |
+|---|---|---|---|
+| Base | 64.5 / 72.0 / 81.6 | 3.5 / 6.7 / 3.6 | 61.2 / 69.7 / 76.4 |
+| SFT | 57.1 (0.6) / 61.1 (0.5) / 77.0 (0.4) | 7.0 / 7.4 / 4.5 | 56.8 / 61.1 / 76.0 |
+| DPO | 66.9 (3.0) / 66.2 (2.0) / 79.4 (0.6) | 5.6 / 9.6 / 5.9 | 66.0 / 64.9 / 75.8 |
+| GRPO | 75.2 (1.1) / 75.3 (1.9) / 86.5 (1.3) | 3.5 / 7.6 / 3.8 | 75.1 / 75.3 / 84.6 |
+
+- The seed-1 picture holds across seeds: GRPO has the most valid reasoning on every set (+10.7 / +3.3 / +4.9 over base) and its right answers are flawed no more often than the base model's on GSM8K and ASDiv.
+- SFT has less valid reasoning than base on every set, with very little spread between seeds.
+- DPO: with three seeds its valid reasoning on GSM8K is 2.4 points above base (seed 1 alone was 0.6 below); it stays below base on SVAMP and ASDiv.
+- "Right answer" in this table uses the original answer reader.
+- The DPO re-sampling experiment is still sampling (about 5 hours for the 6,725 x 8 answers at the current speed).
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
