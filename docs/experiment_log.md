@@ -930,6 +930,22 @@ SFT seed 1's log spans 98 minutes because other jobs shared the GPU; it is left 
 - 40 answers for the calculation check (10 GSM8K test answers per system): the grader ticks any line the script extracted that is not a real calculation and counts the calculations the script missed. This gives the checker's coverage on model answers, as the proposal states.
 - Rule agreed by the team: the leftover "You are an AI assistant..." line is not a reasoning flaw.
 
+## 44. Total time per method, in hours (Nov 30, night)
+
+Correction to entry 43: GRPO seed 1 is the learning-rate 1e-5 pilot run, 57.5 minutes (entry 11 table), so all three GRPO seeds are recorded: 57.5, 57.7, 50.6 minutes.
+
+Total wall-clock per method for the base-model study, counting everything needed to get the three final models (preparation, tuning runs, three seeds):
+
+| Method | Preparation | Tuning runs | Three seeds | Total |
+|---|---|---|---|---|
+| SFT | none | 9 runs (3 learning rates x 3 epoch counts), 49 min; seed 1 is the selected run | seeds 2 and 3: 11 min | about 1.0 h, lab GPU |
+| DPO | sampling 53,800 answers: 5.1 h | 5 learning rates, 2.9 h; seed 1 is the selected run | seeds 2 and 3: 1.2 h | about 9.2 h, lab GPU |
+| GRPO | none | 3 learning rates, 3.4 h; seed 1 is the selected run | seeds 2 and 3: 1.8 h | about 5.2 h, rented H100 (plus 1.3 h for the random-reward control) |
+
+Inference for the full test run (3,793 questions, lab GPU, batched, model loading included; runs that also scored validation are scaled by question count): base about 19 min; SFT 15 to 16 min; DPO 19 to 26 min; GRPO 15 to 17 min.
+
+For reference, the instruct-model study (not presented): GRPO took 3.2 hours per seed on the lab GPU (420 updates, no vLLM), DPO 35 minutes, SFT 2.8 minutes. These are the "hours" figures remembered by the team.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
