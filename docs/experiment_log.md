@@ -781,6 +781,20 @@ So the base and DPO scores are understated by up to about 2 to 5 points and the 
 
 **Decisions needed (team lead):** the grading rule for the leftover line; settling the 31 open items; whether to re-score with a corrected reader.
 
+## 36. Presentation direction from the team lead, and the Nov 30 class feedback (Nov 30)
+
+**Decisions (user):**
+- The deck presents the base-model study only. The earlier instruct-model run is not part of the story; it moves to one hidden backup slide after the closing slide.
+- Slides are to be rebuilt with larger type and one message per slide; the current 11-slide deck is too crowded. No slide changes until the open decisions below are settled.
+- The opening is to set up the task, the datasets and where our methods sit in post-training (RLHF against RLVR), built up step by step as the speaker talks.
+- Add training time, compute cost and inference time for each method.
+
+**Professor's remarks to four teams on Nov 30** (recording transcribed automatically, paraphrased): asked for time per sample and cost at larger scale; told a team to state openly that its labels are noisy; said validation scores must never be shown, only test results; rejected a team's guessed cause for an error and required the stated cause to be defensible; said not to mention the tokenizer; pressed a presenter who could not explain their own architecture diagram. Combined with the Nov 18 and Nov 23 remarks in a notes page: https://claude.ai/artifact/AoZHEv3JYUdazTnCeu5ojV (private until shared).
+
+**Facts gathered for the cost question:** mean answer length in tokens on GSM8K test / SVAMP / ASDiv (seed 1): base 188.4 / 129.8 / 137.9; SFT 99.5 / 47.6 / 56.3; DPO 233.0 / 176.7 / 173.0; GRPO 183.7 / 121.3 / 131.1. GRPO training 75.5 minutes on a Modal H100 (about $5 per run). SFT and DPO base-model training times still to be collected from the run logs; they ran on the lab GPU, so times are not directly comparable.
+
+**Open decisions:** headline numbers (original answer reader, corrected, or both); grading rule for the leftover assistant line; whether the proposal names the instruct or the base model; RLHF/RLVR wording for DPO; presenting medium; slide count and speaker split.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
