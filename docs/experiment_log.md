@@ -984,6 +984,22 @@ All numbers: exact-match solve rate (%), corrected reader (`extract_answer_v2`),
 - Fresh vs base: GSM8K worse (p<0.001), SVAMP p=0.36, ASDiv better (p<0.001).
 - Reading: one seed, mixed result. Fresh pairs repair the loss on SVAMP/ASDiv but lower GSM8K (validation also falls, 80.9 -> 70.6, so by the validation rule this model would not be selected). A second round with old pairs only makes the model worse. Re-sampling does not make DPO reach GRPO.
 
+## 47. SFT on own correct answers vs base (McNemar), deck slide added, DPO after SFT started (Dec 1, 2026)
+
+**SFT on the model's own correct answers (`b2_sft`, 3 seeds), corrected reader, exact McNemar vs base.**
+- GSM8K: 68.5 / 68.1 / 67.0 against 64.8; p = 0.0005 / 0.002 / 0.031 (better, all seeds).
+- SVAMP: 77.3 / 79.7 / 78.0 against 76.3; p = 0.71 / 0.076 / 0.42 (not proven).
+- ASDiv: 82.8 / 82.5 / 83.0 against 81.5; p = 0.036 / 0.088 / 0.011.
+- DPO follow-up (`b2_dpo`): GSM8K p = 0.0005 / 0.0007 / 0.006 (better); SVAMP worse for seeds 1 and 3 (p = 0.022, 0.027); ASDiv better only for seed 3.
+
+**Deck.** New slide "SFT beats the base model when it trains on the model's own correct answers" added after the SFT memorization slide (animated deck, version 13, 18 slides). DPO and conclusion slides now state the fresh-pairs result instead of "not yet tested".
+
+**DPO after SFT (`src/run_study_b4.py`).** Decision by the user: start DPO from the SFT model that beats the base (`b2_sft_s1`); the SFT model is start and reference (standard DPO setup, Rafailov et al. 2023). Few-shot prompting is postponed.
+- Pairs: 8 answers per training question sampled from `b2_sft_s1`. HF sampling on the lab GPU needed about 8.5 h, so the sampling ran on Modal with vLLM (`cloud/modal_sample.py`): 53,800 answers in 583 s, mean 167.5 tokens, 79 hit the 1,024 limit, about $1. Same settings as the lab sampling (temperature 1.0, no top-p/top-k cut, repetition penalty 1.0, same stop strings); the engine differs (vLLM, not HF generate).
+- vLLM 0.30 note: `VLLM_USE_FLASHINFER_SAMPLER=0` is required in this image (the FlashInfer sampler needs nvcc).
+- Pair statistics (`data/study_dpo_sft`): sample solve rate 60.5%; 5,309 of 6,725 questions mixed, 988 all right, 428 all wrong; 9,005 pairs.
+- Two arms, seed 1, lr 1e-5, 2 epochs, beta 0.1: `b4_sftdpo` (plain DPO) and `b4_sftdpo_nll` (plus likelihood term, Pang et al. 2024). Selection between them on validation only. Training on the lab GPU started 12:34.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

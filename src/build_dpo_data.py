@@ -31,6 +31,8 @@ parser.add_argument("--limit", type=int, default=None)
 parser.add_argument("--out_dir", default=None)
 parser.add_argument("--model", default=None, help="sample from this checkpoint instead of the starting model "
                                                   "(second-round pairs for the re-sampling experiment)")
+parser.add_argument("--from_samples", default=None, help="jsonl of question/gold/completions already sampled "
+                    "elsewhere (cloud/modal_sample.py, vLLM): skip generation, then cut, label and pair as usual")
 args = parser.parse_args()
 
 plain = args.track == "base"
@@ -44,14 +46,19 @@ out.mkdir(parents=True, exist_ok=True)
 train = load_gsm8k("train")
 rows = [{"question": r["question"], "gold": r["gold"]} for r in train][: args.limit]
 
-model, tok = load_model(args.model or (BASE_PT_MODEL if plain else BASE_MODEL))
 prompt = make_plain_prompt if plain else make_prompt
-samples = generate(model, tok, [prompt(r["question"]) for r in rows], n=args.k, temperature=temperature,
-                   max_new_tokens=max_new_tokens, batch_size=args.batch_size or (256 if plain else 512),
-                   desc="sampling",
-                   stop_strings=STOP_STRINGS if plain else None,
-                   # base track: plain samples from the model, like GRPO's own sampling (no repetition penalty)
-                   repetition_penalty=1.0 if plain else 1.1)  # 1.1 reproduces the Part A pairs
+if args.from_samples:
+    raw = [json.loads(line) for line in open(args.from_samples, encoding="utf-8")]
+    assert [r["question"] for r in raw] == [r["question"] for r in rows], "samples do not match the training split"
+    samples = [r["completions"] for r in raw]
+else:
+    model, tok = load_model(args.model or (BASE_PT_MODEL if plain else BASE_MODEL))
+    samples = generate(model, tok, [prompt(r["question"]) for r in rows], n=args.k, temperature=temperature,
+                       max_new_tokens=max_new_tokens, batch_size=args.batch_size or (256 if plain else 512),
+                       desc="sampling",
+                       stop_strings=STOP_STRINGS if plain else None,
+                       # base track: plain samples from the model, like GRPO's own sampling (no repetition penalty)
+                       repetition_penalty=1.0 if plain else 1.1)  # 1.1 reproduces the Part A pairs
 if plain:
     # cut each answer where the solution ends; drop leading whitespace so prompt + answer tokenizes with the
     # prompt as an exact prefix (the prompt ends in a newline)
