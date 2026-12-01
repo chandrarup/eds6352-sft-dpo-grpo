@@ -1013,6 +1013,21 @@ Pooled arithmetic script (answers with a wrong calculation %): base 1.8; SFT 4.0
 
 Deck source: scratchpad `build_deck2.py` (generator) -> 19 slides. All slides were rendered with headless Edge and checked before publishing. The DPO-after-SFT bar is left out until the run finishes.
 
+## 49. DPO after SFT, plain DPO arm: result (Dec 1, 2026)
+
+`b4_sftdpo`: start and reference = `b2_sft_s1`; 9,005 pairs sampled from that model; lr 1e-5, 2 epochs, beta 0.1, seed 1. Training took 77 min on the lab GPU (the first-round DPO runs took about 35 min; GPU memory was at 96.8 of 97.9 GB during this run, cause not checked).
+
+Exact-match solve rate (%), corrected reader, GSM8K test / SVAMP / ASDiv / all 3,793 pooled (validation in brackets):
+- Base 64.8 / 76.3 / 81.5 / 75.3 (78.5)
+- SFT on own answers s1 (start model) 68.5 / 77.3 / 82.8 / 77.4 (81.3)
+- **DPO after SFT** 68.8 / 71.0 / 80.3 / **75.6** (81.3)
+
+Exact McNemar, DPO after SFT vs its start model: GSM8K +171/-166 p=0.83; SVAMP +26/-45 p=0.032 (worse); ASDiv +165/-218 p=0.008 (worse). Vs base: GSM8K p=0.006 (better), SVAMP p=0.068, ASDiv p=0.23.
+Stop behaviour is intact: 0.3-1.3% of answers reach the 1,024-token limit.
+Reading: starting DPO from the better SFT model gives no gain (one run). Validation did not move (81.3 -> 81.3). The same pattern as first-round DPO: no gain outside GSM8K, loss on SVAMP. The second arm (`b4_sftdpo_nll`, with the likelihood term) is training.
+
+Deck revision the same day: new slide "Before training: the base model forgets a step"; "after training" slide with three answers; an analogy example with timed steps under each method flow (SFT: copy the teacher's solution; DPO: a right and a wrong answer side by side; GRPO: 8 tries marked by a teacher; examples are illustrations); cost slide now leads with the total hours (SFT 1.0 h, DPO 9.2 h, GRPO 5.2 h); DPO-after-SFT bar added (75.6, 1 run).
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
