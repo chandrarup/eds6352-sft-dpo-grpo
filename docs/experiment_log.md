@@ -1028,6 +1028,18 @@ Reading: starting DPO from the better SFT model gives no gain (one run). Validat
 
 Deck revision the same day: new slide "Before training: the base model forgets a step"; "after training" slide with three answers; an analogy example with timed steps under each method flow (SFT: copy the teacher's solution; DPO: a right and a wrong answer side by side; GRPO: 8 tries marked by a teacher; examples are illustrations); cost slide now leads with the total hours (SFT 1.0 h, DPO 9.2 h, GRPO 5.2 h); DPO-after-SFT bar added (75.6, 1 run).
 
+## 50. DPO after SFT, likelihood-term arm: result; selection (Dec 1, 2026)
+
+`b4_sftdpo_nll`: same as `b4_sftdpo` plus the log-likelihood term on the chosen answer (weight 1.0, Pang et al. 2024). Training 80.5 min on the lab GPU.
+
+Exact-match solve rate (%), corrected reader, GSM8K test / SVAMP / ASDiv / pooled 3,793 (validation):
+- Start model `b2_sft_s1`: 68.5 / 77.3 / 82.8 / 77.4 (81.3)
+- Plain DPO after SFT: 68.8 / 71.0 / 80.3 / 75.6 (81.3)
+- **DPO + NLL after SFT: 71.5 / 72.3 / 83.3 / 78.4 (84.8)**
+
+Selection on validation: the NLL arm (84.8 > 81.3). Exact McNemar vs its start model: GSM8K +168/-128 p=0.023 (better); SVAMP +24/-39 p=0.077; ASDiv +169/-156 p=0.51. Vs base: GSM8K p<0.001, ASDiv p=0.031 (better), SVAMP p=0.16. Answers stop correctly (0.4-0.7% reach the limit; mean 136-195 tokens).
+Reading (one run): the standard setup (DPO from an SFT start, pairs from that start, NLL term) is the best DPO result so far, 78.4 pooled, but still below GRPO (84.0). The deck now shows this arm (selected on validation) in place of the plain arm.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
