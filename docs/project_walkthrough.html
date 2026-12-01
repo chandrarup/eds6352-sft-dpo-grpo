@@ -1,0 +1,314 @@
+<title>Team 11 Project Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column; numbered steps in the order the work was done; every number names its log entry */
+:root{
+  --bg:#FCFCFA; --ink:#1B1F3B; --soft:#4A5068; --line:#DCDEE8; --panel:#F1F2F7;
+  --warn:#8A3F08; --warn-bg:#FBE6D6; --ok:#075E49; --ok-bg:#DDF3EC; --blue:#2B55C0;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14172B; --ink:#ECEEF7; --soft:#B4B9CF; --line:#343958; --panel:#1E2240;
+  --warn:#F0A163; --warn-bg:#43280F; --ok:#5FD3B3; --ok-bg:#0E3B30; --blue:#8FAEF5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14172B; --ink:#ECEEF7; --soft:#B4B9CF; --line:#343958; --panel:#1E2240;
+  --warn:#F0A163; --warn-bg:#43280F; --ok:#5FD3B3; --ok-bg:#0E3B30; --blue:#8FAEF5; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+main{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(28px,5vw,40px);font-weight:700}
+h2{font-size:24px;font-weight:600;padding-top:8px;border-top:2px solid var(--line)}
+h3{font-size:18px;font-weight:600}
+p{margin:0} ul,ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+section{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.lede{color:var(--soft)}
+.step{display:flex;flex-direction:column;gap:8px;padding:16px 18px;background:var(--panel);border-radius:8px}
+.step h3 span{color:var(--blue);font-variant-numeric:tabular-nums;margin-right:8px}
+.src{font-size:13px;color:var(--soft)}
+.warn{background:var(--warn-bg);color:var(--warn);padding:12px 16px;border-radius:8px}
+.ok{background:var(--ok-bg);color:var(--ok);padding:12px 16px;border-radius:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:13px}
+code{font-size:13.5px;background:var(--panel);padding:1px 5px;border-radius:4px}
+.step code{background:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+nav a{color:var(--blue);text-decoration:none;background:var(--panel);padding:4px 10px;border-radius:4px}
+nav a:focus-visible{outline:2px solid var(--blue)}
+</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+<p class="eyebrow">Team 11 · EDS 6352 · written Nov 30, 2026</p>
+<h1>Everything that was done in this project, step by step</h1>
+<p class="lede">This page is for you to check the work. Each step says what was run, what came out, and which entry of <code>docs/experiment_log.md</code> holds the full record. The last sections list the weak points and the choices that were changed after a result was seen. Nothing here is new; every number is copied from the log or from the result files.</p>
+<nav><a href="#short">Short version</a><a href="#setup">Setup</a><a href="#steps">The 24 steps</a><a href="#final">Final numbers</a><a href="#doubt">Weak points</a><a href="#proposal">Proposal check</a><a href="#files">Files</a><a href="#money">Money</a><a href="#open">Open</a></nav>
+</header>
+
+<section id="short">
+<h2>The short version</h2>
+<ul>
+<li>The proposal names <b>Qwen2.5-1.5B-Instruct</b>. We ran the whole study on it first (October). Almost nothing moved, because its makers had already trained it with SFT, DPO and GRPO.</li>
+<li>We then repeated the whole study on the <b>base model, Qwen2.5-1.5B</b>, which has had no such training. This is the study the talk presents.</li>
+<li>On the base model: <b>GRPO</b> improves all three test sets. <b>DPO</b> improves GSM8K only. <b>SFT on the reference solutions</b> improves nothing and is worse on SVAMP.</li>
+<li>We found out why SFT fails: the base model had already memorized the training questions (89.0% completed word for word). SFT on the model's own correct answers does beat the base model.</li>
+<li>A control run with a coin-flip reward shows that GRPO's gain comes from the right-or-wrong signal.</li>
+<li>An LLM judge and 300 hand-graded answers show that GRPO's extra right answers have valid reasoning.</li>
+<li>Two things in the scoring were found late and corrected: a decoding setting that cost every model about 9 points, and an answer reader that marked some right answers wrong.</li>
+</ul>
+</section>
+
+<section id="setup">
+<h2>The setup</h2>
+<div class="tw"><table>
+<tr><th>Item</th><th>What we use</th></tr>
+<tr><td>Training data</td><td>GSM8K train split, cut once (seed 1234) into 6,725 training questions and 748 validation questions.</td></tr>
+<tr><td>Test data</td><td>GSM8K test (1,319), SVAMP (300), ASDiv with numeric answers (2,174). SVAMP and ASDiv are never used for training or tuning.</td></tr>
+<tr><td>Models</td><td>Instruct study: Qwen2.5-1.5B-Instruct. Base study: Qwen2.5-1.5B. All 1,543,714,304 weights are trained. No adapters, nothing frozen.</td></tr>
+<tr><td>Software</td><td>Hugging Face TRL 1.14.2 (SFTTrainer, DPOTrainer, GRPOTrainer), PyTorch, Transformers. GRPO in the cloud uses vLLM to generate answers.</td></tr>
+<tr><td>Hardware</td><td>Lab GPU: RTX PRO 6000 Blackwell Max-Q, 96 GB. GRPO on the base model: a rented H100 (80 GB) on Modal.</td></tr>
+<tr><td>Prompt (base study)</td><td>Plain text: "Question: … Solve the problem step by step. At the end, write the final numeric answer on its own line in the form '#### &lt;number&gt;'. Answer: Let's think step by step."</td></tr>
+<tr><td>Decoding for scoring</td><td>Greedy, up to 1,024 new tokens, repetition penalty off, stop strings, and a rule that cuts the answer after the line that states the final number.</td></tr>
+<tr><td>Main metric</td><td>Exact-match solve rate: the number read from the answer equals the gold number.</td></tr>
+<tr><td>Seeds</td><td>3 training runs per method (seeds 1, 2, 3). The base model is one model.</td></tr>
+<tr><td>Rule for choices</td><td>Settings are chosen on the validation questions only. Test sets are for reporting.</td></tr>
+</table></div>
+</section>
+
+<section id="steps">
+<h2>What was done, in order</h2>
+
+<div class="step"><h3><span>1</span>Instruct-model study (October)</h3>
+<p>Three seeds of SFT, DPO and GRPO from Qwen2.5-1.5B-Instruct. GSM8K test: baseline 68.5, SFT 55.9, DPO 69.3, GRPO 69.3. Almost no gain.</p>
+<p class="src">Log entry 1. These first numbers used a decoding setting that was later found to be wrong (step 6).</p></div>
+
+<div class="step"><h3><span>2</span>Why it was flat (Nov 26)</h3>
+<p>The Qwen2.5 technical report says the Instruct model was already post-trained with SFT, then DPO, then GRPO. Our GRPO settings were also cautious. Decision: repeat the study on the base model. A planned control (re-train Instruct with the new GRPO settings) was dropped, so we cannot separate "different model" from "different settings" when comparing the two studies.</p>
+<p class="src">Log entry 2.</p></div>
+
+<div class="step"><h3><span>3</span>The base model needs a plain prompt (Nov 26)</h3>
+<p>With the chat format the base model scored 9.9 on GSM8K test, because it never learned the chat markers and looped. With a plain prompt it scored 55.1. The base study uses the plain prompt.</p>
+<p class="src">Log entry 3.</p></div>
+
+<div class="step"><h3><span>4</span>Dry runs before spending money (Nov 26)</h3>
+<p>Every training script ran a few steps on the lab GPU. Three faults were fixed (DPO sampling out of memory, repetition penalty read from the wrong place, GRPO cost estimate too low). A rule was written down in advance: GRPO seed 1 must gain 3 points on validation before the other seeds start; if not, one repeat at a larger learning rate.</p>
+<p class="src">Log entry 5.</p></div>
+
+<div class="step"><h3><span>5</span>Where GRPO can run (Nov 26)</h3>
+<p>A 48 GB Runpod GPU ran out of memory ($0.39 spent). The lab GPU could not finish one update in 8 minutes. A Modal H100 worked. A 15-update test passed: 22.3 seconds per update, 59 GB for training.</p>
+<p class="src">Log entries 7 and 8.</p></div>
+
+<div class="step"><h3><span>6</span>A decoding setting was costing every model about 9 points (Nov 26)</h3>
+<p>SFT did not beat the base model on validation, so we tested the decoding. The "repetition penalty" (1.1, inherited from the model's config file) lowers the chance of any token already written. A math answer must repeat numbers, so the penalty causes wrong digits. Validation: base 67.8 with the penalty, 76.7 without; SFT 66.6 and 74.9.</p>
+<p>Decision (you approved): penalty off for every model. The choice was made on validation. Every earlier number was re-scored.</p>
+<p class="src">Log entry 10. This is why older messages show a base score of 55.1 and newer ones 63.4.</p></div>
+
+<div class="step"><h3><span>7</span>GRPO: first run failed, larger step size worked (Nov 26 to 27)</h3>
+<p>Seed 1 at learning rate 1e-6: the model barely moved (validation 75.8 against 76.7 for base). The pre-agreed repeat at 3e-6 reached 85.8. A third run at 1e-5 was added because you asked for the strongest result; it reached 88.0 and was chosen. All three choices used validation only. The 1e-5 run became seed 1.</p>
+<p>Settings: 32 questions × 8 answers per update, 210 updates (one pass over the training questions), reward 1 if the final number is right and 0 if not, temperature 1.0, KL weight 0.0001.</p>
+<p class="src">Log entries 13 and 14. The 1e-5 learning rate was not in the first plan; it was added after two results were seen.</p></div>
+
+<div class="step"><h3><span>8</span>GRPO seeds 2 and 3, and the coin-flip control (Nov 27)</h3>
+<p>Seeds 2 and 3 used the same setting. A fourth run used the same training but a random reward (a coin flip). Validation: GRPO 88.0, 88.0, 89.6; coin flip 75.4; base 76.7.</p>
+<p class="src">Log entries 15, 16 and 20.</p></div>
+
+<div class="step"><h3><span>9</span>SFT settings (Nov 26 to 27)</h3>
+<p>Nine settings (3 learning rates × 1, 2, 3 passes) were scored on validation. Best: 5e-6 for 2 passes, 76.5. No setting beat the base model (76.7), and more training made it worse.</p>
+<p class="src">Log entries 9 and 17.</p></div>
+
+<div class="step"><h3><span>10</span>DPO pairs and settings (Nov 26 to 27)</h3>
+<p>The base model answered each of the 6,725 training questions 8 times (53,800 answers, 48.2% correct, 5 hours 6 minutes). 5,718 questions had both a right and a wrong answer; 344 were all right; 663 were all wrong. Up to 2 pairs per question gave 10,014 pairs.</p>
+<p>Learning rates 5e-7, 1e-6 and 3e-6 barely moved the model, so 1e-5 and 2e-5 were added. Best on validation: 1e-5 (80.2). Training: 2 passes, beta 0.1.</p>
+<p class="src">Log entries 17 and 18. The two larger learning rates were added after the first three results were seen.</p></div>
+
+<div class="step"><h3><span>11</span>Main result on the test sets (Nov 27)</h3>
+<p>All models were scored on the lab GPU. With the original answer reader: base 63.4 / 74.7 / 79.2 (GSM8K test / SVAMP / ASDiv); SFT 61.0 / 66.0 / 79.6; DPO 69.9 / 71.8 / 80.6; GRPO 77.8 / 81.6 / 88.0; coin-flip GRPO 65.6 / 74.7 / 80.9. Exact McNemar tests compare each seed with the base model.</p>
+<p class="src">Log entry 19. Corrected numbers are in step 20 and in "Final numbers".</p></div>
+
+<div class="step"><h3><span>12</span>Instruct study re-scored with the penalty off (Nov 27)</h3>
+<p>GSM8K test: baseline 70.1, SFT 65.6, DPO 71.9, GRPO 72.9. So GRPO adds 2.8 points on the Instruct model. The order of the methods is the same in both studies.</p>
+<p class="src">Log entry 20.</p></div>
+
+<div class="step"><h3><span>13</span>Sampled answers (Nov 27)</h3>
+<p>Each model answered each GSM8K test and SVAMP question 8 times at temperature 1.0. Share of single answers that are right on GSM8K: base 37.2, SFT 35.6, DPO 60.0, GRPO 74.6. DPO and GRPO mainly make the model consistent.</p>
+<p class="src">Log entries 21 and 26.</p></div>
+
+<div class="step"><h3><span>14</span>Why SFT fails: two checks (Nov 27)</h3>
+<p><b>Answer check.</b> SFT answers are half as long and almost all end in the trained format. Where the base model is right and SFT is wrong on SVAMP (48 questions), the SFT answer is two or three short lines with the wrong operation. This is a reading of examples, not a controlled test.</p>
+<p><b>Memorization test.</b> The model gets the first half of a question and continues. The untouched base model writes the second half word for word for 89.0% of GSM8K training questions, 88.4% of our validation questions, and 0.0% of GSM8K test questions (SVAMP 1.0%, ASDiv 3.8%). 500 questions per set.</p>
+<p>So the training questions were in the model's pretraining data. Our validation questions come from the same split, so validation scores are inflated; they were used only to choose settings.</p>
+<p class="src">Log entries 22 and 23. The test shows the model saw the questions. That this is the cause of SFT's failure is our interpretation, supported by step 17.</p></div>
+
+<div class="step"><h3><span>15</span>Hand-grading samples (Nov 27 to 30)</h3>
+<p><b>Instruct study:</b> 400 answers drawn; 140 were graded by two people (same score on 95.0%).</p>
+<p><b>Base study:</b> 300 answers drawn: for each of the four models, 50 with the right final number and 25 with the wrong one. Each answer was graded blind by two of you (0 = invalid, 1 = partly correct, 2 = fully valid) and the third settled disagreements. The page does not show which model wrote an answer.</p>
+<p class="src">Log entries 24, 32 and 35. Blinding is not perfect: SFT answers are short and end in "#### n", so a grader can often guess them.</p></div>
+
+<div class="step"><h3><span>16</span>The LLM judge (Nov 27 to 28)</h3>
+<p>The judge reads the question, the reference solution, the gold answer and the model's answer cut into steps. It returns a verdict per step, the first error, and a 0/1/2 score. The prompt was tuned on 40 hand-graded validation answers and then frozen.</p>
+<p>First judge: Meta's Muse Ember (your decision that day). It graded 15,172 test answers. Then you decided that every reported judge number must come from Claude, as in the proposal. Claude Haiku 5.5 re-graded everything with the same prompt. The two judges gave the same score on 96.1% of the 15,172 answers. Only Claude's numbers are reported.</p>
+<p class="src">Log entries 25, 27 and 31.</p></div>
+
+<div class="step"><h3><span>17</span>Follow-up: SFT and DPO on the model's own answers (Nov 27 to 28)</h3>
+<p>You asked to give SFT and DPO the same sampled answers that GRPO's budget matches, and to try to improve them.</p>
+<p><b>SFT on the model's own correct answers</b> (25,924 answers, 3 passes): GSM8K test 65.8, SVAMP 77.1, ASDiv 80.7 with the original reader. It beats the base model on all three test sets. This variant uses the correctness check, so it is no longer "learning from reference solutions".</p>
+<p><b>DPO with all 32,218 pairs.</b> With the plain loss it got worse (validation 74.2; one answer in ten never finished). With an added likelihood term from the literature it reached 81.6 on validation, but on the test sets it was within one point of the first DPO run.</p>
+<p class="src">Log entries 28, 29 and 30. Some SFT variants were added after the first pilots were seen; all were chosen on validation.</p></div>
+
+<div class="step"><h3><span>18</span>First deck, and the hand-grading results (Nov 29 to 30)</h3>
+<p>A first 11-slide deck was made and later rebuilt; you rejected both. The 600 hand grades were completed: the two graders gave the same score on 264 of 300 answers (88.0%); all 36 disagreements were settled.</p>
+<p class="src">Log entries 34 to 39.</p></div>
+
+<div class="step"><h3><span>19</span>Three problems you noticed in the answers (Nov 30)</h3>
+<p><b>The leftover line.</b> Base and DPO answers often end with "You are an AI assistant that helps people find information…" after the answer (base 14 to 21% of test answers, DPO 23 to 40%, SFT and GRPO 0%). It has no number, so the score is unaffected. Likely cause, not tested: the base model was never trained to stop, and continues with a system prompt that was common in its pretraining data.</p>
+<p><b>The answer reader.</b> It took the last number in the answer. "Final answer: James delivers 1000 bags in 5 days" was read as 5.</p>
+<p><b>Faulty test questions.</b> In the 100 wrong answers you graded, about 13 had a wrong gold answer or an unanswerable question, almost all in SVAMP and ASDiv.</p>
+<p class="src">Log entry 35.</p></div>
+
+<div class="step"><h3><span>20</span>Corrected answer reader (Nov 30)</h3>
+<p>New rule, used only when the answer has no "#### n": if a line states the answer with a keyword ("Final answer:", "The answer is", "Answer:"), take the first number after the keyword. The rule was designed on validation answers only. On validation it fixed 18 base-model answers and broke 5. Every model was re-scored. Training rewards and DPO pairs used the original reader and were not changed.</p>
+<p>Effect: base +1.4 / +1.6 / +2.3 points; DPO +0.3 / +0.3 / +0.6; SFT 0; GRPO 0 / −0.3 / +0.2. McNemar tests were re-run.</p>
+<p class="src">Log entries 37 and 39. Code: <code>extract_answer_v2</code> in <code>src/common.py</code>, <code>src/rescore_v2.py</code>.</p></div>
+
+<div class="step"><h3><span>21</span>Arithmetic checker (Nov 30)</h3>
+<p>The script from the proposal finds each written calculation and recomputes it. It was tested on the 1,319 GSM8K reference solutions: it finds 80.3% of the marked calculations, raises 3 false alarms in 3,585, and catches 86.0% of 500 deliberately wrong results. Run on the base study: 95 to 99% of written calculations are correct for every model. Answers with an arithmetic error on GSM8K test: base 3.0%, SFT 6.4%, DPO 3.6%, GRPO 1.6%.</p>
+<p class="src">Log entry 40. Until Nov 30 this had only been run on the instruct study.</p></div>
+
+<div class="step"><h3><span>22</span>Judge on every seed (Nov 30)</h3>
+<p>Claude Haiku 5.5 graded seeds 2 and 3 of SFT, DPO and GRPO (22,758 answers, $3.90). The judge now covers every model and seed.</p>
+<p class="src">Log entry 42.</p></div>
+
+<div class="step"><h3><span>23</span>Remaining proposal items (Nov 30)</h3>
+<p>Weighted kappa, confidence intervals, format compliance, DPO pair yield, time per seed, inference time, total hours per method.</p>
+<p class="src">Log entries 41, 43 and 44.</p></div>
+
+<div class="step"><h3><span>24</span>Running now</h3>
+<p><b>DPO with new pairs.</b> Both arms start from the trained DPO model (seed 1) and train one more round. One arm uses pairs re-sampled from that model; the other reuses the old pairs. It tests whether DPO falls short because its pairs are never refreshed. Started Nov 30, 21:19, on the lab GPU; about 23% of the sampling was done when this page was written.</p>
+<p><b>Second grading round.</b> 100 more right answers and 40 answers for the calculation check, waiting for the three of you.</p>
+<p class="src">Log entries 41 and 43. Code: <code>src/run_study_b3.py</code>.</p></div>
+</section>
+
+<section id="final">
+<h2>Final numbers (base study, corrected reader)</h2>
+<h3>Exact-match solve rate, %, mean of 3 seeds</h3>
+<div class="tw"><table>
+<tr><th>Model</th><th>GSM8K test</th><th>SVAMP</th><th>ASDiv</th><th>Beats base on all three?</th></tr>
+<tr><td>Base, no fine-tuning</td><td>64.8</td><td>76.3</td><td>81.5</td><td></td></tr>
+<tr><td>SFT on reference solutions</td><td>61.0</td><td>66.0</td><td>79.6</td><td>No (below on all three)</td></tr>
+<tr><td>DPO, 10,014 pairs</td><td>70.2</td><td>72.1</td><td>81.2</td><td>No (GSM8K only)</td></tr>
+<tr><td>GRPO</td><td>77.8</td><td>81.3</td><td>88.2</td><td>Yes</td></tr>
+<tr><td>GRPO with coin-flip reward (1 run)</td><td>67.8</td><td>73.0</td><td>82.9</td><td>No</td></tr>
+<tr><td>SFT on own correct answers (follow-up)</td><td>67.9</td><td>78.3</td><td>82.8</td><td>Yes</td></tr>
+<tr><td>DPO, all pairs + likelihood term (follow-up)</td><td>69.2</td><td>72.4</td><td>83.0</td><td>No (below on SVAMP)</td></tr>
+</table></div>
+<h3>Is the difference from the base model significant? (exact McNemar test, p for seeds 1, 2, 3)</h3>
+<div class="tw"><table>
+<tr><th>Method</th><th>GSM8K test</th><th>SVAMP</th><th>ASDiv</th></tr>
+<tr><td>SFT (reference)</td><td>0.012, 0.013, 0.002 (worse)</td><td>below 0.001, all (worse)</td><td>0.014, 0.042, 0.074 (worse)</td></tr>
+<tr><td>DPO</td><td>0.056, below 0.001, below 0.001</td><td>0.053, 1.0, 0.017</td><td>0.092, 0.79, 0.60</td></tr>
+<tr><td>GRPO</td><td>below 0.001, all</td><td>0.105, 0.010, 0.193</td><td>below 0.001, all</td></tr>
+</table></div>
+<p class="warn">GRPO's SVAMP gain (+5.0 points on 300 questions) is significant for one of the three seeds only. The follow-up models have not been tested with the corrected reader.</p>
+<h3>Reasoning graded by the judge: answers with fully valid reasoning, %, mean of 3 seeds</h3>
+<div class="tw"><table>
+<tr><th>Model</th><th>GSM8K test</th><th>SVAMP</th><th>ASDiv</th><th>Right answers with a flaw, GSM8K</th></tr>
+<tr><td>Base</td><td>64.5</td><td>72.0</td><td>81.6</td><td>3.5</td></tr>
+<tr><td>SFT (reference)</td><td>57.1</td><td>61.1</td><td>77.0</td><td>7.0</td></tr>
+<tr><td>DPO</td><td>66.9</td><td>66.2</td><td>79.4</td><td>5.6</td></tr>
+<tr><td>GRPO</td><td>75.2</td><td>75.3</td><td>86.5</td><td>3.5</td></tr>
+</table></div>
+<h3>Hand grades (300 answers) and the judge</h3>
+<ul>
+<li>Two graders: same score on 88.0%; kappa 0.77; weighted kappa 0.84.</li>
+<li>Judge against your consensus: same score on 85.3%; kappa 0.71; weighted kappa 0.80; macro F1 68.9.</li>
+<li>Per class (precision / recall / F1): fully valid 97.9 / 94.1 / 96.0; partly correct 50.0 / 25.0 / 33.3; invalid 64.7 / 96.5 / 77.5.</li>
+<li>Right answers with flawed reasoning: base 1 of 50; SFT 0 of 50; DPO 0 of 50; GRPO 0 of 50.</li>
+</ul>
+<p class="warn">The judge figures above count four DPO answers as "fully valid". Both graders gave them 1 with the note "irrelevant statement"; the only extra text in all four is the leftover "AI assistant" line, and your rule is that this line is not a reasoning error. As graded, DPO is 4 of 50 and the judge agreement is 84.0% (kappa 0.68). The grading page itself was not changed.</p>
+<h3>Time</h3>
+<div class="tw"><table>
+<tr><th>Method</th><th>One training run</th><th>Total with preparation and tuning</th><th>Full test run (3,793 questions)</th></tr>
+<tr><td>SFT</td><td>5.5 min, lab GPU, 13.6 GB</td><td>about 1.0 hour</td><td>15 to 16 min</td></tr>
+<tr><td>DPO</td><td>35 to 37 min, lab GPU, 31.1 GB</td><td>about 9.2 hours (5.1 hours to make the answers)</td><td>19 to 26 min</td></tr>
+<tr><td>GRPO</td><td>51 to 58 min, rented H100, about $4</td><td>about 5.2 hours</td><td>15 to 17 min</td></tr>
+</table></div>
+</section>
+
+<section id="doubt">
+<h2>Weak points and choices changed after seeing a result</h2>
+<p>These are the places where a careful reader could object. Each one is true and is recorded in the log.</p>
+<ol>
+<li><b>The model differs from the proposal.</b> The proposal names the Instruct model; the talk presents the base model. The Instruct study exists and shows the same order of methods.</li>
+<li><b>The answer reader was corrected after the test results were known.</b> The new rule was designed on validation answers and applied to every model, and it lowers our own headline (GRPO's gain went from 14.4 to 13.0 points). It is still not perfect in either direction.</li>
+<li><b>The repetition penalty was switched off after the first results.</b> The decision was made on validation and applies to every model.</li>
+<li><b>Learning-rate lists were extended after early runs.</b> GRPO: 1e-5 was added. DPO: 1e-5 and 2e-5 were added. SFT follow-up: 3-pass variants were added. All were chosen on validation, but validation is memorized (see 5).</li>
+<li><b>Validation is contaminated.</b> The model has memorized 88.4% of our validation questions. Validation was used only to choose settings; no validation number is reported as a result.</li>
+<li><b>GRPO ran on a different GPU</b> from SFT and DPO, so training times are not directly comparable. GRPO's memory figure is from a pilot run.</li>
+<li><b>The coin-flip control is one run.</b> It is 3.0 points above the base model on GSM8K (p = 0.022) and below it on SVAMP.</li>
+<li><b>GRPO on SVAMP is weak evidence.</b> Significant for one of three seeds.</li>
+<li><b>The hand audit is smaller than proposed.</b> 50 right + 25 wrong per model (300), not 75 + 25 (400). The second grading round closes this gap when it is graded.</li>
+<li><b>Blinding is imperfect</b> for SFT answers (short, fixed format).</li>
+<li><b>Why DPO falls short is not yet shown.</b> More pairs did not help. The "pairs are never refreshed" explanation is being tested now.</li>
+<li><b>Why SFT fails is partly interpretation.</b> The memorization test shows exposure; the follow-up (SFT on own answers works) supports the reading; no experiment isolates the cause completely.</li>
+<li><b>Test data has faults.</b> About 13 of 100 graded wrong answers had a faulty question or gold answer. Both judges also rate about 25% of the base model's "wrong" ASDiv answers as valid.</li>
+<li><b>The first judge was not Claude.</b> Muse Ember was used first, then replaced. Only Claude numbers are reported.</li>
+<li><b>A dropped control.</b> We never re-trained the Instruct model with the stronger GRPO settings, so "the base model has more to learn" and "the settings were stronger" are not separated.</li>
+<li><b>My own errors in this conversation.</b> I first gave GRPO's training time as 75.5 minutes (that was a pilot run); I first estimated the reader problem at up to 5 points (the real correction is about 2); I said GRPO seed 1's time was not recorded (it is 57.5 minutes). Each was corrected in the log.</li>
+</ol>
+</section>
+
+<section id="proposal">
+<h2>The proposal, line by line</h2>
+<div class="tw"><table>
+<tr><th>Promised</th><th>Status</th></tr>
+<tr><td>Sai: SFT with SFTTrainer, tuned on validation; arithmetic checker tested on marked calculations and wrong examples</td><td>Done. Checker coverage on model answers needs the 40 hand-marked answers.</td></tr>
+<tr><td>Ashrith: 8 answers per question, right/wrong pairs for DPOTrainer, pair yield; blind grading sheet and agreement</td><td>Done (5,718 of 6,725 questions gave a pair).</td></tr>
+<tr><td>Chandra: GRPOTrainer, 8 answers per question, reward 1/0, track all-right and all-wrong groups; judge pipeline</td><td>Done. Group counts for the final three runs still have to be pulled from the cloud logs (the first run had 5,573 mixed groups of 6,720).</td></tr>
+<tr><td>Solve rate, format compliance, response length, training time, peak memory, 3 seeds, McNemar tests, extraction failures</td><td>Done.</td></tr>
+<tr><td>Human audit: 75 right + 25 wrong per model, two graders, weighted kappa, 95% intervals</td><td>50 + 25 done; 25 more per model waiting to be graded.</td></tr>
+<tr><td>Judge: Claude Haiku 5.5 on every model and seed, prompt tuned on 40 answers and frozen, compared with human grades, weighted kappa at least 0.6</td><td>Done (weighted kappa 0.80).</td></tr>
+<tr><td>Model: Qwen2.5-1.5B-Instruct</td><td>Done as a first study; the talk presents the base model.</td></tr>
+</table></div>
+</section>
+
+<section id="files">
+<h2>Where to check each thing yourself</h2>
+<div class="tw"><table>
+<tr><th>What</th><th>Where</th></tr>
+<tr><td>The full record</td><td><code>docs/experiment_log.md</code> (44 entries)</td></tr>
+<tr><td>Every answer of every model</td><td><code>study/eval/&lt;model&gt;/&lt;set&gt;_predictions.jsonl</code> (question, gold, answer text, number read, right or wrong). Base study models start with <code>b_</code>; follow-ups with <code>b2_</code>.</td></tr>
+<tr><td>Re-compute all solve rates and tests</td><td><code>python -m src.stats_b</code> (original reader), <code>python -m src.rescore_v2 test</code> (corrected reader)</td></tr>
+<tr><td>Answer reader</td><td><code>src/common.py</code>: <code>extract_answer</code>, <code>extract_answer_v2</code>, <code>truncate_completion</code></td></tr>
+<tr><td>Training scripts</td><td><code>src/train_sft.py</code>, <code>src/train_dpo.py</code>, <code>src/train_grpo.py</code>, <code>src/build_dpo_data.py</code>; pipelines <code>src/run_study_b.py</code>, <code>run_study_b2.py</code>, <code>run_study_b3.py</code></td></tr>
+<tr><td>Training time and memory per run</td><td><code>study/ckpt/&lt;model&gt;/train_stats.json</code>; GRPO: <code>study/logs/modal_b_grpo_*</code></td></tr>
+<tr><td>Memorization test</td><td><code>src/memorization_probe.py</code>, <code>study/memorization/</code></td></tr>
+<tr><td>Judge</td><td><code>src/judge.py</code>, prompt <code>src/judge_prompt.md</code>, results <code>study/judge/claude-haiku-5-5/</code></td></tr>
+<tr><td>Arithmetic checker</td><td><code>src/arith_check.py</code>, results <code>study/arith/summary_b.json</code></td></tr>
+<tr><td>Hand grades</td><td>The two grading pages (database), sample keys in <code>study/audit_b/key.json</code> and <code>study/audit_b2/key.json</code></td></tr>
+</table></div>
+</section>
+
+<section id="money">
+<h2>Money spent</h2>
+<ul>
+<li>Modal (GRPO on the H100): about $32 of the $55 credit.</li>
+<li>Meta API (first judge): about $13.80.</li>
+<li>Anthropic API (Claude judge): about $8.20 by the script's price table ($2.82 + $1.48 + $3.90); not checked against the billing page.</li>
+<li>Runpod: $0.39.</li>
+</ul>
+</section>
+
+<section id="open">
+<h2>Still open</h2>
+<ul>
+<li>DPO experiment with new pairs: running.</li>
+<li>Second grading round: 100 answers and 40 calculation checks, by the three of you.</li>
+<li>GRPO group counts for seeds 1 to 3 from the cloud logs.</li>
+<li>McNemar tests for the follow-up models with the corrected reader.</li>
+<li>The story for the talk, then the slides, then the report (due Dec 6).</li>
+</ul>
+</section>
+</main>
