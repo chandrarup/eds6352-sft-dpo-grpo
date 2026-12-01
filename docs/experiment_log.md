@@ -848,6 +848,27 @@ GRPO's SVAMP gain (+5.0 mean, 300 questions) is significant for one of three see
 
 **Deck:** animated version 11 at https://claude.ai/artifact/Hh6fYdi3yCTusbZv2ixh1M; a copy with no click steps, for PowerPoint or PDF export, at https://claude.ai/artifact/GgxWnFpRA1FmywHce7kFzD. Wording changed to "base model" (not "untrained"); the DPO cause is stated as an untested hypothesis; the instruct model is mentioned only if asked. Speaker scripts total about 1,400 words (10 minutes at 140 words per minute) plus 11 clicks.
 
+## 40. Arithmetic checker run on the base-model study; proposal checklist (Nov 30, night)
+
+The proposal's arithmetic verification (Sai's component) had results only for the instruct-model run. `python -m src.arith_check score` was run on base and all three seeds of SFT, DPO, GRPO (base-model study). Results in `study/arith/summary_b.json` (the instruct-run `summary.json` is unchanged) and per-response files under `study/arith/b_*`.
+
+Checker validation on the 1,319 GSM8K test reference solutions (unchanged): recovers 80.3% of the marked calculations from plain text, 3 false error flags in 3,585 extracted steps (0.1%), detects 86.0% of 500 deliberately wrong results.
+
+Mean over seeds, GSM8K test / SVAMP / ASDiv:
+
+| System | Calculations recomputed correct, % | Responses with a checkable calculation, % | Responses with an arithmetic error, % | Right-answer responses with an arithmetic error, % |
+|---|---|---|---|---|
+| Base | 98.4 / 96.9 / 98.2 | 66.6 / 40.0 / 39.0 | 3.0 / 1.7 / 1.0 | 0.8 / 0.0 / 0.2 |
+| SFT | 97.6 / 94.7 / 97.8 | 90.3 / 84.7 / 77.5 | 6.4 / 6.1 / 2.2 | 0.7 / 2.0 / 0.5 |
+| DPO | 98.4 / 96.6 / 97.3 | 81.8 / 63.3 / 54.9 | 3.6 / 3.3 / 1.3 | 0.7 / 0.3 / 0.2 |
+| GRPO | 99.3 / 95.0 / 98.2 | 79.7 / 60.8 / 56.3 | 1.6 / 3.7 / 1.0 | 0.2 / 0.5 / 0.4 |
+
+- Arithmetic is rarely the problem: 95 to 99% of written calculations are correct for every system, which agrees with the human graders (most first errors are "wrong operation or setup").
+- SFT writes the most checkable calculations and has the most responses with an arithmetic error on GSM8K (6.4% against 3.0% for base); GRPO has the fewest (1.6%).
+- The checker scores the full completion and uses the original answer reader for "right answer". Not yet done from the proposal: coverage against calculations marked by hand in a sample of model responses.
+
+**Proposal items still open for the base-model study:** hand-marked coverage sample for the checker; the judge on seeds 2 and 3 (seed 1 only so far); weighted kappa and 95% confidence intervals for the 300-item audit; the audit has 50 right + 25 wrong answers per system (300), not the 75 + 25 (400) in the proposal; format compliance; GRPO all-correct and all-wrong group counts and the DPO pair yield need to be pulled into the report.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
