@@ -795,6 +795,38 @@ So the base and DPO scores are understated by up to about 2 to 5 points and the 
 
 **Open decisions:** headline numbers (original answer reader, corrected, or both); grading rule for the leftover assistant line; whether the proposal names the instruct or the base model; RLHF/RLVR wording for DPO; presenting medium; slide count and speaker split.
 
+## 37. Corrected answer reader, final Part B human grades, and training cost (Nov 30, night)
+
+**Decision (user):** correct the answer reader, re-score every model, and report the corrected scores. The leftover "You are an AI assistant..." line was graded 2 (not a reasoning flaw) by all three graders; the team lead will say this upfront.
+
+**Corrected reader (`extract_answer_v2` in `src/common.py`, script `src/rescore_v2.py`).** Unchanged when the answer has `####` or a boxed number. Otherwise, if a line states the answer with a keyword ("Final answer:", "The answer is", "Answer:"), it takes the first number after the keyword on that line instead of the last number in the text. The rule was chosen on GSM8K validation only (base model: 18 answers gained, 5 lost; examples such as "Final answer: James delivers 1000 bags in 5 days."). It is still imperfect: a sentence such as "The load of 12 crates ... will weigh 96 kilograms" is now read as 12. Training rewards and DPO pair labels used the original reader and are not changed. The script reproduces every stored score exactly with the original reader.
+
+Test sets, exact-match solve rate (%), mean of 3 seeds where there are seeds. Original reader in brackets.
+
+| System | GSM8K test | SVAMP | ASDiv |
+|---|---|---|---|
+| Base | 64.8 (63.4) | 76.3 (74.7) | 81.5 (79.2) |
+| SFT, reference solutions | 61.0 (61.0) | 66.0 (66.0) | 79.6 (79.6) |
+| DPO | 70.2 (69.9) | 72.1 (71.8) | 81.2 (80.6) |
+| GRPO | 77.8 (77.8) | 81.3 (81.6) | 88.2 (88.0) |
+| GRPO, random reward (1 seed) | 67.8 (65.6) | 73.0 (74.7) | 82.9 (80.9) |
+| SFT on own correct answers | 67.9 (65.8) | 78.3 (77.1) | 82.8 (80.7) |
+| DPO follow-up | 69.2 (68.5) | 72.4 (72.1) | 83.0 (81.6) |
+
+Gain over base with the corrected reader (GSM8K / SVAMP / ASDiv): GRPO +13.0 / +5.0 / +6.7; DPO +5.4 / -4.2 / -0.3; SFT -3.8 / -10.3 / -1.9; random-reward GRPO +3.0 / -3.3 / +1.4; SFT on own answers +3.1 / +2.0 / +1.3.
+
+- The correction is smaller than the upper bound in entry 35 (base +1.4 / +1.6 / +2.3, not +3.5 / +3.3 / +4.6), because that bound counted any answer whose last line contains the gold number.
+- The order of the methods is unchanged. DPO now gains on GSM8K only and is below base on SVAMP.
+- The random-reward control is 3.0 points above base on GSM8K (one seed) and below it on SVAMP, so about 10 of GRPO's 13 points on GSM8K are attributable to the correctness reward.
+- Significance tests (McNemar) have not been re-run with the corrected reader.
+- Files: `study/report/rescore_v2_val.json`, `study/report/rescore_v2_test.json`.
+
+**Part B human grading, final.** All 36 disagreements are now adjudicated (300 items with a consensus). Two graders: same score on 264 of 300 (88.0%), kappa 0.77. Claude judge against consensus (rows human 0/1/2, columns judge): [55,0,2], [28,10,6], [2,10,187]; 84.0% same, kappa 0.68, macro precision / recall / F1 70.2 / 71.1 / 67.9. Per class precision / recall / F1: invalid 64.7 / 96.5 / 77.5; partly correct 50.0 / 22.7 / 31.2; fully valid 95.9 / 94.0 / 94.9. Right answers with flawed reasoning by consensus: base 1 of 50, SFT 0 of 50, DPO 4 of 50, GRPO 0 of 50. These replace the provisional figures in entry 35.
+
+**Training cost, base-model runs** (from each run's `train_stats.json`; mean of 3 seeds): SFT 5.5 minutes, 13.6 GB peak, lab GPU; DPO 35.7 minutes, 31.1 GB, lab GPU, plus sampling the answers for 10,014 pairs beforehand; GRPO 75.5 minutes, 59 GB, rented H100, about $5 per run. SFT on own correct answers 44.2 minutes. The GPUs differ, so times are indicative only.
+
+**Proposal check:** the approved proposal names Qwen2.5-1.5B-Instruct. The talk presents the base-model study, so one spoken sentence and the backup slide must cover the change.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.

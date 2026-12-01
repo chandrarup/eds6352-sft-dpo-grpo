@@ -1,0 +1,95 @@
+{
+ "base/gsm8k_val": {
+  "runs": 1,
+  "n": 748,
+  "stored": 76.7,
+  "old": 76.7,
+  "new": 78.5,
+  "new_sd": null,
+  "gained": 18,
+  "lost": 5,
+  "per_run_new": [
+   78.5
+  ]
+ },
+ "sft/gsm8k_val": {
+  "runs": 1,
+  "n": 748,
+  "stored": 76.5,
+  "old": 76.5,
+  "new": 76.5,
+  "new_sd": null,
+  "gained": 0,
+  "lost": 0,
+  "per_run_new": [
+   76.5
+  ]
+ },
+ "dpo/gsm8k_val": {
+  "runs": 1,
+  "n": 748,
+  "stored": 80.2,
+  "old": 80.2,
+  "new": 80.9,
+  "new_sd": null,
+  "gained": 6,
+  "lost": 1,
+  "per_run_new": [
+   80.9
+  ]
+ },
+ "grpo/gsm8k_val": {
+  "runs": 3,
+  "n": 748,
+  "stored": 88.5,
+  "old": 88.5,
+  "new": 88.5,
+  "new_sd": 0.9,
+  "gained": 0,
+  "lost": 0,
+  "per_run_new": [
+   88.0,
+   88.0,
+   89.6
+  ]
+ },
+ "grpo_random/gsm8k_val": {
+  "runs": 1,
+  "n": 748,
+  "stored": 75.4,
+  "old": 75.4,
+  "new": 79.4,
+  "new_sd": null,
+  "gained": 35,
+  "lost": 5,
+  "per_run_new": [
+   79.4
+  ]
+ },
+ "sft_own/gsm8k_val": {
+  "runs": 1,
+  "n": 748,
+  "stored": 79.5,
+  "old": 79.5,
+  "new": 81.3,
+  "new_sd": null,
+  "gained": 20,
+  "lost": 7,
+  "per_run_new": [
+   81.3
+  ]
+ },
+ "dpo_followup/gsm8k_val": {
+  "runs": 1,
+  "n": 748,
+  "stored": 81.6,
+  "old": 81.6,
+  "new": 82.5,
+  "new_sd": null,
+  "gained": 9,
+  "lost": 2,
+  "per_run_new": [
+   82.5
+  ]
+ }
+}

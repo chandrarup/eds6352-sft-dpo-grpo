@@ -77,6 +77,22 @@ def extract_answer(text: str):
     return _to_number(m[-1]) if m else None
 
 
+def extract_answer_v2(text: str):
+    """Corrected reader, used for re-scoring only (training rewards and pair labels used extract_answer).
+    Same as extract_answer, except when there is no '####' or \\boxed answer: if a line states the answer
+    with a keyword ("Final answer: James delivers 1000 bags in 5 days."), take the FIRST number after the
+    keyword on that line instead of the last number in the text. Rule chosen on GSM8K validation only."""
+    if re.search(r"####\s*\$?\s*(?:" + _NUM + ")", text) or re.search(r"\\boxed\{\s*\$?(?:" + _NUM + r")\s*\}", text):
+        return extract_answer(text)
+    for line in text.split("\n"):
+        m = re.search(r"final answer|the answer is|answer:", line, re.I)
+        if m:
+            nums = re.findall(_NUM, line[m.end():])
+            if nums:
+                return _to_number(nums[0])
+    return extract_answer(text)
+
+
 def is_correct(pred, gold, tol: float = 1e-4) -> bool:
     return pred is not None and gold is not None and abs(pred - gold) <= tol * max(1.0, abs(gold))
 

@@ -1,0 +1,305 @@
+{
+ "base/gsm8k": {
+  "runs": 1,
+  "n": 1319,
+  "stored": 63.4,
+  "old": 63.4,
+  "new": 64.8,
+  "new_sd": null,
+  "gained": 28,
+  "lost": 9,
+  "per_run_new": [
+   64.8
+  ]
+ },
+ "base/svamp": {
+  "runs": 1,
+  "n": 300,
+  "stored": 74.7,
+  "old": 74.7,
+  "new": 76.3,
+  "new_sd": null,
+  "gained": 5,
+  "lost": 0,
+  "per_run_new": [
+   76.3
+  ]
+ },
+ "base/asdiv": {
+  "runs": 1,
+  "n": 2174,
+  "stored": 79.2,
+  "old": 79.2,
+  "new": 81.5,
+  "new_sd": null,
+  "gained": 57,
+  "lost": 8,
+  "per_run_new": [
+   81.5
+  ]
+ },
+ "sft/gsm8k": {
+  "runs": 3,
+  "n": 1319,
+  "stored": 61.0,
+  "old": 61.0,
+  "new": 61.0,
+  "new_sd": 0.5,
+  "gained": 0,
+  "lost": 0,
+  "per_run_new": [
+   61.3,
+   61.3,
+   60.5
+  ]
+ },
+ "sft/svamp": {
+  "runs": 3,
+  "n": 300,
+  "stored": 66.0,
+  "old": 66.0,
+  "new": 66.0,
+  "new_sd": 0.6,
+  "gained": 0,
+  "lost": 0,
+  "per_run_new": [
+   65.3,
+   66.3,
+   66.3
+  ]
+ },
+ "sft/asdiv": {
+  "runs": 3,
+  "n": 2174,
+  "stored": 79.6,
+  "old": 79.6,
+  "new": 79.6,
+  "new_sd": 0.3,
+  "gained": 0,
+  "lost": 0,
+  "per_run_new": [
+   79.3,
+   79.7,
+   79.9
+  ]
+ },
+ "dpo/gsm8k": {
+  "runs": 3,
+  "n": 1319,
+  "stored": 69.9,
+  "old": 69.9,
+  "new": 70.2,
+  "new_sd": 2.9,
+  "gained": 14,
+  "lost": 3,
+  "per_run_new": [
+   67.6,
+   73.3,
+   69.6
+  ]
+ },
+ "dpo/svamp": {
+  "runs": 3,
+  "n": 300,
+  "stored": 71.8,
+  "old": 71.8,
+  "new": 72.1,
+  "new_sd": 3.6,
+  "gained": 3,
+  "lost": 0,
+  "per_run_new": [
+   71.3,
+   76.0,
+   69.0
+  ]
+ },
+ "dpo/asdiv": {
+  "runs": 3,
+  "n": 2174,
+  "stored": 80.6,
+  "old": 80.6,
+  "new": 81.2,
+  "new_sd": 1.1,
+  "gained": 63,
+  "lost": 22,
+  "per_run_new": [
+   79.9,
+   81.7,
+   82.0
+  ]
+ },
+ "grpo/gsm8k": {
+  "runs": 3,
+  "n": 1319,
+  "stored": 77.8,
+  "old": 77.8,
+  "new": 77.8,
+  "new_sd": 1.0,
+  "gained": 1,
+  "lost": 0,
+  "per_run_new": [
+   78.1,
+   76.7,
+   78.6
+  ]
+ },
+ "grpo/svamp": {
+  "runs": 3,
+  "n": 300,
+  "stored": 81.6,
+  "old": 81.6,
+  "new": 81.3,
+  "new_sd": 1.8,
+  "gained": 0,
+  "lost": 2,
+  "per_run_new": [
+   80.7,
+   83.3,
+   80.0
+  ]
+ },
+ "grpo/asdiv": {
+  "runs": 3,
+  "n": 2174,
+  "stored": 88.0,
+  "old": 88.0,
+  "new": 88.2,
+  "new_sd": 0.5,
+  "gained": 14,
+  "lost": 1,
+  "per_run_new": [
+   88.7,
+   88.1,
+   87.7
+  ]
+ },
+ "grpo_random/gsm8k": {
+  "runs": 1,
+  "n": 1319,
+  "stored": 65.6,
+  "old": 65.6,
+  "new": 67.8,
+  "new_sd": null,
+  "gained": 34,
+  "lost": 5,
+  "per_run_new": [
+   67.8
+  ]
+ },
+ "grpo_random/svamp": {
+  "runs": 1,
+  "n": 300,
+  "stored": 74.7,
+  "old": 74.7,
+  "new": 73.0,
+  "new_sd": null,
+  "gained": 2,
+  "lost": 7,
+  "per_run_new": [
+   73.0
+  ]
+ },
+ "grpo_random/asdiv": {
+  "runs": 1,
+  "n": 2174,
+  "stored": 80.9,
+  "old": 80.9,
+  "new": 82.9,
+  "new_sd": null,
+  "gained": 73,
+  "lost": 29,
+  "per_run_new": [
+   82.9
+  ]
+ },
+ "sft_own/gsm8k": {
+  "runs": 3,
+  "n": 1319,
+  "stored": 65.8,
+  "old": 65.8,
+  "new": 67.9,
+  "new_sd": 0.7,
+  "gained": 105,
+  "lost": 24,
+  "per_run_new": [
+   68.5,
+   68.1,
+   67.0
+  ]
+ },
+ "sft_own/svamp": {
+  "runs": 3,
+  "n": 300,
+  "stored": 77.1,
+  "old": 77.1,
+  "new": 78.3,
+  "new_sd": 1.2,
+  "gained": 11,
+  "lost": 0,
+  "per_run_new": [
+   77.3,
+   79.7,
+   78.0
+  ]
+ },
+ "sft_own/asdiv": {
+  "runs": 3,
+  "n": 2174,
+  "stored": 80.7,
+  "old": 80.7,
+  "new": 82.8,
+  "new_sd": 0.3,
+  "gained": 170,
+  "lost": 34,
+  "per_run_new": [
+   82.8,
+   82.5,
+   83.0
+  ]
+ },
+ "dpo_followup/gsm8k": {
+  "runs": 3,
+  "n": 1319,
+  "stored": 68.5,
+  "old": 68.5,
+  "new": 69.2,
+  "new_sd": 0.5,
+  "gained": 31,
+  "lost": 4,
+  "per_run_new": [
+   69.6,
+   69.4,
+   68.6
+  ]
+ },
+ "dpo_followup/svamp": {
+  "runs": 3,
+  "n": 300,
+  "stored": 72.1,
+  "old": 72.1,
+  "new": 72.4,
+  "new_sd": 3.7,
+  "gained": 3,
+  "lost": 0,
+  "per_run_new": [
+   70.3,
+   76.7,
+   70.3
+  ]
+ },
+ "dpo_followup/asdiv": {
+  "runs": 3,
+  "n": 2174,
+  "stored": 81.6,
+  "old": 81.6,
+  "new": 83.0,
+  "new_sd": 0.5,
+  "gained": 125,
+  "lost": 33,
+  "per_run_new": [
+   82.8,
+   82.6,
+   83.6
+  ]
+ }
+}
