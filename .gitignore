@@ -27,3 +27,10 @@ study/audit_test/key.json
 study/audit_b/key.json
 study/eval/b2_*/*_predictions.jsonl
 study/eval/b2_pilot/*/*_predictions.jsonl
+
+# deck build outputs (regenerate with presentation/source)
+presentation/source/node_modules/
+presentation/source/package-lock.json
+presentation/source/deck_raw.pptx
+presentation/source/deck.pptx
+presentation/source/anim.json

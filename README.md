@@ -48,7 +48,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 `run_study` skips finished stages, so it can be restarted after an interruption. Outputs (checkpoints, predictions,
 reports) go to `study/`, which is not committed.
 
-`proposal/` holds the revised project proposal. `run_all.ps1` and `src/compare.py` are from the initial single-seed
+`proposal/` holds the revised project proposal. `presentation/` holds the final deck, its generator and the design brief for it. `run_all.ps1` and `src/compare.py` are from the initial single-seed
 setup run.
 
 Hardware: NVIDIA RTX PRO 6000 Blackwell Max-Q (96 GB), PyTorch 2.11 + CUDA 12.8, TRL 1.14, Transformers 5.19.
