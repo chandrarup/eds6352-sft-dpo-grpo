@@ -115,6 +115,41 @@ h2 {{ font-size: 58px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5p
 .dcard {{ background: #22304F; border-radius: 20px; padding: 24px 28px; display: flex; flex-direction: column; gap: 10px; }}
 .dk-sft {{ color: #9DB8F5; }} .dk-dpo {{ color: #F4B07A; }} .dk-grpo {{ color: #BCA4F5; }}
 
+/* method slides: plain explanation on top, worked example below (one click per box) */
+.how {{ display: grid; gap: 22px; }}
+.hw {{ border-radius: 18px; padding: 22px 24px; display: flex; gap: 18px; align-items: center; }}
+.hw .ic {{ width: 72px; height: 72px; border-radius: 36px; }}
+.hw .ic x-icon {{ width: 38px; height: 38px; }}
+.hw .ct {{ font-size: 33px; }}
+.hw .cx {{ font-size: 28px; font-style: italic; }}
+.exhead {{ font-size: 26px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: {C['mute']}; border-top: 3px solid {C['line']}; padding-top: 14px; }}
+.exrow {{ display: grid; gap: 24px; flex: 1; }}
+.exb {{ background: #FFFFFF; border: 3px solid {C['line']}; border-radius: 18px; padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; }}
+.exl {{ font-size: 26px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }}
+.cunit {{ font-size: 28px; font-weight: 700; color: {C['mute']}; }}
+
+/* cover: handwriting strip at the very top, repeats every 12 s */
+.cover {{ padding: 40px 96px 104px; gap: 0; }}
+.strip {{ display: flex; align-items: flex-end; gap: 30px; border-bottom: 3px solid {C['line']}; padding-bottom: 14px; }}
+.cgrp {{ display: flex; flex-direction: column; }}
+.lab {{ font-size: 24px; font-weight: 700; letter-spacing: 2px; color: {C['mute']}; }}
+.hand {{ font-family: 'Caveat', 'Segoe Print', cursive; font-size: 50px; font-weight: 700; line-height: 1.05; white-space: nowrap; }}
+.hsteps {{ display: flex; gap: 34px; }}
+.struck {{ position: relative; width: 215px; height: 54px; }}
+.strike {{ position: absolute; left: 0; top: 27px; width: 215px; height: 5px; background: {C['wrong']}; border-radius: 3px; }}
+.cv {{ animation-duration: 12s; animation-timing-function: linear; animation-iteration-count: infinite; }}
+@keyframes cv1 {{ 0%, 2% {{ opacity: 0; }} 6%, 92% {{ opacity: 1; }} 97%, 100% {{ opacity: 0; }} }}
+@keyframes cv2 {{ 0%, 14% {{ opacity: 0; }} 18%, 92% {{ opacity: 1; }} 97%, 100% {{ opacity: 0; }} }}
+@keyframes cv3 {{ 0%, 23% {{ opacity: 0; }} 27%, 92% {{ opacity: 1; }} 97%, 100% {{ opacity: 0; }} }}
+@keyframes cv4 {{ 0%, 29% {{ opacity: 0; }} 33%, 92% {{ opacity: 1; }} 97%, 100% {{ opacity: 0; }} }}
+@keyframes cv5 {{ 0%, 37% {{ opacity: 0; }} 41%, 92% {{ opacity: 1; }} 97%, 100% {{ opacity: 0; }} }}
+@keyframes cv6 {{ 0%, 45% {{ opacity: 0; }} 49%, 92% {{ opacity: 1; }} 97%, 100% {{ opacity: 0; }} }}
+.k1 {{ animation-name: cv1; }} .k2 {{ animation-name: cv2; }} .k3 {{ animation-name: cv3; }}
+.k4 {{ animation-name: cv4; }} .k5 {{ animation-name: cv5; }} .k6 {{ animation-name: cv6; }}
+.covermain {{ flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 30px; }}
+.tnum {{ font-family: 'Space Grotesk', Arial, sans-serif; font-size: 52px; font-weight: 700; color: {C['navy']}; }}
+.team {{ font-size: 38px; line-height: 1.4; color: {C['ink']}; }}
+
 /* click steps */
 .fragment {{ opacity: 0; transition: opacity 0.4s ease; }}
 .fragment.visible {{ opacity: 1; }}
@@ -135,10 +170,10 @@ def legend(items):
     return '<div class="legend">' + "".join(f'<div class="lg"><div class="sw" style="background:{c}"></div><p>{n}</p></div>' for n, c in items) + "</div>"
 
 
-def gchart(cats, series, k=6.3, bw=62):
+def gchart(cats, series, k=6.3, bw=62, unit="Exact-match solve rate (%)"):
     """cats: list of names; series: list of (name, color, [values per cat])"""
     gw = len(series) * bw + (len(series) - 1) * 6
-    out = [legend([(n, c) for n, c, _ in series]), '<div class="gchart">']
+    out = [f'<p class="cunit">{unit}</p>', legend([(n, c) for n, c, _ in series]), '<div class="gchart">']
     for ci in range(len(cats)):
         out.append('<div class="grp">')
         for n, c, vals in series:
@@ -170,39 +205,49 @@ def step(n, color, label, box, ana_icon, ana_text, tint, frag=False):
             f'<div class="ana t-{tint}">{icon(ana_icon, color)}<p>{ana_text}</p></div></div>')
 
 
+def how(n, color, ic, title, ana):
+    """one plain-language step of a method (always visible), with a classroom analogy under it"""
+    return (f'<div class="hw t-{color}">{icon(ic, color)}<div class="col" style="gap:6px">'
+            f'<p class="ct">{n}. {title}</p><p class="cx c-{color}">{ana}</p></div></div>')
+
+
+def ex(label, color, body):
+    """one box of the worked example (appears on a click)"""
+    return f'<div class="exb fragment"><p class="exl c-{color}">{label}</p>{body}</div>'
+
+
 S = {}
 TEAM = "Chandra Rup Daka<br>Ashrith Vadde<br>Sai Shreya Reddy Pasam"
 
-S["cover"] = f"""<section id="cover" class="dark" data-transition="fade" style="padding:84px 96px 104px; justify-content:center">
-<div class="row" style="gap:80px; align-items:center">
-<div class="col grow" style="gap:30px">
-<p class="eyebrow">EDS 6352 NLP · Fall 2026 · Team 11</p>
-<h1 style="font-size:84px">Comparing <span class="dk-sft">SFT</span>, <span class="dk-dpo">DPO</span>,<br>and <span class="dk-grpo">GRPO</span> for<br>Mathematical Reasoning</h1>
-<p class="txt" style="color:#E3E7F0; line-height:1.4">{TEAM}</p>
+S["cover"] = f"""<section id="cover" class="cover" data-transition="fade">
+<div class="strip">
+<div class="cgrp"><p class="lab cv k1">BASE MODEL</p>
+<div class="struck"><p class="hand c-wrong cv k1">25 − 21 = 4</p><div class="strike cv k2"></div></div></div>
+<p class="hand cv k3" style="color:{C['mute']}">→</p>
+<div class="cgrp"><p class="lab cv k3">AFTER TRAINING</p>
+<div class="hsteps"><p class="hand c-grpo cv k4">21 + 4 = 25</p><p class="hand c-grpo cv k5">52 − 25 = 27</p><p class="hand c-right cv k6">Answer: 27 ✓</p></div></div>
 </div>
-<div class="col" style="width:600px; gap:24px">
-<div class="dcard arrive" style="--i:1; flex-direction:row; align-items:center; gap:24px">{icon("Book", "sft")}<div class="col" style="gap:4px"><p class="ct" style="font-size:38px">SFT</p><p class="cx" style="color:#D5DBE8">copy a worked solution</p></div></div>
-<div class="dcard arrive" style="--i:2; flex-direction:row; align-items:center; gap:24px">{icon("ThumbsUp", "dpo")}<div class="col" style="gap:4px"><p class="ct" style="font-size:38px">DPO</p><p class="cx" style="color:#D5DBE8">compare a right and a wrong answer</p></div></div>
-<div class="dcard arrive" style="--i:3; flex-direction:row; align-items:center; gap:24px">{icon("Activity", "grpo")}<div class="col" style="gap:4px"><p class="ct" style="font-size:38px">GRPO</p><p class="cx" style="color:#D5DBE8">try, get a score, try again</p></div></div>
+<div class="covermain">
+<p class="eyebrow">EDS 6352 Natural Language Processing · Fall 2026</p>
+<h1 style="font-size:88px">Comparing <span class="c-sft">SFT</span>, <span class="c-dpo">DPO</span>, and <span class="c-grpo">GRPO</span><br>for Mathematical Reasoning</h1>
+<p class="tnum">Team 11</p>
 </div>
-</div>
-<aside>CHANDRA, 20 seconds. Good morning. We are Team 11. We compare three ways to post-train a small language model for grade-school math: SFT, DPO and GRPO. On the right is each method in one line. SFT copies a worked solution. DPO compares a right and a wrong answer. GRPO tries, gets a score, and tries again. One change from our proposal: we used the base version of Qwen2.5-1.5B, not the Instruct version. A backup slide explains why.</aside>
+<p class="team">{TEAM}</p>
+<aside>CHANDRA, 20 seconds. Good morning. We are Team 11. Look at the top of the slide: one grade-school math question. The model before training gets it wrong. After training it writes the right steps and gets it right. Our project asks which training method does this best for a small model. We compare three: SFT, DPO and GRPO. One change from our proposal: we used the base version of Qwen2.5-1.5B, not the Instruct version. A backup slide explains why.</aside>
 </section>"""
 
 S["problem"] = f"""<section id="problem" data-transition="fade">
 {head("The problem", "Same question, before and after training")}
-<div class="q">{icon("Chat", "navy")}<p>Mazie gives 52 marbles to twins Dallas and Darla. Dallas has 21 left after he dropped 4. How many did Darla get?</p></div>
+<div class="q">{icon("Chat", "navy")}<p style="font-size:46px">Mazie gives 52 marbles to twins Dallas and Darla. Dallas has 21 left after he dropped 4. How many did Darla get?</p></div>
 <div class="row" style="gap:36px; align-items:stretch; flex:1">
-<div class="ans"><div class="ans-h">{icon("Settings", "base")}<p>Base model, no training</p></div>
+<div class="ans fragment"><div class="ans-h">{icon("Settings", "base")}<p>Base model, no training</p></div>
 <p class="ln">21 + 4 = 25<br>25 − 21 = 4</p><div class="grow"></div>
 <div class="verdict"><p class="pill t-wrong c-wrong">Answer: 4 ✗</p><p class="pill" style="background:{C['wrong']}; color:#FFFFFF">Never used the 52</p></div></div>
 <div class="ans fragment" style="border-color:{C['grpo']}"><div class="ans-h">{icon("GraduationCap", "grpo")}<p>Same model after GRPO training</p></div>
 <p class="ln">1. Mazie starts with 52.<br>2. Dallas got 21 + 4 = 25.<br>3. Darla got 52 − 25 = 27.</p><div class="grow"></div>
 <div class="verdict"><p class="pill t-right c-right">Answer: 27 ✓</p></div></div>
 </div>
-<p class="lead c-grpo b" style="text-align:center">Which training method teaches this best, and why?</p>
-<p class="src">Real GSM8K test question and real answers of our models, both shortened.</p>
-<aside>CHANDRA, 40 seconds. One click. Here is a real test question. Mazie gives fifty-two marbles to twins. Dallas has twenty-one left after he dropped four. How many did Darla get? On the left is our model before any training. Twenty-one plus four is twenty-five: correct, that is what Dallas got. Then it takes twenty-five minus twenty-one and answers four. It never used the fifty-two. CLICK. The same model after GRPO training starts from the fifty-two, finds Dallas's twenty-five, and gets twenty-seven. So training can repair this kind of error. Our question is which training method does it best, and why. Sai explains the data.</aside>
+<aside>CHANDRA, 40 seconds. Two clicks. Here is a real test question; let the audience read it. Mazie gives fifty-two marbles to twins. Dallas has twenty-one left after he dropped four. How many did Darla get? CLICK. Here is our model before any training. Twenty-one plus four is twenty-five: correct, that is what Dallas got. Then it takes twenty-five minus twenty-one and answers four. It never used the fifty-two. CLICK. The same model after GRPO training starts from the fifty-two, finds Dallas's twenty-five, and gets twenty-seven. So training can repair this kind of error. Our question is which training method does it best, and why. Sai explains the data.</aside>
 </section>"""
 
 S["data"] = f"""<section id="data" data-transition="fade">
@@ -224,53 +269,60 @@ S["data"] = f"""<section id="data" data-transition="fade">
 </div>
 </div>
 <div class="row">
-<div class="card grow">{icon("Verified", "navy")}<div><p class="ct">Metric: exact-match solve rate</p><p class="cx">% of test questions where the final number equals the gold answer</p></div></div>
+<div class="card grow">{icon("Verified", "navy")}<div><p class="ct">Metric: exact-match solve rate</p><p class="cx">Each question: final number = gold answer → 1, else 0. Solve rate = % of 1s.</p></div></div>
 <div class="card grow">{icon("Database", "navy")}<div><p class="ct">Model: Qwen2.5-1.5B (base)</p><p class="cx">Each method trained 3 times (seeds 1–3)</p></div></div>
 </div>
-<aside>SAI, 40 seconds. Our training data is GSM8K, about seventy-five hundred grade-school word problems with worked solutions. We kept ninety percent for training, six thousand seven hundred twenty-five questions. The other ten percent, seven hundred forty-eight, we used only to choose settings, and we never report them. We test on three sets that were never used for training: the GSM8K test set, and two sets from other sources, SVAMP and ASDiv. Together, three thousand seven hundred ninety-three questions. Our metric is the exact-match solve rate: the share of questions where the final number equals the gold answer. The model is Qwen two point five, one and a half billion parameters, base version, and we trained each method three times.</aside>
+<aside>SAI, 40 seconds. Our training data is GSM8K, about seventy-five hundred grade-school word problems with worked solutions. We kept ninety percent for training, six thousand seven hundred twenty-five questions. The other ten percent, seven hundred forty-eight, we used only to choose settings, and we never report them. We test on three sets that were never used for training: the GSM8K test set, and two sets from other sources, SVAMP and ASDiv. Together, three thousand seven hundred ninety-three questions. Our metric is the exact-match solve rate. For each question we take the last number in the answer and compare it with the gold answer: equal is one, not equal is zero. The solve rate is the percentage of ones. The model is Qwen two point five, one and a half billion parameters, base version, and we trained each method three times.</aside>
 </section>"""
 
 ZOO = "A zoo has 21 penguins and twice as many polar bears. How many animals in total?"
 S["sft-how"] = f"""<section id="sft-how" data-transition="fade">
-{head("Method 1 · SFT (supervised fine-tuning)", "SFT: the model copies a teacher's worked solution", "e-sft")}
-<div class="steps" style="grid-template-columns:1fr 1fr 1fr">
-{step(1, "sft", "Question", f'<p class="bx">{ZOO}</p>', "Book", "A practice problem in the textbook", "sft")}
-{step(2, "sft", "Teacher's solution", '<p class="bx">21 × 2 = 42 polar bears<br>21 + 42 = 63 animals<br><b class="c-sft">#### 63</b></p>', "Key", "The worked answer at the back of the book", "sft", True)}
-{step(3, "sft", "Copy it, word by word", f'<p class="bx">Model writes: <b class="c-wrong">21 + 63 = 84 ✗</b></p><p class="bx c-sft">↓ nudged toward the teacher</p><p class="bx">After: <b class="c-right">21 + 42 = 63 ✓</b></p>', "GraduationCap", "The student copies until the answer matches", "sft", True)}
+{head("Method 1 · SFT (supervised fine-tuning)", "SFT: the model learns to copy a worked solution", "e-sft")}
+<div class="how" style="grid-template-columns:1fr 1fr 1fr">
+{how(1, "sft", "Book", "Take a training question", "A practice problem in the textbook")}
+{how(2, "sft", "Key", "Show its reference solution", "The worked answer at the back of the book")}
+{how(3, "sft", "GraduationCap", "Train the model to write it", "The student copies until the answer matches")}
 </div>
-<div class="catch">{icon("Warning", "warn")}<p>The catch: a student who memorised the book learns nothing new by copying it.</p></div>
-<p class="src">Real training question and solution. The first answer (84) is a real base-model answer; the “after” line is an illustration.</p>
-<aside>SAI, 45 seconds. Two clicks. The first method is supervised fine-tuning, SFT. Step one: a training question, like a practice problem in a textbook. Here: a zoo has twenty-one penguins and twice as many polar bears; how many animals? CLICK. Step two: the teacher's worked solution, like the answer key at the back of the book. CLICK. Step three: the model writes its own answer, here eighty-four, which is wrong. We compare it with the teacher's solution word by word and nudge the model toward it, over all six thousand seven hundred questions. We expected this to be the easiest gain, because every solution is correct. But there is a catch, and the next slide shows it.</aside>
+<p class="exhead">Example</p>
+<div class="exrow" style="grid-template-columns:1fr 1fr 1fr">
+{ex("Question", "sft", f'<p class="bx">{ZOO}</p>')}
+{ex("Reference solution", "sft", '<p class="bx">21 × 2 = 42 polar bears<br>21 + 42 = 63 animals<br><b class="c-sft">#### 63</b></p>')}
+{ex("Training, word by word", "sft", '<p class="bx">Model writes:<br><b class="c-wrong">21 + 63 = 84 ✗</b></p><p class="bx c-sft">↓ pushed toward the reference</p><p class="bx">After:<br><b class="c-right">21 + 42 = 63 ✓</b></p>')}
+</div>
+<aside>SAI, 45 seconds. Three clicks. The first method is supervised fine-tuning, SFT. It has three steps, like a student with a textbook. Take a practice problem. Look at the worked answer at the back of the book. Copy it until your answer matches. In our case the worked answer is the reference solution that comes with each GSM8K question. Now an example. CLICK. A training question: a zoo has twenty-one penguins and twice as many polar bears; how many animals? CLICK. Its reference solution from the dataset. CLICK. The model writes its own answer, here eighty-four, which is wrong. Training compares it with the reference word by word and pushes the model toward it. We do this for all six thousand seven hundred training questions. (The answer 84 is a real base-model answer; the “after” line is an illustration.)</aside>
 </section>"""
 
 S["sft-res"] = f"""<section id="sft-res" data-transition="fade">
-{head("SFT results", "SFT hurt with teacher solutions, helped with its own answers", "e-sft")}
+{head("SFT results", "SFT hurt with reference solutions, helped with its own answers", "e-sft")}
 <div class="row" style="gap:44px; align-items:flex-end">
 <div class="col" style="gap:14px">
-{gchart(["GSM8K test", "SVAMP", "ASDiv", "All 3,793"], [("Base model", C['base'], [64.8, 76.3, 81.5, 75.3]), ("SFT on teacher solutions", C['sft2'], [61.0, 66.0, 79.6, 72.1]), ("SFT on its own right answers", C['sft'], [67.9, 78.3, 82.8, 77.2])], bw=72)}
+{gchart(["GSM8K test", "SVAMP", "ASDiv", "All 3,793"], [("Base model", C['base'], [64.8, 76.3, 81.5, 75.3]), ("SFT on reference solutions", C['sft2'], [61.0, 66.0, 79.6, 72.1]), ("SFT on its own right answers", C['sft'], [67.9, 78.3, 82.8, 77.2])], bw=72)}
 </div>
 <div class="col grow" style="gap:22px; align-self:stretch; justify-content:center">
-<div class="card t-wrong">{icon("Warning", "wrong")}<div><p class="ct">What happened</p><p class="cx">Teacher solutions: lower on every test set, 75.3 → 72.1</p></div></div>
+<div class="card t-wrong">{icon("Warning", "wrong")}<div><p class="ct">What happened</p><p class="cx">Reference solutions: lower on every test set, 75.3 → 72.1</p></div></div>
 <div class="card t-warn">{icon("Lightbulb", "warn")}<div><p class="ct">Why</p><p class="cx">It had memorised 89.0% of the training questions (test: 0.0%). It learned the format, not new math.</p></div></div>
 <div class="card t-sft">{icon("CheckCircle", "sft")}<div><p class="ct">What we changed</p><p class="cx">It answered each question 8 times. SFT on its 25,924 right answers: 77.2</p></div></div>
 </div>
 </div>
-<p class="src">Exact-match solve rate (%). Mean of 3 runs each.</p>
-<aside>SAI, 60 seconds. The grey bars are the base model. The light blue bars are SFT on the teacher's solutions: lower on every test set, from seventy-five point three to seventy-two point one over all questions. That was our surprise, so we tested why. We gave the base model the first half of each training question. For eighty-nine percent of them it wrote the second half word for word. For test questions: zero. So the model had already memorised the training data in pretraining. Copying it again taught the answer format, not new math. So we changed the data. We let the model answer each training question eight times and kept its twenty-six thousand right answers. SFT on those is the dark blue bar: seventy-seven point two, above the base model on every test set. So the data was the problem, not SFT. (If asked: on GSM8K test the gain is significant for all three runs, exact McNemar test. The method is rejection-sampling fine-tuning, Yuan et al. 2023.) Ashrith continues with DPO.</aside>
+<aside>SAI, 60 seconds. The grey bars are the base model. The light blue bars are SFT on the reference solutions: lower on every test set, from seventy-five point three to seventy-two point one over all questions. That was our surprise, so we tested why. We gave the base model the first half of each training question. For eighty-nine percent of them it wrote the second half word for word. For test questions: zero. So the model had already memorised the training data in pretraining. Copying it again taught the answer format, not new math. So we changed the data. We let the model answer each training question eight times and kept its twenty-six thousand right answers. SFT on those is the dark blue bar: seventy-seven point two, above the base model on every test set. So the data was the problem, not SFT. (If asked: on GSM8K test the gain is significant for all three runs, exact McNemar test. The method is rejection-sampling fine-tuning, Yuan et al. 2023.) Ashrith continues with DPO.</aside>
 </section>"""
 
 chips8 = [("63", 1), ("84", 0), ("63", 1), ("42", 0), ("63", 1), ("52", 0), ("63", 1), ("63", 1)]
 chips_rw = "".join(f'<p class="chip {"ch-r" if ok else "ch-w"}">{a}</p>' for a, ok in chips8)
 S["dpo-how"] = f"""<section id="dpo-how" data-transition="fade">
 {head("Method 2 · DPO (direct preference optimization)", "DPO: prefer the right answer over the wrong one", "e-dpo")}
-<div class="steps" style="grid-template-columns:1fr 1fr 1fr">
-{step(1, "dpo", "Sample 8 answers", f'<p class="cx" style="color:{C["mute"]}">Zoo question, final answers of the base model:</p><div class="chips">{chips_rw}</div>', "Book", "The student does the same worksheet 8 times", "dpo")}
-{step(2, "dpo", "Make a pair", '<p class="pill t-right c-right">✓ 21 × 2 = 42, 21 + 42 = 63</p><p class="pill t-wrong c-wrong">✗ 21 + 42 = 63, 21 + 63 = 84</p><p class="cx">Rule: is the final number 63?</p>', "Search", "The teacher pins one good and one bad attempt side by side", "dpo", True)}
-{step(3, "dpo", "Learn from the pair", '<p class="bx"><b class="c-right">▲ right answer:</b> more likely</p><p class="bx"><b class="c-wrong">▼ wrong answer:</b> less likely</p><p class="cx" style="color:#566078">…while staying close to the starting model</p>', "ThumbsUp", "“More of this, less of that”", "dpo", True)}
+<div class="how" style="grid-template-columns:1fr 1fr 1fr">
+{how(1, "dpo", "Book", "Answer each question 8 times", "Before training, once")}
+{how(2, "dpo", "Search", "Pair one right with one wrong", "A rule checks the final number")}
+{how(3, "dpo", "ThumbsUp", "Train on the pairs", "Right more likely, wrong less likely")}
 </div>
-<div class="catch">{icon("Warning", "warn")}<p>The catch: 10,014 pairs, made once before training and never renewed.</p></div>
-<p class="src">The 8 answers are the real samples of our base model for this training question.</p>
-<aside>ASHRITH, 50 seconds. Two clicks. The second method is DPO, direct preference optimization. No teacher solution is needed. Step one: the base model answers each training question eight times, like a student who does the same worksheet eight times. For the zoo question, five answers say sixty-three, which is right, and three are wrong. CLICK. Step two: a rule checks the final number, and we pin one right answer and one wrong answer side by side. That is one pair. Over all questions we made ten thousand pairs. CLICK. Step three: the model learns from each pair. The right answer becomes more likely, the wrong answer less likely, and the model must stay close to where it started. More of this, less of that. The catch: the pairs are made once, before training, and never renewed.</aside>
+<p class="exhead">Example</p>
+<div class="exrow" style="grid-template-columns:1fr 1fr 1fr">
+{ex("8 answers of the base model", "dpo", f'<p class="cx" style="color:{C["mute"]}">Zoo question, final numbers:</p><div class="chips">{chips_rw}</div>')}
+{ex("One pair", "dpo", '<p class="pill t-right c-right">✓ 21 × 2 = 42<br>21 + 42 = 63</p><p class="pill t-wrong c-wrong">✗ 21 + 42 = 63<br>21 + 63 = 84</p>')}
+{ex("Training on the pair", "dpo", '<p class="bx"><b class="c-right">▲ right answer:</b> more likely</p><p class="bx"><b class="c-wrong">▼ wrong answer:</b> less likely</p><p class="cx" style="color:#566078">…and stay close to the starting model</p>')}
+</div>
+<aside>ASHRITH, 50 seconds. Three clicks. The second method is DPO, direct preference optimization. It does not need a reference solution. It has three steps. First, before training, the model answers each training question eight times. Second, a rule checks the final number, and we pair one right answer with one wrong answer. Third, we train on the pairs: the right answer becomes more likely, the wrong one less likely, and the model must stay close to where it started. Now the zoo question. CLICK. The base model's eight real answers: five say sixty-three, which is right, three are wrong. CLICK. We pair one right and one wrong answer. Over all questions we made ten thousand pairs. CLICK. Training makes the right answer more likely and the wrong one less likely. Note that the pairs are made once, before training, and never renewed. That becomes important.</aside>
 </section>"""
 
 S["dpo-res"] = f"""<section id="dpo-res" data-transition="fade">
@@ -284,7 +336,6 @@ S["dpo-res"] = f"""<section id="dpo-res" data-transition="fade">
 {hbars([("Base model", "", 75.3, C['base'], ""), ("DPO", "3 runs", 76.7, C['dpo'], ""), ("3× more pairs + extra term", "3 runs", 77.4, C['dpo'], ""), ("Fresh pairs, 2nd round", "1 run", 75.7, C['dpo2'], ""), ("Start from SFT + extra term", "1 run", 78.4, C['dpo2'], ""), ("GRPO, for reference", "3 runs", 84.0, C['grpo'], "")], lw=400, k=4.6)}
 </div>
 </div>
-<p class="src">Exact-match solve rate (%). Mean of 3 runs unless marked “1 run”. The extra term is a likelihood term on the right answer (Pang et al., 2024).</p>
 <aside>ASHRITH, 50 seconds. On the left, the base model in grey and DPO in orange. DPO gains about five points on GSM8K test, the source of its training questions. But on SVAMP it loses four points, and on ASDiv it does not move. Over all questions: seventy-six point seven against seventy-five point three, a small gain. On the right is what else we tried. Three times more pairs with an extra term from the literature: seventy-seven point four. Fresh pairs from the trained model: seventy-five point seven, one run. Starting DPO from our better SFT model, with the extra term: seventy-eight point four, one run, our best DPO. GRPO is shown for reference: eighty-four. No DPO version came close. (If asked: DPO varies most between runs, 75.0, 78.4, 76.6. The best version was chosen on the validation questions.)</aside>
 </section>"""
 
@@ -308,15 +359,20 @@ chips_n = "".join(f'<p class="chip">{a}</p>' for a, ok in chips8)
 chips_s = "".join(f'<p class="chip {"ch-r" if ok else "ch-w"}">{1 if ok else 0}</p>' for a, ok in chips8)
 S["grpo-how"] = f"""<section id="grpo-how" data-transition="fade">
 {head("Method 3 · GRPO (group relative policy optimization)", "GRPO: try 8 times, score each try, learn from the best", "e-grpo")}
-<div class="card t-grpo" style="padding:16px 24px">{icon("Activity", "grpo")}<p class="cx"><b>Why we moved on from DPO:</b> DPO learns from answers made once. GRPO makes fresh answers at every step and scores them with a simple rule.</p></div>
-<div class="steps" style="grid-template-columns:1fr 1fr 1fr 1fr; gap:22px">
-{step(1, "grpo", "Try", f'<p class="cx" style="color:{C["mute"]}">Current model, 8 answers:</p><div class="chips">{chips_n}</div>', "Play", "The student tries the same problem 8 times", "grpo")}
-{step(2, "grpo", "Score", f'<p class="cx" style="color:{C["mute"]}">Right = 1, wrong = 0</p><div class="chips">{chips_s}</div><p class="cx b">Group average = 5 ÷ 8 = 0.63</p>', "CheckCircle", "The teacher only ticks ✓ or crosses ✗", "grpo", True)}
-{step(3, "grpo", "Compare", '<p class="pill t-right c-right">✓ 1 − 0.63 = +0.37<br>▲ more likely</p><p class="pill t-wrong c-wrong">✗ 0 − 0.63 = −0.63<br>▼ less likely</p>', "Chart", "Do more of what beat your own average", "grpo", True)}
-{step(4, "grpo", "Repeat", '<p class="bx"><b>New answers from the updated model</b></p><p class="cx">210 rounds × 32 questions × 8 answers</p>', "Clock", "Next day: fresh tries from a better student", "grpo", True)}
+<div class="how" style="grid-template-columns:1fr 1fr 1fr 1fr; gap:18px">
+{how(1, "grpo", "Play", "Try 8 times", "The student tries a problem 8 times")}
+{how(2, "grpo", "CheckCircle", "Score each try", "The teacher only ticks ✓ or crosses ✗")}
+{how(3, "grpo", "Chart", "Compare with the average", "Do more of what beat your average")}
+{how(4, "grpo", "Clock", "Repeat with new tries", "Fresh tries, every round")}
 </div>
-<p class="txt c-grpo b" style="text-align:center">No teacher solution and no trained reward model: only a check of the final number.</p>
-<aside>CHANDRA, 60 seconds. Three clicks. DPO learned from answers that were made once. GRPO makes fresh answers at every step. Step one, try: the current model answers the same question eight times, like a student who tries a problem eight times. CLICK. Step two, score: a rule gives one point for the right final number and zero for a wrong one. The teacher only ticks or crosses. Here five of eight are right, so the group average is zero point six three. CLICK. Step three, compare: each score minus the group average. A right answer is above the average, so it becomes more likely; a wrong answer becomes less likely. Do more of what beat your own average. CLICK. Step four, repeat: the updated model makes new answers, two hundred ten rounds of thirty-two questions. No teacher solution and no trained reward model are used: only a check of the final number. (The eight answers are real samples of our base model, where GRPO starts. The real update also divides by the spread of the scores.)</aside>
+<p class="exhead">Example</p>
+<div class="exrow" style="grid-template-columns:1fr 1fr 1fr 1fr; gap:18px">
+{ex("Try: current model", "grpo", f'<p class="cx" style="color:{C["mute"]}">8 answers, final numbers:</p><div class="chips">{chips_n}</div>')}
+{ex("Score", "grpo", f'<p class="cx" style="color:{C["mute"]}">Right = 1, wrong = 0</p><div class="chips">{chips_s}</div><p class="cx b">Average = 5 ÷ 8 = 0.63</p>')}
+{ex("Compare", "grpo", '<p class="pill t-right c-right">✓ 1 − 0.63 = +0.37<br>▲ more likely</p><p class="pill t-wrong c-wrong">✗ 0 − 0.63 = −0.63<br>▼ less likely</p>')}
+{ex("Repeat", "grpo", '<p class="bx"><b>The updated model makes new answers</b></p><p class="cx">210 rounds × 32 questions × 8 answers</p>')}
+</div>
+<aside>CHANDRA, 60 seconds. Four clicks. Why did we move on from DPO? DPO learns from answers that were made once, before training. GRPO makes fresh answers at every step. It has four steps. The model tries a problem eight times. A rule scores each try: right or wrong, like a teacher who only ticks or crosses. Each score is compared with the group average. And then it repeats with new tries. Now the zoo question. CLICK. The current model writes eight answers. CLICK. A right final number scores one, a wrong one zero. Five of eight are right, so the average is zero point six three. CLICK. Each score minus the average: a right answer is above the average, so it becomes more likely; a wrong answer becomes less likely. CLICK. The updated model makes new answers: two hundred ten rounds of thirty-two questions. (If asked: the eight answers are real samples of our base model, where GRPO starts. The real update also divides by the spread of the scores. No reference solution and no trained reward model are used.)</aside>
 </section>"""
 
 S["compare"] = f"""<section id="compare" data-transition="fade">
@@ -331,36 +387,33 @@ S["compare"] = f"""<section id="compare" data-transition="fade">
 <div class="card" style="flex-direction:column; align-items:flex-start; gap:6px"><p class="ct">Better than base in every run</p><p class="cx">on GSM8K and ASDiv (McNemar p &lt; 0.001); on SVAMP in 1 of 3 runs</p></div>
 </div>
 </div>
-<p class="src">Exact-match solve rate (%). Mean of 3 runs each, first setup of each method. SVAMP and ASDiv were never used for training.</p>
 <aside>CHANDRA, 40 seconds. All three methods in one chart, with the base model in grey. GRPO, in purple, is the highest on every test set, also on SVAMP and ASDiv, which it never trained on. Over all three thousand seven hundred ninety-three questions it goes from seventy-five point three to eighty-four. Its three runs agree within one point. And with an exact McNemar test it is better than the base model in every run on GSM8K and ASDiv. SVAMP has only three hundred questions, so there it is significant in one run of three.</aside>
 </section>"""
 
 S["proof"] = f"""<section id="proof" data-transition="fade">
-{head("Proof", "The gain comes from the right-or-wrong score", "e-grpo")}
+{head("Proof", "Does GRPO gain because it checks the answer?", "e-grpo")}
 <div class="row" style="gap:44px; align-items:flex-end">
 <div class="col" style="gap:14px">
-{gchart(["GSM8K test", "SVAMP", "ASDiv", "All 3,793"], [("Base model", C['base'], [64.8, 76.3, 81.5, 75.3]), ("GRPO, coin-flip score (1 run)", C['grpo2'], [67.8, 73.0, 82.9, 76.9]), ("GRPO, real score", C['grpo'], [77.8, 81.3, 88.2, 84.0])], bw=72)}
+{gchart(["GSM8K test", "SVAMP", "ASDiv", "All 3,793"], [("Base model", C['base'], [64.8, 76.3, 81.5, 75.3]), ("GRPO, random score (1 run)", C['grpo2'], [67.8, 73.0, 82.9, 76.9]), ("GRPO, real score", C['grpo'], [77.8, 81.3, 88.2, 84.0])], bw=72)}
 </div>
 <div class="col grow" style="gap:22px; align-self:stretch; justify-content:center">
-<div class="card">{icon("Settings", "grpo")}<div><p class="ct">The control</p><p class="cx">Same training, data and time, but each answer gets a random 1 or 0. It stays near the base model.</p></div></div>
-<div class="card">{icon("Wrench", "navy")}<div><p class="ct">Step size mattered</p><p class="cx">Our first run used a 10× smaller learning rate and gained nothing.</p></div></div>
-<div class="card">{icon("CheckCircle", "right")}<div><p class="ct">It runs out of signal</p><p class="cx">54.3% of the 8-answer groups were all right: nothing left to learn from them.</p></div></div>
+<div class="card t-grpo">{icon("CheckCircle", "grpo")}<div><p class="ct">Real score</p><p class="cx">1 if the final number is right, 0 if it is wrong</p></div></div>
+<div class="card">{icon("Settings", "base")}<div><p class="ct">Random score (control)</p><p class="cx">1 or 0 by coin flip: the answer is not checked. All else the same.</p></div></div>
+<div class="card t-right">{icon("Lightbulb", "right")}<div><p class="ct">Result</p><p class="cx">Random score: 76.9, near the base model. Real score: 84.0. The gain comes from checking the answer.</p></div></div>
 </div>
 </div>
-<p class="src">Exact-match solve rate (%). Group counts from GRPO run 2: 3,646 of 6,720 groups all right.</p>
-<aside>CHANDRA, 40 seconds. Is GRPO better only because it trains longer on its own answers? We tested that. The light purple bars are the same GRPO training, same data, same time, but each answer gets a coin-flip score. That model stays near the base model. With the real right-or-wrong score: eighty-four. So the score is the cause. Two more lessons. Step size mattered: our first run used a ten times smaller learning rate and gained nothing. And GRPO runs out of signal: in more than half of the groups all eight answers were already right, and such a group teaches nothing.</aside>
+<aside>CHANDRA, 40 seconds. A fair question: is GRPO better only because it trains more on its own answers, and not because of the score? We tested that with a control run. In real GRPO, each answer gets one if the final number is right and zero if it is wrong. In the control, each answer gets one or zero by a coin flip: the answer is never checked. Everything else is the same: data, steps, time. The control, light purple, stays near the base model: seventy-six point nine. With the real score: eighty-four. So the gain comes from checking whether the answer is right. (If asked: step size mattered, our first run with a ten times smaller learning rate gained nothing. And in 54% of the groups all eight answers were already right, and such a group teaches nothing.)</aside>
 </section>"""
 
 S["patterns"] = f"""<section id="patterns" data-transition="fade">
 {head("Patterns", "Each method learned its own way of writing")}
-<div class="q" style="padding:16px 28px"><p class="cx" style="font-weight:400">Same marbles question: 52 marbles, Dallas has 21 left after dropping 4. How many did Darla get?</p></div>
-<div class="row" style="gap:26px; align-items:stretch">
-<div class="ans" style="border-color:{C['sft']}; padding:0; gap:0"><p class="ct" style="background:{C['sft']}; color:#FFFFFF; padding:16px 26px; border-radius:16px 16px 0 0">After SFT &nbsp;✓ 27</p><p class="bx" style="padding:20px 26px">Dallas had 21+4 = 25 marbles.<br>Mazie gave 52-25 = 27 marbles to Darla.<br>#### 27</p><div class="grow"></div><div class="t-sft" style="margin:0 18px 18px; padding:16px 20px; border-radius:14px"><p class="ct" style="font-size:28px">Short, copies the teacher's format</p><p class="small">≈100 tokens · ends with #### in 99%</p></div></div>
-<div class="ans" style="border-color:{C['dpo']}; padding:0; gap:0"><p class="ct" style="background:{C['dpo']}; color:#FFFFFF; padding:16px 26px; border-radius:16px 16px 0 0">After DPO &nbsp;✓ 27</p><p class="bx" style="padding:20px 26px">Dallas has 21 marbles after dropping 4, so he had 21 + 4 = 25 marbles. Mazie gave 52 - 25 = 27 marbles to Darla. Mazie gave Darla 27 marbles. The final numeric answer is: 27</p><div class="grow"></div><div class="t-dpo" style="margin:0 18px 18px; padding:16px 20px; border-radius:14px"><p class="ct" style="font-size:28px">Long, repeats itself</p><p class="small">≈230 tokens · the longest answers</p></div></div>
-<div class="ans" style="border-color:{C['grpo']}; padding:0; gap:0"><p class="ct" style="background:{C['grpo']}; color:#FFFFFF; padding:16px 26px; border-radius:16px 16px 0 0">After GRPO &nbsp;✓ 27</p><p class="bx" style="padding:20px 26px">1. Mazie starts with 52 marbles.<br>2. Dallas received 21 + 4 = 25.<br>3. Mazie gave Darla 52 - 25 = 27.</p><div class="grow"></div><div class="t-grpo" style="margin:0 18px 18px; padding:16px 20px; border-radius:14px"><p class="ct" style="font-size:28px">Numbered steps from what is given</p><p class="small">≈180 tokens · nobody asked for numbers</p></div></div>
+<div class="q">{icon("Chat", "navy")}<p>The marbles question from the start: Mazie gives 52 marbles to twins Dallas and Darla. Dallas has 21 left after he dropped 4. How many did Darla get?</p></div>
+<div class="row" style="gap:26px; align-items:stretch; flex:1">
+<div class="ans fragment" style="border-color:{C['sft']}; padding:0; gap:0"><p class="ct" style="background:{C['sft']}; color:#FFFFFF; padding:16px 26px; border-radius:16px 16px 0 0">After SFT &nbsp;✓ 27</p><p class="bx" style="padding:20px 26px">Dallas had 21+4 = 25 marbles.<br>Mazie gave 52-25 = 27 marbles to Darla.<br>#### 27</p><div class="grow"></div><div class="t-sft" style="margin:0 18px 18px; padding:16px 20px; border-radius:14px"><p class="ct" style="font-size:28px">Short, copies the dataset's format</p><p class="small">≈100 tokens · ends with #### in 99%</p></div></div>
+<div class="ans fragment" style="border-color:{C['dpo']}; padding:0; gap:0"><p class="ct" style="background:{C['dpo']}; color:#FFFFFF; padding:16px 26px; border-radius:16px 16px 0 0">After DPO &nbsp;✓ 27</p><p class="bx" style="padding:20px 26px">Dallas has 21 marbles after dropping 4, so he had 21 + 4 = 25 marbles. Mazie gave 52 - 25 = 27 marbles to Darla. Mazie gave Darla 27 marbles. The final numeric answer is: 27</p><div class="grow"></div><div class="t-dpo" style="margin:0 18px 18px; padding:16px 20px; border-radius:14px"><p class="ct" style="font-size:28px">Long, repeats itself</p><p class="small">≈230 tokens · the longest answers</p></div></div>
+<div class="ans fragment" style="border-color:{C['grpo']}; padding:0; gap:0"><p class="ct" style="background:{C['grpo']}; color:#FFFFFF; padding:16px 26px; border-radius:16px 16px 0 0">After GRPO &nbsp;✓ 27</p><p class="bx" style="padding:20px 26px">1. Mazie starts with 52 marbles.<br>2. Dallas received 21 + 4 = 25.<br>3. Mazie gave Darla 52 - 25 = 27.</p><div class="grow"></div><div class="t-grpo" style="margin:0 18px 18px; padding:16px 20px; border-radius:14px"><p class="ct" style="font-size:28px">Numbered steps from what is given</p><p class="small">≈180 tokens · nobody asked for numbers</p></div></div>
 </div>
-<p class="src">Real answers, lightly shortened. Mean answer length on GSM8K test: base 188, SFT 100, DPO 233, GRPO 184 tokens.</p>
-<aside>CHANDRA, 35 seconds. The same marbles question after each method. All three get twenty-seven, but they write differently. SFT is short and copies the teacher's format, with the four hash marks at the end. DPO writes long free text and repeats itself: it says the result three times. GRPO writes numbered steps that start from what is given. Nobody asked it to number its steps; it found that this gets more answers right.</aside>
+<aside>CHANDRA, 35 seconds. Three clicks. Back to the marbles question from the start, where the base model answered four. Now the answer after each method. CLICK. SFT is short and copies the dataset's format, with the four hash marks at the end. CLICK. DPO writes long free text and repeats itself: it says the result three times. CLICK. GRPO writes numbered steps that start from what is given. Nobody asked it to number its steps; it found that this gets more answers right.</aside>
 </section>"""
 
 PH = [("Making data", "#C97F2E"), ("Choosing settings", "#8090B8"), ("3 final runs", C['navy']), ("Testing", "#C5CCDA")]
@@ -414,11 +467,10 @@ S["arith"] = f"""<section id="arith" data-transition="fade">
 </div>
 <div class="col" style="width:720px; gap:18px">
 <div class="card t-warn"><div><p class="ct">97.5–98.7% of all steps are right</p><p class="cx">for every model: the mistakes are in the plan, not the arithmetic</p></div></div>
-<div class="card"><div><p class="ct">Tested first on teacher solutions</p><p class="cx">finds 80.3% of the steps, false alarm on 0.1%, catches 86.0% of planted errors</p></div></div>
+<div class="card"><div><p class="ct">Tested first on reference solutions</p><p class="cx">finds 80.3% of the steps, false alarm on 0.1%, catches 86.0% of planted errors</p></div></div>
 </div>
 </div>
-<p class="src">All 3,793 test answers of each model. Mean of 3 runs.</p>
-<aside>SAI, 45 seconds. Now the checks our proposal promised, beyond the final number. Check one is the arithmetic script. It reads an answer, finds every calculation step, like fifty-two minus twenty-five equals twenty-eight, recomputes it, and marks it right or wrong. We first tested the script on the teacher's solutions: it finds eighty percent of the steps, almost never gives a false alarm, and catches eighty-six percent of errors we planted. The result: every model calculates well. Ninety-eight percent of all steps are right. SFT has the most answers with a wrong calculation, four percent, and GRPO the fewest. So the errors of these models are mostly in the plan, like the unused fifty-two, not in the arithmetic.</aside>
+<aside>SAI, 45 seconds. Now the checks our proposal promised, beyond the final number. Check one is the arithmetic script. It reads an answer, finds every calculation step, like fifty-two minus twenty-five equals twenty-eight, recomputes it, and marks it right or wrong. We first tested the script on the reference solutions: it finds eighty percent of the steps, almost never gives a false alarm, and catches eighty-six percent of errors we planted. The result: every model calculates well. Ninety-eight percent of all steps are right. SFT has the most answers with a wrong calculation, four percent, and GRPO the fewest. So the errors of these models are mostly in the plan, like the unused fifty-two, not in the arithmetic.</aside>
 </section>"""
 
 S["judge"] = f"""<section id="judge" data-transition="fade">
@@ -432,11 +484,10 @@ S["judge"] = f"""<section id="judge" data-transition="fade">
 </div>
 <div class="row" style="gap:44px; align-items:flex-end">
 <div class="col" style="gap:12px">
-{gchart(["GSM8K test", "SVAMP", "ASDiv", "All 3,793"], [("Base model", C['base'], [64.5, 72.0, 81.6, 74.9]), ("SFT", C['sft'], [57.1, 61.1, 77.0, 68.8]), ("DPO", C['dpo'], [66.9, 66.2, 79.4, 74.0]), ("GRPO", C['grpo'], [75.2, 75.3, 86.5, 81.7])], k=4.4, bw=58)}
+{gchart(["GSM8K test", "SVAMP", "ASDiv", "All 3,793"], [("Base model", C['base'], [64.5, 72.0, 81.6, 74.9]), ("SFT", C['sft'], [57.1, 61.1, 77.0, 68.8]), ("DPO", C['dpo'], [66.9, 66.2, 79.4, 74.0]), ("GRPO", C['grpo'], [75.2, 75.3, 86.5, 81.7])], k=4.4, bw=58, unit="Answers graded 2, fully valid reasoning (%)")}
 </div>
 <div class="card t-grpo grow" style="flex-direction:column; align-items:flex-start; gap:8px"><p class="c-grpo b" style="font-family:'Space Grotesk',Arial,sans-serif; font-size:64px">81.7%</p><p class="cx">of GRPO answers have fully valid reasoning (base: 74.9%)</p><p class="cx b">The reward checked only the final number, yet the reasoning improved too.</p></div>
 </div>
-<p class="src">Share of answers graded 2 (%). Every test answer of every run: 37,930 answers. Mean of 3 runs.</p>
 <aside>CHANDRA, 40 seconds. Check two. Our reward checks only the final number, so a model could learn to reach it with bad reasoning. An LLM judge, Claude Haiku five point five, read every test answer of every run, almost thirty-eight thousand, and graded the reasoning step by step: two for fully valid, one for partly correct, zero for invalid. The chart shows the share graded two. GRPO is highest on every test set: eighty-one point seven percent over all questions, against seventy-four point nine for the base model. So the extra right answers of GRPO come with valid reasoning, not with a shortcut. Ashrith shows how we checked the judge.</aside>
 </section>"""
 
@@ -470,7 +521,6 @@ S["humans"] = f"""<section id="humans" data-transition="fade">
 </div>
 </div>
 </div>
-<p class="src">300 answers (base, SFT, DPO, GRPO), graded 0 / 1 / 2 by two of us without knowing the model.</p>
 <aside>ASHRITH, 45 seconds. A judge is only useful if people agree with it. We graded three hundred answers by hand, blind: we did not know which model wrote them. Two of us graded each answer, and the third settled the thirty-six disagreements. Two people agree on eighty-eight percent. The judge agrees with our final grade on eighty-five percent. Look at the table. For fully valid answers, the class we report, the judge is reliable: precision ninety-eight, recall ninety-four. Its weak class is partly correct: in seventy percent of those, the judge says invalid. It is stricter than we are. That is why we report only the fully valid share. And all fifty right answers of GRPO that we graded had valid reasoning.</aside>
 </section>"""
 
@@ -485,36 +535,43 @@ S["bonus"] = f"""<section id="bonus" data-transition="fade">
         ("DPO with fresh pairs", "1 run", 75.7, C['dpo2'], "Better on SVAMP and ASDiv, worse on GSM8K"),
         ("DPO from SFT + extra term", "1 run", 78.4, C['dpo2'], "Best DPO: better than its SFT start (77.4)")], lw=470, k=5.4, note_w=640)}
 </div>
-<p class="src">Exact-match solve rate (%), all 3,793 test questions. One-run results are first signals, not final results.</p>
 <aside>ASHRITH, 35 seconds. We also combined the methods. GRPO after SFT: eighty-two point four, not better than GRPO alone, and that model stopped ending its answers, so a test run took an hour. SFT on its own right answers is the SFT that beats the base model. For DPO, more pairs gave a small gain, fresh pairs did not help overall, and starting from our better SFT model with the extra term gave the best DPO, seventy-eight point four. Still, nothing beats GRPO from the base model. The one-run results are first signals, not final results.</aside>
 </section>"""
 
-S["conclusion"] = f"""<section id="conclusion" class="dark" data-transition="fade">
+def concl(name, cls, ic, version, frm, to, verdict, vcls, why):
+    return (f'<div class="card" style="gap:26px; padding:14px 28px">{icon(ic, cls)}'
+            f'<div class="col" style="width:300px; gap:2px"><p class="{"c-" + cls} b" style="font-family:Space Grotesk,Arial,sans-serif; font-size:44px">{name}</p><p class="small">{version}</p></div>'
+            f'<p class="b" style="font-family:Space Grotesk,Arial,sans-serif; font-size:52px; width:390px">{frm} → {to}</p>'
+            f'<p class="pill {vcls}" style="width:260px; text-align:center">{verdict}</p>'
+            f'<p class="cx grow">{why}</p></div>')
+
+
+S["conclusion"] = f"""<section id="conclusion" data-transition="fade">
 {head("Conclusion", "Learning from its own scored answers worked best")}
-<div class="row" style="align-items:stretch; flex:1">
-<div class="dcard grow" style="justify-content:center"><p class="dk-sft b" style="font-family:'Space Grotesk',Arial,sans-serif; font-size:44px">SFT</p><p class="b" style="font-family:'Space Grotesk',Arial,sans-serif; font-size:56px">75.3 → 72.1</p><p class="cx" style="color:#D5DBE8">Copying memorised solutions taught format, not math. Its own right answers: 77.2.</p></div>
-<div class="dcard grow" style="justify-content:center"><p class="dk-dpo b" style="font-family:'Space Grotesk',Arial,sans-serif; font-size:44px">DPO</p><p class="b" style="font-family:'Space Grotesk',Arial,sans-serif; font-size:56px">75.3 → 76.7</p><p class="cx" style="color:#D5DBE8">A small gain. Most of its time goes into pairs made once. Best version: 78.4 (1 run).</p></div>
-<div class="dcard grow" style="justify-content:center"><p class="dk-grpo b" style="font-family:'Space Grotesk',Arial,sans-serif; font-size:44px">GRPO</p><p class="b" style="font-family:'Space Grotesk',Arial,sans-serif; font-size:56px">75.3 → 84.0</p><p class="cx" style="color:#D5DBE8">Best on every test set, with valid reasoning. The right-or-wrong score is the cause.</p></div>
+<p class="cunit">Exact-match solve rate (%), all 3,793 test questions: base model → our best version (3 runs)</p>
+<div class="col" style="gap:16px">
+{concl("SFT", "sft", "Book", "on its own right answers", "75.3", "77.2", "+1.9 small gain", "t-sft c-sft", "Reference solutions lowered it (72.1): the model had memorised them.")}
+{concl("DPO", "dpo", "ThumbsUp", "3× pairs + extra term", "75.3", "77.4", "+2.1 small gain", "t-dpo c-dpo", "Pairs are made once and go stale. Most of its time is making pairs.")}
+{concl("GRPO", "grpo", "Activity", "right/wrong score", "75.3", "84.0", "+8.7 clear gain", "t-grpo c-grpo", "Best on every test set, with valid reasoning. Checking the answer is the cause.")}
 </div>
-<p class="sl" style="color:#FFFFFF">How to improve</p>
-<div class="row">
-<div class="dcard grow" style="flex-direction:row; align-items:center; gap:18px">{icon("Book", "grpo")}<p class="cx">Train on questions the model has not memorised</p></div>
-<div class="dcard grow" style="flex-direction:row; align-items:center; gap:18px">{icon("Lightning", "grpo")}<p class="cx">New DPO pairs every round, with a fast sampler</p></div>
-<div class="dcard grow" style="flex-direction:row; align-items:center; gap:18px">{icon("Star", "grpo")}<p class="cx">Harder questions for GRPO, so groups are not all right</p></div>
-<div class="dcard grow" style="flex-direction:row; align-items:center; gap:18px">{icon("Search", "grpo")}<p class="cx">More runs for the 1-run tests; a larger model</p></div>
+<p class="sl">How to improve</p>
+<div class="row" style="gap:20px">
+<div class="card grow t-sft" style="padding:18px 24px">{icon("Book", "sft")}<div><p class="ct">SFT: new questions</p><p class="cx">not seen in pretraining</p></div></div>
+<div class="card grow t-dpo" style="padding:18px 24px">{icon("Lightning", "dpo")}<div><p class="ct">DPO: fresh pairs</p><p class="cx">every round (10 min each)</p></div></div>
+<div class="card grow t-grpo" style="padding:18px 24px">{icon("Star", "grpo")}<div><p class="ct">GRPO: harder questions</p><p class="cx">54% of groups were all right</p></div></div>
 </div>
-<p class="small" style="color:#B9C2D6">Limits: one model size (1.5B). About 13 of 100 graded wrong answers had a faulty question or gold answer.</p>
-<aside>SAI, 45 seconds. To conclude. For this small model, learning from its own answers, scored right or wrong, worked best. SFT on the teacher's solutions went down, because the model had memorised them; on its own right answers it went up. DPO gave a small gain, and most of its time went into pairs that were made once. GRPO went from seventy-five point three to eighty-four, it was best on every test set, the reasoning stayed valid, and the coin-flip control shows that the score is the cause. How to improve: train on questions the model has not memorised, make new DPO pairs every round, give GRPO harder questions, and repeat the one-run tests. Our limits: one model size, and some test questions are faulty. Thank you.</aside>
+<aside>SAI, 45 seconds. To conclude, the best version of each method over all three thousand seven hundred ninety-three questions. SFT on its own right answers: from seventy-five point three to seventy-seven point two, a small gain. With the dataset's reference solutions it went down, because the model had memorised them. DPO: seventy-seven point four, also a small gain; its pairs are made once and go stale, and most of its time goes into making them. GRPO: eighty-four, a clear gain, best on every test set, with valid reasoning, and the random-score control shows that checking the answer is the cause. How to improve each one. SFT: train on new questions that the model has not seen. DPO: make new pairs every round; a fast sampler makes them in ten minutes. GRPO: use harder questions, because in more than half of the groups all eight answers were already right, and such groups teach nothing. (Limits, if asked: one model size; about 13 of 100 graded wrong answers had a faulty question or gold answer; one-run results such as DPO after SFT, 78.4, need more runs.) Thank you.</aside>
 </section>"""
 
-S["thanks"] = f"""<section id="thanks" class="dark" data-transition="fade" style="justify-content:center; gap:28px">
+S["thanks"] = f"""<section id="thanks" data-transition="fade" style="justify-content:center; gap:28px">
 <h1>Thank you</h1>
-<p class="lead" style="color:#D5DBE8">Questions?</p>
-<p class="txt" style="color:#D5DBE8">Team 11 · Chandra Rup Daka · Ashrith Vadde · Sai Shreya Reddy Pasam</p>
+<p class="lead" style="color:{C['mute']}">Questions?</p>
+<p class="tnum">Team 11</p>
+<p class="txt">Chandra Rup Daka · Ashrith Vadde · Sai Shreya Reddy Pasam</p>
 </section>"""
 
-rows = [("Base model", [64.8, 76.3, 81.5, 75.3], ""), ("SFT, teacher solutions", [61.0, 66.0, 79.6, 72.1], ""), ("SFT, own right answers", [67.9, 78.3, 82.8, 77.2], ""),
-        ("DPO", [70.2, 72.1, 81.2, 76.7], ""), ("GRPO", [77.8, 81.3, 88.2, 84.0], "t-grpo"), ("GRPO, coin-flip score (1 run)", [67.8, 73.0, 82.9, 76.9], "")]
+rows = [("Base model", [64.8, 76.3, 81.5, 75.3], ""), ("SFT, reference solutions", [61.0, 66.0, 79.6, 72.1], ""), ("SFT, own right answers", [67.9, 78.3, 82.8, 77.2], ""),
+        ("DPO", [70.2, 72.1, 81.2, 76.7], ""), ("GRPO", [77.8, 81.3, 88.2, 84.0], "t-grpo"), ("GRPO, random score (1 run)", [67.8, 73.0, 82.9, 76.9], "")]
 tbl = "".join(f'<p class="cell b {t}">{n}</p>' + "".join(f'<p class="cell ctr {t}">{v:.1f}</p>' for v in vs) for n, vs, t in rows)
 S["backup-sets"] = f"""<section id="backup-sets" data-transition="fade">
 {head("Backup", "Solve rate on each test set")}
@@ -554,6 +611,7 @@ DECK = {
     "faces": {
         "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"},
         "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"},
+        "caveat": {"family": "Caveat", "href": "https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap"},
     },
     "designSystems": [],
 }

@@ -1046,6 +1046,18 @@ The team lead approved the flow of `presentation/` (reference deck pushed from a
 21 slides: cover, problem, data, SFT how/results, DPO how/results/cost, GRPO how, main result, proof, patterns, cost, arithmetic, judge, hand grading, bonus, conclusion, thanks, backup per test set, backup Instruct (hidden). Speaker split as in presentation/README.md; notes total about 13 min.
 Generator: `presentation/html_deck/build_deck3.py`.
 
+## 52. Deck review changes from the team lead (Dec 1, 2026)
+
+- Cover: white background, the handwriting animation strip at the top again (base answer struck out, trained steps appear), "Team 11" under the title, names at the bottom.
+- Problem slide: the question shows alone first; click 1 shows the base answer, click 2 the answer after GRPO. Bottom lines removed.
+- Footnote lines (`.src`) removed from all main slides; the facts moved to speaker notes. Each chart now names its measure above the legend.
+- Method slides (SFT, DPO, GRPO): the plain explanation of each step, with its classroom analogy, is always visible at the top; the zoo example is below and appears one box per click (3, 3 and 4 clicks). The "catch" lines are removed.
+- Wording: "teacher solution" is now "reference solution" (the worked solution that comes with each GSM8K question). "Coin-flip score" is now "random score".
+- Proof slide rewritten as a control test: real score (1 if the final number is right, 0 if wrong) against a random score (the answer is not checked); 76.9 against 84.0.
+- Patterns slide: the marbles question from slide 2 shows first; the three answers appear one per click.
+- Conclusion (now white): the best 3-run version of each method against the base model (SFT own answers 77.2, DPO 3× pairs + NLL 77.4, GRPO 84.0), one cause per method, one improvement per method.
+- Data slide metric card: each question scores 1 if the final number equals the gold answer, else 0; the solve rate is the percentage of 1s.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
