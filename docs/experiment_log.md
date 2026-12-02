@@ -1069,3 +1069,10 @@ Generator: `presentation/html_deck/build_deck3.py`.
 - State the decoding change and why, and report Part A under both settings.
 - Training time and GPU memory are not comparable across methods: GRPO trained on a cloud H100 with vLLM, SFT and DPO on the lab GPU.
 - The professor's presentation preferences: say "exact-match solve rate", not "accuracy"; one decimal; lead each slide with the insight; macro precision, recall and F1 where there are classes (reasoning grades, judge versus human).
+
+## 54. Deck: changes from Ashrith's comments (2026-12-02)
+
+- Slide 3 (data): now shows GSM8K total 8,792 = 7,473 train (85%) + 1,319 test (15%), then the 90/10 split of train into 6,725 training and 748 validation. Speaker notes updated.
+- Slide 4 (SFT how): the example line now says 'Base model writes: 21 + 63 = 84'. Speaker notes updated.
+- Comment watch is on for the deck; comments sent to Claude get an answer in their thread.
+
