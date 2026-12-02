@@ -1058,6 +1058,12 @@ Generator: `presentation/html_deck/build_deck3.py`.
 - Conclusion (now white): the best 3-run version of each method against the base model (SFT own answers 77.2, DPO 3× pairs + NLL 77.4, GRPO 84.0), one cause per method, one improvement per method.
 - Data slide metric card: each question scores 1 if the final number equals the gold answer, else 0; the solve rate is the percentage of 1s.
 
+## 53. Project guide; hand-grading agreement in the two-way view (Dec 1, 2026)
+
+- Project guide written for the team (first principles, data and model sources, packages, training pseudocode, GPUs and Modal, scoring, statistics, checks, results, proposal check, cost): https://claude.ai/artifact/J5Ss4ys8CYJLjC4MVPJ4bQ (private until shared).
+- Hand grading, "fully valid (2)" against "not fully valid (0 or 1)", computed from the counts in entries 35 and 39: the two first grades differ on 16 of 300 items (20 of the 36 differences were 0 vs 1, which this view merges), so 94.7% agreement; judge against the settled grades (leftover-line rule) 284 of 300, 94.7%, kappa 0.88. The three-grade figures (88.0%, kappa 0.77; judge 85.3%, kappa 0.71) are low mainly because of grade 1. Kappa for the two people in the two-way view needs the raw grades and was not computed.
+- Proposal items still open: Audit B2 grading (100 right answers + 40-answer calculation-coverage sample); GRPO group counts for seeds 1 and 3.
+
 ## Open points for the report
 
 - State the decoding change and why, and report Part A under both settings.
