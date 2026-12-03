@@ -1076,3 +1076,12 @@ Generator: `presentation/html_deck/build_deck3.py`.
 - Slide 4 (SFT how): the example line now says 'Base model writes: 21 + 63 = 84'. Speaker notes updated.
 - Comment watch is on for the deck; comments sent to Claude get an answer in their thread.
 
+
+## 55. Final report drafted (2026-12-03)
+
+- `report/Team11_Final_Report.docx`, built by `report/build_report.py`; figures by `report/make_figures.py` (grouped bars from the corrected-reader numbers, the model diagram, the three-method diagram, the judge-vs-human confusion matrix). 11 pt Calibri body, single spacing, single column, 0.9 in margins, IEEE citations numbered in order of first use (35 references). Word layout: 11 pages plus a few lines on page 12 (limit 8 to 12).
+- Sections follow the professor's guidelines: introduction with problem statement, background from first principles and literature review; datasets with links; methodology with model diagram and hyperparameter table; results; discussion with recommendations; conclusion; references.
+- Written in ASD-STE100-style simplified English, first person plural, then edited to remove AI-writing patterns (humanizer pass).
+- The professor's one question in the Dec 2 talk was to explain the slide 16 table; the report explains the confusion matrix row by row and the per-class precision, recall and F1.
+- Corrections to points said in the talk: the 10.3% cap hits belong to the dropped plain all-pairs DPO variant (main DPO runs 2% or less); the random-score control is +3.0 on GSM8K (p = 0.022), so about 10 of GRPO's 13 GSM8K points come from the correctness signal; the arithmetic checker catches 86% of planted errors, so its counts are a lower bound.
+- Word's PDF export hangs in the non-interactive session (as it did for the proposal); export the PDF from Word by hand before submission.
