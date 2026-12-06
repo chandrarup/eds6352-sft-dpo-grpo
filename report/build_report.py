@@ -237,7 +237,7 @@ TABLE("Table 1. Datasets. All are public; the links point to the copies that we 
     ["ASDiv [@miao]", "Diverse elementary problems; we keep those with one numeric answer", "Test only", "2,174",
      "[@hf_asdiv]"],
 ], [1.05, 2.45, 1.6, 0.75, 0.6])
-P("We downloaded the three datasets and the model from Hugging Face: GSM8K (https://huggingface.co/datasets/openai/gsm8k), SVAMP (https://huggingface.co/datasets/ChilleD/SVAMP), ASDiv (https://huggingface.co/datasets/EleutherAI/asdiv) and Qwen2.5-1.5B (https://huggingface.co/Qwen/Qwen2.5-1.5B).", size=10)
+P("We downloaded the three datasets and the model from Hugging Face: GSM8K (https://huggingface.co/datasets/openai/gsm8k), SVAMP (https://huggingface.co/datasets/ChilleD/SVAMP), ASDiv (https://huggingface.co/datasets/EleutherAI/asdiv) and Qwen2.5-1.5B (https://huggingface.co/Qwen/Qwen2.5-1.5B).")
 P("We pool the three test sets into one figure, \"all 3,793\", weighted by set size. For example, the base model solves 64.8% of GSM8K test, 76.3% of SVAMP and 81.5% of ASDiv, which gives 75.3% over all 3,793 questions. A simple average of the three rates gives 74.2%, because it gives the 300 SVAMP questions the same weight as the 2,174 ASDiv questions.")
 
 # ---------------------------------------------------------------- 3 method
