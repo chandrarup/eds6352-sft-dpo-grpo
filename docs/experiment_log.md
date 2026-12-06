@@ -1086,3 +1086,11 @@ Generator: `presentation/html_deck/build_deck3.py`.
 - The professor's one question in the Dec 2 talk was to explain the slide 16 table; the report explains the confusion matrix row by row and the per-class precision, recall and F1.
 - Corrections to points said in the talk: the 10.3% cap hits belong to the dropped plain all-pairs DPO variant (main DPO runs 2% or less); the random-score control is +3.0 on GSM8K (p = 0.022), so about 10 of GRPO's 13 GSM8K points come from the correctness signal; the arithmetic checker catches 86% of planted errors, so its counts are a lower bound.
 - Word's PDF export hangs in the non-interactive session (as it did for the proposal); export the PDF from Word by hand before submission.
+
+## 56. Code submission prepared (2026-12-06)
+
+- Report edits: the highlighted abstract closing sentence and the dataset links line were reworded (now one sentence, 11 pt). Report still 12 pages.
+- New notebook `Team11_SFT_DPO_GRPO.ipynb` (repo root) runs every stage through the `src/` modules: install (torch 2.11 from the cu128 index, then `requirements_core.txt`), download to `data/` and `models/` beside the notebook, data split counts, a quick check (`RUN_FULL = False`, writes only to `smoke/`), the full study (`run_study_b`, GRPO with lr 1e-5 on Linux + vLLM, follow-ups b2 to b4, GRPO after SFT), statistics, memorization probe, arithmetic checker, LLM judge (gated on `ANTHROPIC_API_KEY`, off by default), and a map from report tables to code.
+- `src/stats_v2.py` added: the corrected-reader solve rates and exact McNemar tests had been computed by a scratch script, not by tracked code. It reproduces the report: pooled base 75.3, SFT 72.1, SFT own answers 77.2, DPO 76.7, DPO all pairs + NLL 77.4, DPO fresh 75.7, DPO from SFT + NLL 78.4, GRPO 84.0, random score 76.9, GRPO after SFT 82.4, and every McNemar p in the report.
+- `scripts/download.py` now downloads Qwen2.5-1.5B (base) by default and skips files already present. README rewritten for the base-model study. `scripts/make_submission.ps1` builds `submission/Team11_Code.zip` (code only; refuses to package anything that looks like an API key).
+- Human grades and judge outputs cannot be re-created by code (people graded the answers; the judge is a paid API); the notebook says so.

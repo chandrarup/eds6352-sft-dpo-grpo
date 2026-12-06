@@ -34,3 +34,6 @@ presentation/source/package-lock.json
 presentation/source/deck_raw.pptx
 presentation/source/deck.pptx
 presentation/source/anim.json
+
+submission/
+smoke/
