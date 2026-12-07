@@ -1094,3 +1094,10 @@ Generator: `presentation/html_deck/build_deck3.py`.
 - `src/stats_v2.py` added: the corrected-reader solve rates and exact McNemar tests had been computed by a scratch script, not by tracked code. It reproduces the report: pooled base 75.3, SFT 72.1, SFT own answers 77.2, DPO 76.7, DPO all pairs + NLL 77.4, DPO fresh 75.7, DPO from SFT + NLL 78.4, GRPO 84.0, random score 76.9, GRPO after SFT 82.4, and every McNemar p in the report.
 - `scripts/download.py` now downloads Qwen2.5-1.5B (base) by default and skips files already present. README rewritten for the base-model study. `scripts/make_submission.ps1` builds `submission/Team11_Code.zip` (code only; refuses to package anything that looks like an API key).
 - Human grades and judge outputs cannot be re-created by code (people graded the answers; the judge is a paid API); the notebook says so.
+
+## 57. Report: best versions named and run settings stated (2026-12-06)
+
+- Conclusion now names the best three-run versions: SFT on the model's own right answers (77.2%) and DPO on every distinct pair with the likelihood term (77.4%), plus DPO from that SFT model with the likelihood term (78.4%, one run), which Section 4.3 calls the best DPO.
+- Section 3.4 now says the three runs of a version use the same settings and differ only in the seed.
+- The follow-up settings were not in the report and differ from Table 2; now stated: SFT on own answers lr 1e-5, 3 epochs; DPO all pairs + likelihood term lr 1e-5, 1 epoch (both chosen on validation pilots, entry for `b2_*`); DPO from SFT uses the Table 2 DPO settings (lr 1e-5, 2 epochs, beta 0.1).
+- The added line pushed the 4.3 heading and Fig. 4 to the next page (13 pages). Fig. 4 width 5.6 -> 5.1 in fixes it; report is 12 pages again. Same changes made in `report/build_report.py`; code zip rebuilt (46 files, 105 KB).
