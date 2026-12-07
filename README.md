@@ -45,11 +45,11 @@ Reproduce from saved answers: `python -m src.stats_v2`.
 | Memorization probe | `src/memorization_probe.py` |
 | Arithmetic checker | `src/arith_check.py` |
 | LLM judge (Claude Haiku 5.5) | `src/judge.py`, `src/judge_prompt.md`, `src/judge_summary_b.py` |
-| Human grading page | `src/build_audit.py`, `src/audit_page/template.html` |
-| Report and figures | `report/build_report.py`, `report/make_figures.py` |
+| Human grading sample (also the sample the judge is compared on) | `src/build_audit.py`, `src/audit_page/template.html` |
 
-`src/run_study.py`, `src/analyze.py`, `src/compare.py` and `run_all.ps1` belong to the first setup with
-Qwen2.5-1.5B-Instruct, which we dropped (see the report, Section 1.4).
+The code that only drew the report figures and built the report document is not part of the code submission.
+`src/run_study.py` belongs to the first setup with Qwen2.5-1.5B-Instruct, which we dropped (see the report,
+Section 1.4).
 
 Hardware: NVIDIA RTX PRO 6000 Blackwell Max-Q (96 GB) for SFT, DPO and evaluation; Modal H100 for GRPO.
 PyTorch 2.11 + CUDA 12.8, Transformers 5.19, TRL 1.14. Pinned packages: `requirements_core.txt`.

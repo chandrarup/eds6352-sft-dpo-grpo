@@ -1101,3 +1101,9 @@ Generator: `presentation/html_deck/build_deck3.py`.
 - Section 3.4 now says the three runs of a version use the same settings and differ only in the seed.
 - The follow-up settings were not in the report and differ from Table 2; now stated: SFT on own answers lr 1e-5, 3 epochs; DPO all pairs + likelihood term lr 1e-5, 1 epoch (both chosen on validation pilots, entry for `b2_*`); DPO from SFT uses the Table 2 DPO settings (lr 1e-5, 2 epochs, beta 0.1).
 - The added line pushed the 4.3 heading and Fig. 4 to the next page (13 pages). Fig. 4 width 5.6 -> 5.1 in fixes it; report is 12 pages again. Same changes made in `report/build_report.py`; code zip rebuilt (46 files, 105 KB).
+
+## 58. Code submission: figure and report code left out (2026-12-06)
+
+- Request (user): leave out the code that only made report artifacts. Removed from the zip: `report/build_report.py`, `report/make_figures.py`, `src/make_figures.py`, and the legacy Instruct-setup `src/analyze.py` and `src/compare.py` (tables and bar charts). They stay in the repo.
+- Kept `src/build_audit.py` and `src/audit_page/template.html`: they draw the 300-answer sample that the judge is compared on (Table 7), and `src/judge.py` reads that page.
+- Notebook section 7 no longer calls `src.make_figures`; README code map updated. Notebook JSON checked, all 12 code cells compile. Zip now 41 files, 76 KB.

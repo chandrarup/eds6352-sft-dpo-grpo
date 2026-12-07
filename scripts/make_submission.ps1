@@ -8,10 +8,10 @@ $pkg = Join-Path $stage "Team11_Code"
 New-Item -ItemType Directory -Force $pkg | Out-Null
 $items = @("Team11_SFT_DPO_GRPO.ipynb", "README.md", "requirements_core.txt", "requirements.txt", "src", "scripts", "cloud")
 foreach ($i in $items) { Copy-Item -Recurse $i $pkg }
-New-Item -ItemType Directory "$pkg\report" | Out-Null
-Copy-Item report\build_report.py, report\make_figures.py "$pkg\report\"
 Get-ChildItem $pkg -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 Remove-Item "$pkg\scripts\make_submission.ps1"
+# code that only draws report figures or tables (not needed to reproduce the results)
+Remove-Item "$pkg\src\make_figures.py", "$pkg\src\analyze.py", "$pkg\src\compare.py"
 # refuse to package anything that looks like a secret
 $hits = Get-ChildItem $pkg -Recurse -File | Select-String -Pattern 'sk-ant-[A-Za-z0-9]', 'hf_[A-Za-z0-9]{30,}', 'ak-[A-Za-z0-9]{20,}', 'as-[A-Za-z0-9]{20,}'
 if ($hits) { $hits | ForEach-Object { "SECRET? $($_.Path):$($_.LineNumber)" }; throw "possible secret found; nothing packaged" }
